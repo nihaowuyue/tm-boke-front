@@ -40,16 +40,17 @@ public class DatabaseInitializer {
         createDatabaseIfAbsent();
         createTablesIfAbsent();
         seedAdminUser();
+        seedAboutPage();
     }
 
     /**
-     * 首次启动时写入默认管理员账号 admin/123456，已存在则跳过
+     * 首次启动时写入默认管理员账号 admin/Boke@123456，已存在则跳过
      * @return void
      */
     private static void seedAdminUser() {
         String url = SERVER_URL.replace("?", "/" + DATABASE_NAME + "?");
         String sql = "INSERT IGNORE INTO `user` (username, password, nickname, role, status) VALUES (?, ?, ?, ?, 1)";
-        String encodedPassword = new BCryptPasswordEncoder().encode("123456");
+        String encodedPassword = new BCryptPasswordEncoder().encode("Boke@123456");
         try (Connection conn = DriverManager.getConnection(url, USERNAME, PASSWORD);
              java.sql.PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, "admin");
@@ -59,6 +60,30 @@ public class DatabaseInitializer {
             ps.executeUpdate();
         } catch (SQLException e) {
             throw new IllegalStateException("初始化管理员账号失败：" + e.getMessage(), e);
+        }
+    }
+
+    /**
+     * 首次启动时写入默认关于页，已存在则跳过
+     * @return void
+     */
+    private static void seedAboutPage() {
+        String url = SERVER_URL.replace("?", "/" + DATABASE_NAME + "?");
+        String sql = "INSERT IGNORE INTO `page` (slug, title, content, status) VALUES (?, ?, ?, 1)";
+        String content = "## 关于这个博客\n\n"
+                + "欢迎来到我的个人博客，这里记录技术思考、代码实践与生活感悟。\n\n"
+                + "### 写点什么\n\n"
+                + "把一路走来的思考沉淀下来，让每一行文字都成为时间的注脚。\n\n"
+                + "### 联系我\n\n"
+                + "欢迎在文章下方留言，或在留言板与我交流。";
+        try (Connection conn = DriverManager.getConnection(url, USERNAME, PASSWORD);
+             java.sql.PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, "about");
+            ps.setString(2, "关于我");
+            ps.setString(3, content);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new IllegalStateException("初始化关于页失败：" + e.getMessage(), e);
         }
     }
 

@@ -47,16 +47,24 @@
               <div class="comment-head">
                 <strong>{{ item.nickname }}</strong>
                 <span>{{ formatDate(item.createTime) }}</span>
-                <el-tag :type="statusTagType(item.status)">{{ statusText(item.status) }}</el-tag>
+                <el-tag :type="commentStatusTag(item.status)">{{ commentStatusText(item.status) }}</el-tag>
+                <el-button v-if="isMine(item)" text @click="openHistory(item)">详情</el-button>
+                <el-button
+                  v-if="isMine(item) && (item.status === 0 || item.status === 1 || item.status === 2)"
+                  text
+                  :type="item.status === 1 ? 'danger' : 'warning'"
+                  @click="handleDelete(item)"
+                >{{ item.status === 1 ? '删除' : '撤回' }}</el-button>
               </div>
               <p>{{ item.content }}</p>
-              <p v-if="item.status === 2 && item.rejectReason" class="reject-reason">驳回原因：{{ item.rejectReason }}</p>
+              <p v-if="item.status === 2 && item.rejectReason" class="reject-reason">不通过原因：{{ item.rejectReason }}</p>
             </div>
             <BaseEmptyState v-if="mergedComments.length === 0" description="暂无评论" />
           </section>
         </div>
       </div>
     </template>
+    <CommentHistoryDialog v-model="historyVisible" :comment-id="historyId" />
   </div>
 </template>
 
@@ -76,15 +84,13 @@ import DOMPurify from 'dompurify'
 import hljs from 'highlight.js'
 import { getArticleDetail, getArticleNeighbors, getRelatedArticles } from '@/api/articleApi'
 import { createComment, getComments, getMyComments } from '@/api/commentApi'
+import { deleteMyComment } from '@/api/accountApi'
+import { commentStatusText, commentStatusTag } from '@/utils/commentStatus'
 import { useUserStore } from '@/store/user'
 import { formatDate } from '@/utils/format'
 import BaseSkeleton from '@/components/BaseSkeleton.vue'
 import BaseEmptyState from '@/components/BaseEmptyState.vue'
-
-/** 评论状态展示文本 */
-const STATUS_TEXT = { 0: '待审核', 1: '已通过', 2: '已驳回' }
-/** 评论状态对应的 el-tag 类型 */
-const STATUS_TAG_TYPE = { 0: 'warning', 1: 'success', 2: 'danger' }
+import CommentHistoryDialog from '@/components/CommentHistoryDialog.vue'
 
 const route = useRoute()
 const userStore = useUserStore()
@@ -98,10 +104,13 @@ const comments = ref([])
 const myComments = ref([])
 const commentText = ref('')
 const loading = ref(false)
+const historyVisible = ref(false)
+const historyId = ref(null)
 
 const mergedComments = computed(() => {
-  const mineIds = myComments.value.map((item) => item.id)
-  return [...myComments.value, ...comments.value.filter((item) => !mineIds.includes(item.id))]
+  const mine = myComments.value.filter((item) => item.status !== 3 && item.status !== 4)
+  const mineIds = mine.map((item) => item.id)
+  return [...mine, ...comments.value.filter((item) => !mineIds.includes(item.id))]
 })
 
 // 同一组件复用，路由参数变化时需重新加载，避免点击上下篇只改 URL 不刷新内容
@@ -222,21 +231,42 @@ function submitComment() {
 }
 
 /**
- * 评论状态文本
- * @param {number} status 评论状态
- * @returns {string} 展示文本
+ * 判断是否为本人评论
+ * @param {Object} item 评论项
+ * @returns {boolean} 是否本人
  */
-function statusText(status) {
-  return STATUS_TEXT[status] || '未知'
+function isMine(item) {
+  return myComments.value.some((m) => m.id === item.id)
 }
 
 /**
- * 评论状态标签类型
- * @param {number} status 评论状态
- * @returns {string} el-tag 类型
+ * 删除或撤回本人评论，由后端按状态分流
+ * @param {Object} item 评论项
+ * @returns {void}
  */
-function statusTagType(status) {
-  return STATUS_TAG_TYPE[status] || 'info'
+function handleDelete(item) {
+  if (!isMine(item)) return
+  deleteMyComment(item.id).then((res) => {
+    if (res?.code != 1) {
+      ElMessage.error(res?.message || res?.msg || '操作失败')
+      return
+    }
+    ElMessage.success(item.status === 1 ? '已删除' : '已撤回')
+    loadComments()
+  }).catch(() => {
+    ElMessage.error('操作失败')
+  })
+}
+
+/**
+ * 打开历史详情弹窗
+ * @param {Object} item 评论项
+ * @returns {void}
+ */
+function openHistory(item) {
+  if (!isMine(item)) return
+  historyId.value = item.id
+  historyVisible.value = true
 }
 </script>
 

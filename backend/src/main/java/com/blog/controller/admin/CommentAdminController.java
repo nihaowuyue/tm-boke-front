@@ -16,7 +16,7 @@ import java.util.Map;
 
 /**
  * @file 后台评论接口
- * @desc 评论列表与审核（通过 / 驳回 / 垃圾）
+ * @desc 评论列表与审核（通过 / 不通过，仅审核中可操作）
  * @author WorkBuddy
  * @create 2026-12-10
  * @version 1.0.0
@@ -49,5 +49,15 @@ public class CommentAdminController {
         Object reason = body == null ? null : body.get("reason");
         commentService.audit(id, status, reason == null ? "" : String.valueOf(reason));
         return Result.success(null);
+    }
+
+    /**
+     * 查询评论操作历史
+     * @param id 评论 ID
+     * @return 按时间升序的历史列表
+     */
+    @GetMapping("/{id}/history")
+    public Result<List<Map<String, Object>>> history(@PathVariable Long id) {
+        return Result.success(commentService.getHistory(id));
     }
 }

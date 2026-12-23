@@ -36,7 +36,7 @@ export const useUserStore = defineStore('user', () => {
    * 登录并在成功后保存令牌与用户信息，密码经 RSA 加密后传输
    * @param {Object} params 登录参数（明文密码）
    * @returns {Promise<boolean>} 是否登录成功
-   * @example await userStore.login({ username: 'admin', password: '123456' })
+   * @example await userStore.login({ username: 'yourUsername', password: 'yourPassword' })
    */
   function login(params) {
     return encryptPassword(params.password)
@@ -59,7 +59,7 @@ export const useUserStore = defineStore('user', () => {
    * 注册并在成功后自动登录，密码经 RSA 加密后传输
    * @param {Object} params 注册参数（用户名、邮箱、明文密码、昵称）
    * @returns {Promise<boolean>} 是否注册成功
-   * @example await userStore.register({ username: 'tom', email: 'tom@x.com', password: '123456' })
+   * @example await userStore.register({ username: 'yourUsername', email: 'you@example.com', password: 'yourPassword' })
    */
   function register(params) {
     return encryptPassword(params.password)

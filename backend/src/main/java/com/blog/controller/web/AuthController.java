@@ -1,6 +1,7 @@
 package com.blog.controller.web;
 
 import com.blog.common.BusinessException;
+import com.blog.common.Db;
 import com.blog.common.Result;
 import com.blog.common.ResultCode;
 import com.blog.dto.LoginRequest;
@@ -24,6 +25,7 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 import java.util.Collections;
 import java.util.HashMap;
@@ -56,16 +58,18 @@ public class AuthController {
     private final RsaPasswordCipher rsaPasswordCipher;
     private final PasswordEncoder passwordEncoder;
     private final UserMapper userMapper;
+    private final Db db;
 
     public AuthController(AuthenticationManager authenticationManager, JwtTokenProvider jwtTokenProvider,
                           TokenBlacklist tokenBlacklist, RsaPasswordCipher rsaPasswordCipher,
-                          PasswordEncoder passwordEncoder, UserMapper userMapper) {
+                          PasswordEncoder passwordEncoder, UserMapper userMapper, Db db) {
         this.authenticationManager = authenticationManager;
         this.jwtTokenProvider = jwtTokenProvider;
         this.tokenBlacklist = tokenBlacklist;
         this.rsaPasswordCipher = rsaPasswordCipher;
         this.passwordEncoder = passwordEncoder;
         this.userMapper = userMapper;
+        this.db = db;
     }
 
     /**
@@ -79,30 +83,96 @@ public class AuthController {
     }
 
     /**
-     * 用户登录，密码为 RSA 密文，解密后校验并返回令牌与用户信息
+     * 用户登录，密码为 RSA 密文，解密后校验并返回令牌与用户信息，同时记录登录日志
      * @param request 登录参数
+     * @param httpRequest HTTP 请求，用于提取客户端 IP 与设备摘要
      * @return 统一响应
      * @example POST /api/web/auth/login {"username":"admin","password":"RSA密文"}
      */
     @PostMapping("/login")
-    public Result<Map<String, Object>> login(@Valid @RequestBody LoginRequest request) {
-        String rawPassword = rsaPasswordCipher.decrypt(request.getPassword());
-        Authentication authentication;
+    public Result<Map<String, Object>> login(@Valid @RequestBody LoginRequest request, HttpServletRequest httpRequest) {
+        String username = request.getUsername().trim();
+        String ip = clientIp(httpRequest);
+        String ua = uaSummary(httpRequest);
+        int status = 0;
+        String message = "";
         try {
-            authentication = authenticationManager.authenticate(
-                    new UsernamePasswordAuthenticationToken(request.getUsername(), rawPassword));
-        } catch (org.springframework.security.core.AuthenticationException e) {
-            throw new BusinessException(ResultCode.PARAM_ERROR, "用户名或密码错误");
-        }
-        List<String> roles = authentication.getAuthorities().stream()
-                .map(GrantedAuthority::getAuthority)
-                .collect(Collectors.toList());
+            String rawPassword = rsaPasswordCipher.decrypt(request.getPassword());
+            Authentication authentication;
+            try {
+                authentication = authenticationManager.authenticate(
+                        new UsernamePasswordAuthenticationToken(username, rawPassword));
+            } catch (org.springframework.security.core.AuthenticationException e) {
+                message = "用户名或密码错误";
+                throw new BusinessException(ResultCode.PARAM_ERROR, message);
+            }
+            List<String> roles = authentication.getAuthorities().stream()
+                    .map(GrantedAuthority::getAuthority)
+                    .collect(Collectors.toList());
 
-        User user = findUserByAccount(request.getUsername());
-        if (user == null) {
-            throw new BusinessException(ResultCode.PARAM_ERROR, "用户不存在");
+            User user = findUserByAccount(username);
+            if (user == null) {
+                message = "用户不存在";
+                throw new BusinessException(ResultCode.PARAM_ERROR, message);
+            }
+            status = 1;
+            return Result.success(buildAuthData(user, roles));
+        } catch (BusinessException e) {
+            if (message.isEmpty()) {
+                message = e.getMessage();
+            }
+            throw e;
+        } finally {
+            recordLogin(username, ip, ua, status, message);
         }
-        return Result.success(buildAuthData(user, roles));
+    }
+
+    /**
+     * 记录登录日志，仅含账号、IP、设备摘要、结果与时间，不涉及密码
+     * @param username 登录账号
+     * @param ip 客户端 IP
+     * @param ua 设备摘要
+     * @param status 1成功 0失败
+     * @param message 失败原因，成功为空
+     * @return void
+     */
+    private void recordLogin(String username, String ip, String ua, int status, String message) {
+        try {
+            db.insert("INSERT INTO login_log(username, ip, ua, status, message) VALUES (?, ?, ?, ?, ?)",
+                    username, ip, ua, status, message);
+        } catch (Exception ignored) {
+            // 日志记录失败不应阻塞登录主流程
+        }
+    }
+
+    /**
+     * 获取客户端 IP，兼容 Nginx 反向代理
+     * @param request HTTP 请求
+     * @return 客户端 IP
+     */
+    private String clientIp(HttpServletRequest request) {
+        String forwarded = request.getHeader("X-Forwarded-For");
+        if (forwarded != null && !forwarded.trim().isEmpty()) {
+            return forwarded.split(",")[0].trim();
+        }
+        String realIp = request.getHeader("X-Real-IP");
+        if (realIp != null && !realIp.trim().isEmpty()) {
+            return realIp.trim();
+        }
+        return request.getRemoteAddr() == null ? "" : request.getRemoteAddr();
+    }
+
+    /**
+     * 截取 User-Agent 摘要，避免超出表字段长度
+     * @param request HTTP 请求
+     * @return 设备摘要
+     */
+    private String uaSummary(HttpServletRequest request) {
+        String ua = request.getHeader("User-Agent");
+        if (ua == null) {
+            return "";
+        }
+        return ua.length() > 500 ? ua.substring(0, 500) : ua;
     }
 
     /**

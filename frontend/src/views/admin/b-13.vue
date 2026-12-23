@@ -5,41 +5,52 @@
       <el-table-column prop="nickname" label="评论人" min-width="100" />
       <el-table-column prop="articleId" label="文章 ID" min-width="90" />
       <el-table-column prop="content" label="内容" min-width="240" />
-      <el-table-column prop="status" label="状态" min-width="100">
-        <template #default="{ row }">{{ statusText(row.status) }}</template>
+      <el-table-column prop="status" label="状态" min-width="100" align="center">
+        <template #default="{ row }">
+          <el-tag :type="commentStatusTag(row.status)" effect="plain" round>{{ commentStatusText(row.status) }}</el-tag>
+        </template>
       </el-table-column>
       <el-table-column prop="createTime" label="时间" min-width="150" />
-      <el-table-column label="操作" min-width="160">
+      <el-table-column label="操作" min-width="200">
         <template #default="{ row }">
-          <el-button text type="primary" @click="handleAudit(row, 1, '')">通过</el-button>
-          <el-button text type="danger" @click="handleReject(row)">驳回</el-button>
+          <template v-if="row.status === 0">
+            <el-button text type="success" :disabled="busyId === row.id" @click="handleAudit(row, 1, '')">通过</el-button>
+            <el-button text type="warning" :disabled="busyId === row.id" @click="handleReject(row)">不通过</el-button>
+          </template>
+          <el-button text @click="openHistory(row)">详情</el-button>
         </template>
       </el-table-column>
     </el-table>
     <BaseEmptyState v-if="list.length === 0" description="暂无评论" />
+    <CommentHistoryDialog v-model="historyVisible" :comment-id="historyId" admin />
   </div>
 </template>
 
 <script setup>
 /**
  * @file B-13 后台评论列表
- * @desc 评论审核：通过、驳回并填写原因
+ * @desc 仅审核中可审核，状态按颜色标记，点击详情查看操作历史
  * @author WorkBuddy
  * @create 2026-12-10
- * @version 1.0.0
+ * @version 3.0.0
  */
 import { onMounted, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { auditComment, getAdminComments } from '@/api/commentApi'
+import { commentStatusText, commentStatusTag } from '@/utils/commentStatus'
 import BaseEmptyState from '@/components/BaseEmptyState.vue'
-
-/** 评论状态展示文本 */
-const STATUS_TEXT = { 0: '待审核', 1: '已通过', 2: '已驳回' }
+import CommentHistoryDialog from '@/components/CommentHistoryDialog.vue'
 
 const list = ref([])
+const busyId = ref(null)
+const historyVisible = ref(false)
+const historyId = ref(null)
 
-onMounted(() => {
-  getAdminComments().then((res) => {
+onMounted(fetchList)
+
+/** 拉取后台评论列表 */
+function fetchList() {
+  return getAdminComments().then((res) => {
     if (res?.code != 1) {
       ElMessage.error(res?.message || res?.msg || '获取评论失败')
       return
@@ -48,16 +59,17 @@ onMounted(() => {
   }).catch(() => {
     ElMessage.error('获取评论失败')
   })
-})
+}
 
 /**
  * 审核评论
  * @param {Object} row 评论行
- * @param {number} status 审核状态
- * @param {string} reason 驳回原因
+ * @param {number} status 目标状态：1通过 2不通过
+ * @param {string} reason 不通过原因
  * @returns {void}
  */
 function handleAudit(row, status, reason) {
+  busyId.value = row.id
   auditComment(row.id, status, reason).then((res) => {
     if (res?.code != 1) {
       ElMessage.error(res?.message || res?.msg || '审核失败')
@@ -68,29 +80,35 @@ function handleAudit(row, status, reason) {
     row.rejectReason = reason
   }).catch(() => {
     ElMessage.error('审核失败')
+  }).finally(() => {
+    busyId.value = null
   })
 }
 
 /**
- * 驳回评论并填写原因
+ * 审核不通过并填写原因
  * @param {Object} row 评论行
  * @returns {void}
  */
 function handleReject(row) {
-  ElMessageBox.prompt('请输入驳回原因', '驳回评论', {
+  ElMessageBox.prompt('请输入不通过原因', '审核不通过', {
     inputPattern: /\S+/,
-    inputErrorMessage: '驳回原因不能为空'
+    inputErrorMessage: '不通过原因不能为空'
   }).then(({ value }) => {
     handleAudit(row, 2, value)
   }).catch(() => {})
 }
 
 /**
- * 状态文本
- * @param {number} status 状态值
- * @returns {string} 展示文本
+ * 打开历史详情弹窗
+ * @param {Object} row 评论行
+ * @returns {void}
  */
-function statusText(status) {
-  return STATUS_TEXT[status] || '未知'
+function openHistory(row) {
+  historyId.value = row.id
+  historyVisible.value = true
 }
 </script>
+
+<style scoped>
+</style>

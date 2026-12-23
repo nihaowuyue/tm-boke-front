@@ -1,7 +1,7 @@
 <template>
   <div class="admin-page">
     <h1 class="page-title">数据看板</h1>
-    <p class="page-desc">文章、评论、用户、待审数量与近期访问趋势统计。</p>
+    <p class="page-desc">文章、评论、用户、待审数量、近期访问趋势与最近登录用户。</p>
     <div class="metric-grid">
       <div class="metric-card"><span>文章总数</span><strong>{{ data.articleCount || 0 }}</strong></div>
       <div class="metric-card"><span>已发布</span><strong>{{ data.publishedCount || 0 }}</strong></div>
@@ -20,6 +20,21 @@
       </el-table>
       <BaseEmptyState v-if="!(data.trend || []).length" description="暂无访问记录" />
     </div>
+    <div class="glass-card trend-box">
+      <h3>最近登录用户</h3>
+      <el-table :data="loginLogs" v-loading="loading" :header-cell-style="{ textAlign: 'center' }">
+        <el-table-column type="index" width="80" label="序号" align="center" />
+        <el-table-column prop="username" label="用户名" min-width="140" />
+        <el-table-column prop="ip" label="登录 IP" min-width="150" />
+        <el-table-column prop="createTime" label="登录时间" min-width="170" />
+        <el-table-column prop="status" label="结果" min-width="90">
+          <template #default="{ row }">{{ row.status === 1 ? '成功' : '失败' }}</template>
+        </el-table-column>
+        <el-table-column prop="ua" label="设备信息" min-width="220" show-overflow-tooltip />
+        <el-table-column prop="message" label="说明" min-width="160" show-overflow-tooltip />
+      </el-table>
+      <BaseEmptyState v-if="!loading && loginLogs.length === 0" description="暂无登录记录" />
+    </div>
   </div>
 </template>
 
@@ -33,10 +48,11 @@
  */
 import { onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
-import { getDashboard } from '@/api/manageApi'
+import { getDashboard, getLogs } from '@/api/manageApi'
 import BaseEmptyState from '@/components/BaseEmptyState.vue'
 
 const data = reactive({})
+const loginLogs = ref([])
 const loading = ref(false)
 
 onMounted(() => {
@@ -44,7 +60,12 @@ onMounted(() => {
   getDashboard().then((res) => {
     if (res?.code != 1) { ElMessage.error(res?.message || res?.msg || '加载看板失败'); return }
     Object.assign(data, res.data || {})
-  }).catch(() => { ElMessage.error('加载看板失败') }).finally(() => { loading.value = false })
+  }).catch(() => { ElMessage.error('加载看板失败') })
+
+  getLogs('login').then((res) => {
+    if (res?.code != 1) { ElMessage.error(res?.message || res?.msg || '加载登录记录失败'); return }
+    loginLogs.value = res.data || []
+  }).catch(() => { ElMessage.error('加载登录记录失败') }).finally(() => { loading.value = false })
 })
 </script>
 

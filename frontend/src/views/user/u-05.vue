@@ -8,7 +8,7 @@
           <el-input v-model="form.nickname" placeholder="请输入昵称" />
         </el-form-item>
         <el-form-item label="头像地址" prop="avatar">
-          <el-input v-model="form.avatar" placeholder="https://..." />
+          <el-input v-model="form.avatar" placeholder="https://..." @input="avatarLoadError = false" />
           <img v-if="form.avatar" class="avatar-preview" :src="form.avatar" alt="头像预览" @error="avatarLoadError = true" />
           <span v-if="avatarLoadError" class="avatar-hint">图片地址无法加载，请检查</span>
         </el-form-item>

@@ -31,9 +31,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private static final Logger log = LoggerFactory.getLogger(JwtAuthenticationFilter.class);
 
     private final JwtTokenProvider tokenProvider;
+    private final TokenBlacklist tokenBlacklist;
 
-    public JwtAuthenticationFilter(JwtTokenProvider tokenProvider) {
+    public JwtAuthenticationFilter(JwtTokenProvider tokenProvider, TokenBlacklist tokenBlacklist) {
         this.tokenProvider = tokenProvider;
+        this.tokenBlacklist = tokenBlacklist;
     }
 
     @Override
@@ -44,7 +46,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         boolean hasToken = header != null && header.startsWith(BEARER_PREFIX);
         if (hasToken) {
             String token = header.substring(BEARER_PREFIX.length());
-            if (tokenProvider.isValid(token)) {
+            if (tokenProvider.isValid(token) && !tokenBlacklist.contains(token)) {
                 if (SecurityContextHolder.getContext().getAuthentication() == null) {
                     Long userId = tokenProvider.getUserId(token);
                     UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(

@@ -18,6 +18,7 @@
         <el-table-column prop="status" label="结果" min-width="90">
           <template #default="{ row }">{{ row.status === 1 ? '成功' : '失败' }}</template>
         </el-table-column>
+        <el-table-column prop="ua" label="设备信息" min-width="220" show-overflow-tooltip />
         <el-table-column prop="message" label="说明" min-width="180" />
         <el-table-column prop="createTime" label="时间" min-width="160" />
       </template>

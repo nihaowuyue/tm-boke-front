@@ -84,7 +84,7 @@ export function getSavedUserInfo() {
  * 加密并保存用户信息
  * @param {Object|null} userInfo 用户信息对象
  * @returns {void}
- * @example setSavedUserInfo({ id: 1, username: 'admin', role: 'ADMIN' })
+ * @example setSavedUserInfo({ id: 1, username: 'yourUsername', role: 'ADMIN' })
  */
 export function setSavedUserInfo(userInfo) {
   writeEncrypted(USER_INFO_KEY, userInfo ? JSON.stringify(userInfo) : '')

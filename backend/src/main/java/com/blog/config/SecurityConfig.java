@@ -63,7 +63,7 @@ public class SecurityConfig {
                 // 仅认证入口放行，其余所有接口（含新增接口）默认必须携带有效校验标识
                 .antMatchers("/api/web/auth/public-key", "/api/web/auth/login",
                         "/api/web/auth/register", "/api/web/auth/refresh", "/api/web/auth/logout",
-                        "/api/web/forgot-password").permitAll()
+                        "/api/web/forgot-password", "/api/web/visit").permitAll()
                 .antMatchers("/api/admin/**").hasRole("ADMIN")
                 .anyRequest().authenticated()
                 .and()

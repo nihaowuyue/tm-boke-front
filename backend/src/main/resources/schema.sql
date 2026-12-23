@@ -62,12 +62,23 @@ CREATE TABLE IF NOT EXISTS comment (
   parent_id BIGINT NOT NULL DEFAULT 0 COMMENT '父评论 ID，0 为顶层',
   nickname VARCHAR(64) DEFAULT '' COMMENT '评论人昵称',
   content VARCHAR(1000) NOT NULL COMMENT '评论内容',
-  status TINYINT NOT NULL DEFAULT 0 COMMENT '0待审 1通过 2驳回',
-  reject_reason VARCHAR(255) DEFAULT '' COMMENT '驳回原因',
+  status TINYINT NOT NULL DEFAULT 0 COMMENT '0审核中 1通过 2不通过 3已撤回 4已删除',
+  reject_reason VARCHAR(255) DEFAULT '' COMMENT '不通过原因',
   create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   KEY idx_article_status (article_id, status),
   KEY idx_user (user_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='评论表';
+
+CREATE TABLE IF NOT EXISTS comment_history (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  comment_id BIGINT NOT NULL COMMENT '评论 ID',
+  action VARCHAR(32) NOT NULL COMMENT '动作：create/approve/reject/withdraw/delete',
+  action_text VARCHAR(64) DEFAULT '' COMMENT '动作文案',
+  operator VARCHAR(64) DEFAULT '' COMMENT '操作人用户名',
+  detail VARCHAR(500) DEFAULT '' COMMENT '说明，如不通过原因',
+  create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_comment_history (comment_id, create_time)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='评论操作历史表';
 
 CREATE TABLE IF NOT EXISTS article_version (
   id BIGINT PRIMARY KEY AUTO_INCREMENT,
@@ -166,6 +177,16 @@ CREATE TABLE IF NOT EXISTS visit_log (
   create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   KEY idx_visit_article_time (article_id, create_time)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='访问日志表';
+
+CREATE TABLE IF NOT EXISTS access_log (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  path VARCHAR(255) NOT NULL DEFAULT '' COMMENT '访问页面路径',
+  ip_hash VARCHAR(64) DEFAULT '' COMMENT '匿名化后的访客哈希',
+  ua VARCHAR(500) DEFAULT '' COMMENT 'User-Agent 摘要',
+  create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_access_time (create_time),
+  KEY idx_access_path_time (path, create_time)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='页面访问流量日志表';
 
 CREATE TABLE IF NOT EXISTS site_config (
   id BIGINT PRIMARY KEY AUTO_INCREMENT,

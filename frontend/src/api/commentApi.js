@@ -43,12 +43,30 @@ export function getAdminComments() {
 }
 
 /**
- * 审核评论
+ * 审核评论，仅审核中可操作
  * @param {number} id 评论 ID
- * @param {number} status 1通过 2驳回
- * @param {string} reason 驳回原因
+ * @param {number} status 1通过 2不通过
+ * @param {string} reason 不通过原因
  * @returns {Promise<Object>} {code,message,data}
  */
 export function auditComment(id, status, reason) {
   return request.put(`/admin/comments/${id}/audit`, { status, reason })
+}
+
+/**
+ * 查询本人某条评论的操作历史
+ * @param {number} id 评论 ID
+ * @returns {Promise<Object>} {code,message,data}
+ */
+export function getMyCommentHistory(id) {
+  return request.get(`/web/my-comments/${id}/history`)
+}
+
+/**
+ * 后台查询某条评论的操作历史
+ * @param {number} id 评论 ID
+ * @returns {Promise<Object>} {code,message,data}
+ */
+export function getAdminCommentHistory(id) {
+  return request.get(`/admin/comments/${id}/history`)
 }

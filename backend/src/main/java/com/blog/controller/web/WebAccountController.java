@@ -5,6 +5,7 @@ import com.blog.common.Db;
 import com.blog.common.Result;
 import com.blog.common.ResultCode;
 import com.blog.security.CurrentUser;
+import com.blog.service.CommentService;
 import com.blog.security.RsaPasswordCipher;
 import com.blog.security.TokenBlacklist;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -46,6 +47,8 @@ public class WebAccountController {
     private RsaPasswordCipher rsaPasswordCipher;
     @Autowired
     private TokenBlacklist tokenBlacklist;
+    @Autowired
+    private CommentService commentService;
 
     /**
      * 更新个人资料（昵称、头像）
@@ -87,17 +90,21 @@ public class WebAccountController {
     }
 
     /**
-     * 找回密码，校验邮箱存在并返回重置凭据（演示环境不发送邮件）
-     * @param body email/newPassword（新密码为 RSA 密文）
+     * 找回密码，校验邮箱与原密码后重置（原密码与新密码均为 RSA 密文）
+     * @param body email/oldPassword/newPassword（原密码与新密码为 RSA 密文）
      * @return void
-     * @example POST /api/web/forgot-password {"email":"a@b.com","newPassword":"密文"}
+     * @example POST /api/web/forgot-password {"email":"a@b.com","oldPassword":"密文","newPassword":"密文"}
      */
     @PostMapping("/forgot-password")
     public Result<Void> forgotPassword(@RequestBody Map<String, Object> body) {
         String email = text(body, "email").toLowerCase();
-        Map<String, Object> user = db.one("SELECT id FROM user WHERE email = ?", email);
+        Map<String, Object> user = db.one("SELECT id, password FROM user WHERE email = ?", email);
         if (user == null) {
             throw new BusinessException(ResultCode.PARAM_ERROR, "该邮箱未注册");
+        }
+        String oldPwd = rsaPasswordCipher.decrypt(text(body, "oldPassword"));
+        if (!passwordEncoder.matches(oldPwd, String.valueOf(user.get("password")))) {
+            throw new BusinessException(ResultCode.PARAM_ERROR, "原密码不正确");
         }
         String newPwd = rsaPasswordCipher.decrypt(text(body, "newPassword"));
         if (newPwd.length() < MIN_PASSWORD_LENGTH) {
@@ -136,19 +143,31 @@ public class WebAccountController {
     }
 
     /**
-     * 删除我自己的评论
+     * 删除我自己的评论：未审核成功为撤回，已通过为真删除，均写历史
      * @param id 评论 ID
      * @return void
      * @example DELETE /api/web/my-comments/1
      */
     @DeleteMapping("/my-comments/{id}")
     public Result<Void> deleteMyComment(@PathVariable Long id) {
-        Long userId = CurrentUser.id();
-        int rows = db.update("DELETE FROM comment WHERE id = ? AND user_id = ?", id, userId);
-        if (rows == 0) {
-            throw new BusinessException(ResultCode.NOT_FOUND, "评论不存在或无权删除");
-        }
+        commentService.deleteByOwner(CurrentUser.id(), id);
         return Result.success(null);
+    }
+
+    /**
+     * 查询我某条评论的操作历史
+     * @param id 评论 ID
+     * @return 历史列表
+     * @example GET /api/web/my-comments/1/history
+     */
+    @GetMapping("/my-comments/{id}/history")
+    public Result<List<Map<String, Object>>> myCommentHistory(@PathVariable Long id) {
+        Long userId = CurrentUser.id();
+        Map<String, Object> comment = db.one("SELECT user_id FROM comment WHERE id = ?", id);
+        if (comment == null || !userId.equals(((Number) comment.get("userId")).longValue())) {
+            throw new BusinessException(ResultCode.NOT_FOUND, "评论不存在或无权查看");
+        }
+        return Result.success(commentService.getHistory(id));
     }
 
     /**

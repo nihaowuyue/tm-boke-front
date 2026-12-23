@@ -41,20 +41,9 @@ const total = ref(0)
 const likedMap = ref({})
 const loading = ref(false)
 
-onMounted(() => {
-  fetchList()
-  getArticleList({ page: 1, pageSize: 50 }).then((res) => {
-    if (res?.code != 1) return
-    const ids = (res.data?.list || []).map((a) => a.id)
-    ids.forEach((id) => {
-      getLiked(id).then((r) => {
-        if (r?.code == 1) likedMap.value[id] = !!r.data
-      }).catch(() => {})
-    })
-  }).catch(() => {})
-})
+onMounted(fetchList)
 
-/** 拉取文章列表 */
+/** 拉取文章列表并同步当前页点赞状态 */
 function fetchList() {
   loading.value = true
   return getArticleList({ ...query }).then((res) => {
@@ -64,6 +53,11 @@ function fetchList() {
     }
     list.value = res.data?.list || []
     total.value = res.data?.total || 0
+    list.value.forEach((item) => {
+      getLiked(item.id).then((r) => {
+        if (r?.code == 1) likedMap.value[item.id] = !!r.data
+      }).catch(() => {})
+    })
   }).catch(() => {
     ElMessage.error('获取文章失败')
   }).finally(() => {

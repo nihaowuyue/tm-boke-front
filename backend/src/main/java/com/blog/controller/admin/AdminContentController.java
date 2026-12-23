@@ -127,8 +127,9 @@ public class AdminContentController {
         if (slug.isEmpty() || title.isEmpty()) {
             throw new BusinessException(ResultCode.PARAM_ERROR, "页面标识与标题不能为空");
         }
+        int status = body == null || body.get("status") == null ? 1 : intVal(body, "status");
         return Result.success(db.insert("INSERT INTO page(slug, title, content, status) VALUES (?, ?, ?, ?)",
-                slug, title, text(body, "content"), intVal(body, "status") == 0 ? 1 : intVal(body, "status")));
+                slug, title, text(body, "content"), status));
     }
 
     /** 编辑独立页面 */

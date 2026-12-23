@@ -1,8 +1,11 @@
 <template>
-  <div class="app-layout">
+  <AdminLayout v-if="isAdminRoute" />
+  <div v-else class="app-layout">
     <!-- 全局极光背景，随主题切换 -->
     <div class="app-aurora aurora-a" />
     <div class="app-aurora aurora-b" />
+    <!-- 全局轻量粒子背景 -->
+    <canvas ref="particlesRef" class="app-particles" />
 
     <!-- 阅读进度条 -->
     <div class="read-progress" :style="{ width: progress + '%' }" />
@@ -72,10 +75,13 @@
  * @create 2026-12-10
  * @version 1.0.0
  */
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAppStore } from '@/store/app'
 import { useUserStore } from '@/store/user'
+import { startParticles } from '@/utils/particles'
+import { startScrollReveal } from '@/utils/scrollReveal'
+import AdminLayout from '@/components/AdminLayout.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -84,6 +90,39 @@ const userStore = useUserStore()
 
 const drawerVisible = ref(false)
 const progress = ref(0)
+const particlesRef = ref(null)
+let particlesAnim = null
+let scrollReveal = null
+
+const isAdminRoute = computed(() => route.path.startsWith('/admin'))
+
+/** 启动前台粒子背景与滚动渐显 */
+function startEffects() {
+  particlesAnim = startParticles(particlesRef.value)
+  scrollReveal = startScrollReveal(document.querySelector('.app-main'))
+}
+
+/** 停止前台动效并释放监听 */
+function stopEffects() {
+  particlesAnim?.stop()
+  scrollReveal?.stop()
+  particlesAnim = null
+  scrollReveal = null
+}
+
+onMounted(() => {
+  if (!isAdminRoute.value) startEffects()
+})
+
+onUnmounted(stopEffects)
+
+watch(isAdminRoute, (admin) => {
+  if (admin) {
+    stopEffects()
+  } else {
+    nextTick(startEffects)
+  }
+})
 
 const showAdminEntry = computed(() => userStore.isAdmin)
 
@@ -159,6 +198,16 @@ function backToTop() {
   height: 520px;
   background: var(--blog-aurora-3);
   animation-delay: -7s;
+}
+
+/* 全局粒子画布，固定在视口底层，不拦截交互 */
+.app-particles {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
 .read-progress {

@@ -17,7 +17,7 @@ export function changePassword(data) {
   return request.put('/web/password', data)
 }
 
-/** 找回密码，新密码需 RSA 密文 */
+/** 找回密码，原密码与新密码需 RSA 密文 */
 export function forgotPassword(data) {
   return request.post('/web/forgot-password', data)
 }

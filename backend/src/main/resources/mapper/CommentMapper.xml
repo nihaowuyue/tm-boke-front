@@ -32,6 +32,28 @@
     </insert>
 
     <update id="updateStatus">
-        UPDATE comment SET status = #{status}, reject_reason = #{reason} WHERE id = #{id}
+        UPDATE comment SET status = #{status}, reject_reason = #{reason} WHERE id = #{id} AND status = 0
     </update>
+
+    <update id="withdraw">
+        UPDATE comment SET status = 3 WHERE id = #{id} AND user_id = #{userId} AND status IN (0, 2)
+    </update>
+
+    <update id="markDeleted">
+        UPDATE comment SET status = 4 WHERE id = #{id} AND user_id = #{userId} AND status = 1
+    </update>
+
+    <select id="selectById" resultMap="CommentResult">
+        SELECT * FROM comment WHERE id = #{id}
+    </select>
+
+    <insert id="insertHistory">
+        INSERT INTO comment_history (comment_id, action, action_text, operator, detail)
+        VALUES (#{commentId}, #{action}, #{actionText}, #{operator}, #{detail})
+    </insert>
+
+    <select id="selectHistory" resultType="java.util.Map">
+        SELECT action, action_text AS actionText, operator, detail, create_time AS createTime
+        FROM comment_history WHERE comment_id = #{commentId} ORDER BY id ASC
+    </select>
 </mapper>

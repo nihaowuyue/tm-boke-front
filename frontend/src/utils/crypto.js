@@ -12,7 +12,7 @@ import { fetchPublicKey } from '@/api/auth'
  * 用后端 RSA 公钥加密明文密码，附带时间戳防重放
  * @param {string} plainPassword 用户输入的明文密码
  * @returns {Promise<string>} Base64 密文，失败时抛出错误
- * @example encryptPassword('123456').then((cipher) => login({ username, password: cipher }))
+ * @example encryptPassword('yourPassword').then((cipher) => login({ username, password: cipher }))
  */
 export function encryptPassword(plainPassword) {
   return fetchPublicKey().then((res) => {

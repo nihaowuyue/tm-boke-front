@@ -2,10 +2,13 @@
   <div class="auth-page">
     <div class="auth-card">
       <h1 class="auth-title">找回密码</h1>
-      <p class="auth-subtitle">通过注册邮箱重置密码，新密码经 RSA 加密传输</p>
+      <p class="auth-subtitle">通过注册邮箱与原密码重置密码，原密码与新密码经 RSA 加密传输</p>
       <el-form ref="formRef" :model="form" :rules="rules" label-position="top">
         <el-form-item label="注册邮箱" prop="email">
           <el-input v-model="form.email" placeholder="请输入注册邮箱" />
+        </el-form-item>
+        <el-form-item label="原密码" prop="oldPassword">
+          <el-input v-model="form.oldPassword" type="password" show-password placeholder="请输入原密码" />
         </el-form-item>
         <el-form-item label="新密码" prop="newPassword">
           <el-input v-model="form.newPassword" type="password" show-password placeholder="不少于 6 位" />
@@ -23,7 +26,7 @@
 <script setup>
 /**
  * @file U-03 找回密码
- * @desc 校验邮箱与新密码后，RSA 加密新密码提交重置
+ * @desc 校验邮箱与原密码后，RSA 加密原密码与新密码提交重置
  * @author WorkBuddy
  * @create 2026-12-10
  * @version 1.0.0
@@ -37,9 +40,10 @@ import { encryptPassword } from '@/utils/crypto'
 const router = useRouter()
 const formRef = ref(null)
 const loading = ref(false)
-const form = reactive({ email: '', newPassword: '', confirmPassword: '' })
+const form = reactive({ email: '', oldPassword: '', newPassword: '', confirmPassword: '' })
 const rules = {
   email: [{ required: true, message: '请输入注册邮箱', trigger: 'blur' }],
+  oldPassword: [{ required: true, message: '请输入原密码', trigger: 'blur' }],
   newPassword: [{ required: true, min: 6, message: '密码不少于 6 位', trigger: 'blur' }],
   confirmPassword: [
     { required: true, message: '请再次输入新密码', trigger: 'blur' },
@@ -47,13 +51,15 @@ const rules = {
   ]
 }
 
-/** 校验并加密提交重置密码 */
+/** 校验并加密原密码与新密码后提交重置 */
 function handleSubmit() {
   formRef.value.validate((valid) => {
     if (!valid) return
     loading.value = true
-    encryptPassword(form.newPassword).then((cipher) => {
-      return forgotPassword({ email: form.email.trim(), newPassword: cipher })
+    encryptPassword(form.oldPassword).then((oldCipher) => {
+      return encryptPassword(form.newPassword).then((newCipher) => {
+        return forgotPassword({ email: form.email.trim(), oldPassword: oldCipher, newPassword: newCipher })
+      })
     }).then((res) => {
       if (res?.code != 1) {
         ElMessage.error(res?.message || res?.msg || '重置失败')

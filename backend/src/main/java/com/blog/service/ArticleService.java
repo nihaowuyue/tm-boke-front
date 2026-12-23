@@ -168,6 +168,8 @@ public class ArticleService {
         }
         Article article = new Article();
         article.setId(id);
+        // 保留原发布时间，避免编辑或状态变更时覆盖为当前时间
+        article.setPublishedAt(exists.getPublishedAt());
         copyToEntity(request, article);
         articleMapper.update(article);
         tagMapper.deleteArticleTags(id);

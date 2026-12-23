@@ -7,6 +7,7 @@
  */
 import { ElMessage } from 'element-plus'
 import { useUserStore } from '@/store/user'
+import { reportVisit } from '@/api/visitApi'
 
 /** 站点名称，用于拼接浏览器标题 */
 const SITE_NAME = '个人博客'
@@ -42,5 +43,10 @@ export function setupRouterGuard(router) {
       return
     }
     next()
+  })
+
+  // 路由切换完成后上报页面访问，用于后台流量监控，失败不影响导航
+  router.afterEach((to) => {
+    reportVisit(to.path).catch(() => {})
   })
 }

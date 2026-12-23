@@ -88,4 +88,5 @@ export const adminRoutes = [
   { path: "/admin/links", name: "B28", component: () => import('@/views/admin/b-28.vue'), meta: { title: "友链管理", requiresAdmin: true } },
   { path: "/admin/logs", name: "B29", component: () => import('@/views/admin/b-29.vue'), meta: { title: "日志查看面板", requiresAdmin: true } },
   { path: "/admin/b-30", name: "B30", component: () => import('@/views/admin/b-30.vue'), meta: { title: "备份、健康检查、限流配置（扩展 P2）", requiresAdmin: true } },
+  { path: "/admin/monitor", name: "B31", component: () => import('@/views/admin/b-31.vue'), meta: { title: "服务器监控", requiresAdmin: true } },
 ]

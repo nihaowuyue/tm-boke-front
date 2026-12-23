@@ -1,12 +1,14 @@
 <template>
   <div class="admin-page">
     <h1 class="page-title">评论审核</h1>
-    <p class="page-desc">对待审评论执行通过、驳回或标记垃圾操作，驳回可填写原因。</p>
+    <p class="page-desc">仅审核中的评论可审核；通过后前台直接展示，不通过需填写原因，已审核完不可重复操作。点击详情可查看操作历史。</p>
     <BaseSearch>
       <el-select v-model="status" placeholder="全部状态" clearable @change="fetchList">
-        <el-option label="待审核" :value="0" />
+        <el-option label="审核中" :value="0" />
         <el-option label="已通过" :value="1" />
-        <el-option label="已驳回" :value="2" />
+        <el-option label="不通过" :value="2" />
+        <el-option label="已撤回" :value="3" />
+        <el-option label="已删除" :value="4" />
       </el-select>
       <template #actions><el-button @click="fetchList">刷新</el-button></template>
     </BaseSearch>
@@ -14,49 +16,57 @@
       <el-table-column type="index" width="80" label="序号" align="center" />
       <el-table-column prop="nickname" label="评论人" min-width="120" />
       <el-table-column prop="content" label="内容" min-width="260" show-overflow-tooltip />
-      <el-table-column prop="status" label="状态" min-width="100">
-        <template #default="{ row }">{{ statusText(row.status) }}</template>
+      <el-table-column prop="status" label="状态" min-width="100" align="center">
+        <template #default="{ row }">
+          <el-tag :type="commentStatusTag(row.status)" effect="plain" round>{{ commentStatusText(row.status) }}</el-tag>
+        </template>
       </el-table-column>
       <el-table-column prop="createTime" label="时间" min-width="150" />
-      <el-table-column label="操作" width="220">
+      <el-table-column label="操作" min-width="200">
         <template #default="{ row }">
-          <el-button text type="success" @click="handleAudit(row, 1)">通过</el-button>
-          <el-button text type="warning" @click="openReject(row)">驳回</el-button>
-          <el-button text type="danger" @click="handleAudit(row, 2, '垃圾评论')">垃圾</el-button>
+          <template v-if="row.status === 0">
+            <el-button text type="success" :disabled="busyId === row.id" @click="handleAudit(row, 1)">通过</el-button>
+            <el-button text type="warning" :disabled="busyId === row.id" @click="openReject(row)">不通过</el-button>
+          </template>
+          <el-button text @click="openHistory(row)">详情</el-button>
         </template>
       </el-table-column>
     </el-table>
-    <el-dialog v-model="rejectVisible" title="驳回评论" width="420px">
-      <el-input v-model="rejectReason" type="textarea" :rows="3" placeholder="请输入驳回原因" />
+    <el-dialog v-model="rejectVisible" title="审核不通过" width="420px">
+      <el-input v-model="rejectReason" type="textarea" :rows="3" placeholder="请输入不通过原因" />
       <template #footer>
         <el-button @click="rejectVisible = false">取消</el-button>
-        <el-button type="warning" @click="doReject">确认驳回</el-button>
+        <el-button type="warning" @click="doReject">确认不通过</el-button>
       </template>
     </el-dialog>
+    <CommentHistoryDialog v-model="historyVisible" :comment-id="historyId" admin />
   </div>
 </template>
 
 <script setup>
 /**
  * @file B-14 评论审核
- * @desc 评论通过、驳回与标记垃圾
+ * @desc 仅审核中可审核，状态按颜色标记，点击详情查看操作历史
  * @author WorkBuddy
  * @create 2026-12-10
- * @version 1.0.0
+ * @version 3.0.0
  */
 import { onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { auditComment, getAdminComments } from '@/api/commentApi'
+import { commentStatusText, commentStatusTag } from '@/utils/commentStatus'
 import BaseSearch from '@/components/BaseSearch.vue'
+import CommentHistoryDialog from '@/components/CommentHistoryDialog.vue'
 
-/** 状态文案 */
-const STATUS_TEXT = { 0: '待审核', 1: '已通过', 2: '已驳回' }
 const status = ref(null)
 const list = ref([])
 const loading = ref(false)
+const busyId = ref(null)
 const rejectVisible = ref(false)
 const rejectReason = ref('')
 const pendingRow = ref(null)
+const historyVisible = ref(false)
+const historyId = ref(null)
 
 onMounted(fetchList)
 
@@ -72,33 +82,46 @@ function fetchList() {
 /**
  * 审核评论
  * @param {Object} row 评论行
- * @param {number} targetStatus 目标状态
- * @param {string} reason 驳回原因
+ * @param {number} targetStatus 目标状态：1通过 2不通过
+ * @param {string} reason 不通过原因
  * @returns {void}
  */
 function handleAudit(row, targetStatus, reason) {
+  busyId.value = row.id
   auditComment(row.id, targetStatus, reason || '').then((res) => {
     if (res?.code != 1) { ElMessage.error(res?.message || res?.msg || '审核失败'); return }
     ElMessage.success('审核完成')
     fetchList()
-  }).catch(() => { ElMessage.error('审核失败') })
-}
-
-/** 打开驳回弹窗 */
-function openReject(row) { pendingRow.value = row; rejectReason.value = ''; rejectVisible.value = true }
-
-/** 执行驳回 */
-function doReject() {
-  handleAudit(pendingRow.value, 2, rejectReason.value.trim() || '不符合社区规范')
-  rejectVisible.value = false
+  }).catch(() => { ElMessage.error('审核失败') }).finally(() => { busyId.value = null })
 }
 
 /**
- * 状态文本
- * @param {number} value 状态码
- * @returns {string} 文本
+ * 打开不通过弹窗
+ * @param {Object} row 评论行
+ * @returns {void}
  */
-function statusText(value) { return STATUS_TEXT[value] || '未知' }
+function openReject(row) { pendingRow.value = row; rejectReason.value = ''; rejectVisible.value = true }
+
+/** 执行不通过，原因必填 */
+function doReject() {
+  const reason = rejectReason.value.trim()
+  if (!reason) {
+    ElMessage.error('请填写不通过原因')
+    return
+  }
+  rejectVisible.value = false
+  handleAudit(pendingRow.value, 2, reason)
+}
+
+/**
+ * 打开历史详情弹窗
+ * @param {Object} row 评论行
+ * @returns {void}
+ */
+function openHistory(row) {
+  historyId.value = row.id
+  historyVisible.value = true
+}
 </script>
 
 <style scoped>

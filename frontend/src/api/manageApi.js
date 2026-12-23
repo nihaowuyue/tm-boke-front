@@ -83,3 +83,4 @@ export function getLogs(type) { return request.get('/admin/logs', { params: { ty
 export function getDashboard() { return request.get('/admin/dashboard') }
 export function getHealth() { return request.get('/admin/health') }
 export function getBackupInfo() { return request.get('/admin/backup-info') }
+export function getServerMonitor() { return request.get('/admin/monitor') }

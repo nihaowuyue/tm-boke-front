@@ -20,7 +20,7 @@ export function fetchPublicKey() {
  * 用户登录，密码须为 RSA 密文
  * @param {Object} params 登录参数（用户名/邮箱、密文密码）
  * @returns {Promise<Object>} {code,message,data}
- * @example login({ username: 'admin', password: 'RSA密文' })
+ * @example login({ username: 'yourUsername', password: 'RSA密文' })
  */
 export function login(params) {
   return request.post('/web/auth/login', params)
@@ -30,7 +30,7 @@ export function login(params) {
  * 用户注册，密码须为 RSA 密文
  * @param {Object} params 注册参数（用户名、邮箱、密文密码、昵称）
  * @returns {Promise<Object>} {code,message,data}
- * @example register({ username: 'tom', email: 'tom@x.com', password: 'RSA密文', nickname: 'Tom' })
+ * @example register({ username: 'yourUsername', email: 'you@example.com', password: 'RSA密文', nickname: 'yourNickname' })
  */
 export function register(params) {
   return request.post('/web/auth/register', params)

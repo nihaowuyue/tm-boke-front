@@ -183,6 +183,28 @@ pre {
   box-shadow: var(--blog-shadow-md), var(--blog-inset-hl);
   backdrop-filter: blur(18px) saturate(140%);
   -webkit-backdrop-filter: blur(18px) saturate(140%);
+  transition: transform 0.35s var(--blog-ease), box-shadow 0.35s var(--blog-ease);
+}
+
+/* 卡片悬浮反馈，支持悬停的设备上轻微上浮并加深阴影 */
+@media (hover: hover) {
+  .glass-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--blog-shadow-lg), var(--blog-inset-hl);
+  }
+}
+
+/* 滚动渐显：仅在 JS 启用观察后生效，未进入视口的元素先隐藏 */
+.reveal-ready .glass-card:not(.is-visible),
+.reveal-ready .reveal:not(.is-visible) {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: none;
+}
+
+.reveal-ready .glass-card.is-visible,
+.reveal-ready .reveal.is-visible {
+  transition: opacity 0.55s var(--blog-ease), transform 0.55s var(--blog-ease), box-shadow 0.35s var(--blog-ease);
 }
 
 /* 渐变文字：需要配合 display:inline-block 才能裁剪背景 */

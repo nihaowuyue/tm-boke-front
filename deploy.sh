@@ -1,15 +1,16 @@
 #!/usr/bin/env bash
 # @file 自动部署脚本
-# @desc 选择服务器登录方式后，同步前后端源码到华为云并打包部署；用法：bash deploy.sh [all|backend|frontend]
+# @desc 选择登录方式与部署方式（源码部署/产物部署）后部署到华为云；用法：bash deploy.sh [all|backend|frontend]
 # @author WorkBuddy
 # @create 2026-12-23
-# @version 2.0.0
+# @version 3.0.0
 
 set -e
 
 HOST="124.71.200.183"
 SERVER="root@$HOST"
 SSH_OPTS="-o BatchMode=yes -o StrictHostKeyChecking=no"
+JAR_NAME="blog-backend-2.0.0.jar"
 cd "$(dirname "$0")"
 TARGET="${1:-all}"
 
@@ -28,6 +29,17 @@ if [ "$CHOICE" = "1" ]; then
   SSH_USER="${SSH_USER:-root}"
   read -s -r -p "服务器密码：" SSH_PWD
   echo ""
+fi
+
+# 选择部署方式
+echo "请选择部署方式："
+echo "  1) 源码部署（同步源码，远端打包）"
+echo "  2) 产物部署（本地打包，上传产物）"
+read -r -p "请输入选项 [1/2，默认 1]：" MODE_CHOICE
+MODE_CHOICE="${MODE_CHOICE:-1}"
+BUILD_MODE="source"
+if [ "$MODE_CHOICE" = "2" ]; then
+  BUILD_MODE="artifact"
 fi
 
 # 上传文件/目录：$1 本地路径（目录以 /. 结尾表示上传内容），$2 远端路径
@@ -49,19 +61,35 @@ do_run() {
 }
 
 deploy_backend() {
-  echo "==> 同步后端源码"
-  do_upload "backend/src/." "/opt/blog/backend/src/"
-  do_upload "backend/pom.xml" "/opt/blog/backend/pom.xml"
-  echo "==> 打包后端并重启服务"
-  do_run 'cd /opt/blog/backend && mvn -q -DskipTests package && systemctl restart blog-backend'
+  if [ "$BUILD_MODE" = "artifact" ]; then
+    echo "==> 本地打包后端"
+    (cd backend && mvn -q -DskipTests package)
+    echo "==> 上传后端 jar 并重启服务"
+    do_upload "backend/target/$JAR_NAME" "/opt/blog/backend/target/$JAR_NAME"
+    do_run 'systemctl restart blog-backend'
+  else
+    echo "==> 同步后端源码"
+    do_upload "backend/src/." "/opt/blog/backend/src/"
+    do_upload "backend/pom.xml" "/opt/blog/backend/pom.xml"
+    echo "==> 打包后端并重启服务"
+    do_run 'cd /opt/blog/backend && mvn -q -DskipTests package && systemctl restart blog-backend'
+  fi
 }
 
 deploy_frontend() {
-  echo "==> 同步前端源码"
-  do_upload "frontend/src/." "/opt/blog/frontend/src/"
-  do_upload "frontend/package.json" "/opt/blog/frontend/package.json"
-  echo "==> 打包前端"
-  do_run 'cd /opt/blog/frontend && npm install --no-audit --no-fund && npm run build'
+  if [ "$BUILD_MODE" = "artifact" ]; then
+    echo "==> 本地打包前端"
+    (cd frontend && npm install --no-audit --no-fund && npm run build)
+    echo "==> 上传前端产物"
+    do_upload "frontend/tm-boke-front/." "/opt/blog/frontend/tm-boke-front/"
+  else
+    echo "==> 同步前端源码"
+    do_upload "frontend/src/." "/opt/blog/frontend/src/"
+    do_upload "frontend/package.json" "/opt/blog/frontend/package.json"
+    do_upload "frontend/vite.config.js" "/opt/blog/frontend/vite.config.js"
+    echo "==> 打包前端"
+    do_run 'cd /opt/blog/frontend && npm install --no-audit --no-fund && npm run build'
+  fi
 }
 
 if [ "$TARGET" = "backend" ]; then
