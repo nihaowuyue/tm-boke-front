@@ -1,0 +1,397 @@
+<template>
+  <div class="app-layout">
+    <!-- 全局极光背景，随主题切换 -->
+    <div class="app-aurora aurora-a" />
+    <div class="app-aurora aurora-b" />
+
+    <!-- 阅读进度条 -->
+    <div class="read-progress" :style="{ width: progress + '%' }" />
+
+    <header class="app-header">
+      <router-link class="brand" to="/">
+        <span class="brand-mark">✦</span>
+        <span class="brand-text">个人博客</span>
+      </router-link>
+
+      <nav class="nav-desktop">
+        <router-link to="/">首页</router-link>
+        <router-link to="/articles">文章</router-link>
+        <router-link to="/archive">归档</router-link>
+        <router-link to="/search">搜索</router-link>
+        <router-link v-if="showAdminEntry" to="/admin/dashboard">后台</router-link>
+      </nav>
+
+      <div class="header-actions">
+        <el-button text class="icon-action" title="搜索" @click="goSearch">⌕</el-button>
+        <el-button text class="icon-action theme-toggle" :title="appStore.darkMode ? '切换亮色' : '切换暗色'" @click="appStore.toggleDarkMode()">
+          <span class="theme-symbol">{{ appStore.darkMode ? '☀' : '☾' }}</span>
+        </el-button>
+        <el-button text class="icon-action menu-action" title="菜单" @click="drawerVisible = true">☰</el-button>
+        <template v-if="userStore.isLogin">
+          <el-button text class="icon-action" title="我的" @click="goUserCenter">◉</el-button>
+          <el-button text class="icon-action" title="退出" @click="handleLogout">⇥</el-button>
+        </template>
+        <el-button v-else class="login-btn" round @click="router.push('/login')">登录</el-button>
+      </div>
+    </header>
+
+    <!-- 移动端抽屉导航 -->
+    <el-drawer v-model="drawerVisible" title="导航" direction="rtl" size="260px">
+      <div class="drawer-links">
+        <router-link to="/" @click="drawerVisible = false">首页</router-link>
+        <router-link to="/articles" @click="drawerVisible = false">文章</router-link>
+        <router-link to="/archive" @click="drawerVisible = false">归档</router-link>
+        <router-link to="/search" @click="drawerVisible = false">搜索</router-link>
+        <router-link v-if="showAdminEntry" to="/admin/dashboard" @click="drawerVisible = false">后台</router-link>
+      </div>
+    </el-drawer>
+
+    <main class="app-main">
+      <router-view />
+    </main>
+
+    <footer class="app-footer">
+      <span class="footer-brand">✦ {{ appStore.siteConfig.name }}</span>
+      <span class="footer-divider" />
+      <span>© 2026 个人博客</span>
+      <span>{{ appStore.siteConfig.icp }}</span>
+      <a :href="appStore.siteConfig.rss || '#'">RSS</a>
+      <router-link to="/about">关于</router-link>
+    </footer>
+
+    <!-- 回到顶部，移动端悬浮展示 -->
+    <el-button class="back-top" circle @click="backToTop">↑</el-button>
+  </div>
+</template>
+
+<script setup>
+/**
+ * @file 全局布局
+ * @desc 导航、移动端抽屉、明暗主题切换、阅读进度、页脚、回到顶部
+ * @author WorkBuddy
+ * @create 2026-12-10
+ * @version 1.0.0
+ */
+import { computed, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { useAppStore } from '@/store/app'
+import { useUserStore } from '@/store/user'
+
+const route = useRoute()
+const router = useRouter()
+const appStore = useAppStore()
+const userStore = useUserStore()
+
+const drawerVisible = ref(false)
+const progress = ref(0)
+
+const showAdminEntry = computed(() => userStore.isAdmin)
+
+watch(() => route.fullPath, () => {
+  progress.value = 10
+  const timer = setInterval(() => {
+    progress.value += 20
+    if (progress.value >= 100) {
+      clearInterval(timer)
+      progress.value = 0
+    }
+  }, 60)
+})
+
+watch(() => appStore.darkMode, (dark) => {
+  document.documentElement.classList.toggle('dark', dark)
+}, { immediate: true })
+
+// 首次访问无持久化记录时，跟随系统偏好初始化主题
+if (!localStorage.getItem('app')) {
+  appStore.darkMode = window.matchMedia('(prefers-color-scheme: dark)').matches
+}
+
+function goSearch() {
+  router.push('/search')
+}
+
+function goUserCenter() {
+  router.push('/user/profile')
+}
+
+function handleLogout() {
+  userStore.logout()
+  router.push('/')
+}
+
+function backToTop() {
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+</script>
+
+<style scoped>
+.app-layout {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+}
+
+/* 全局背景光斑，固定在视口，随主题变色 */
+.app-aurora {
+  position: fixed;
+  z-index: -1;
+  border-radius: 50%;
+  filter: blur(90px);
+  pointer-events: none;
+  animation: aurora-float 18s ease-in-out infinite;
+}
+
+.aurora-a {
+  top: -160px;
+  left: -120px;
+  width: 480px;
+  height: 480px;
+  background: var(--blog-aurora-1);
+}
+
+.aurora-b {
+  top: 320px;
+  right: -180px;
+  width: 520px;
+  height: 520px;
+  background: var(--blog-aurora-3);
+  animation-delay: -7s;
+}
+
+.read-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  background: var(--blog-gradient);
+  box-shadow: 0 0 14px 2px var(--blog-primary);
+  z-index: 2000;
+  transition: width 0.1s linear;
+}
+
+/* 玻璃态导航 */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 0 24px;
+  height: 66px;
+  background: var(--blog-header);
+  border-bottom: 1px solid var(--blog-border);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.brand-mark {
+  font-size: 20px;
+  background: var(--blog-gradient-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 8px var(--blog-primary));
+}
+
+.brand-text {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+
+.nav-desktop,
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nav-desktop {
+  flex: 1;
+  height: 100%;
+}
+
+.nav-desktop a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 14px;
+  font-size: 14px;
+  color: var(--blog-text-secondary);
+  transition: color 0.3s var(--blog-ease);
+}
+
+.nav-desktop a::after {
+  content: '';
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--blog-gradient);
+  transform: scaleX(0);
+  transition: transform 0.35s var(--blog-ease);
+}
+
+.nav-desktop a:hover {
+  color: var(--blog-text);
+}
+
+.nav-desktop a.router-link-active {
+  color: var(--blog-primary);
+  font-weight: 600;
+}
+
+.nav-desktop a.router-link-active::after {
+  transform: scaleX(1);
+}
+
+/* 图标按钮与主题切换 */
+.icon-action {
+  width: 36px;
+  height: 36px;
+  font-size: 18px;
+  color: var(--blog-text-secondary);
+}
+
+.theme-toggle {
+  border: 1px solid var(--blog-border);
+  border-radius: 50%;
+  background: var(--blog-glass-bg);
+}
+
+.theme-toggle:hover {
+  border-color: var(--blog-border-strong);
+}
+
+.theme-symbol {
+  display: inline-block;
+  font-size: 17px;
+  background: var(--blog-gradient-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.login-btn {
+  margin-left: 6px;
+  padding: 20px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--blog-gradient);
+  border: none;
+  box-shadow: var(--blog-shadow-glow);
+  transition: transform 0.3s var(--blog-ease);
+}
+
+.login-btn:hover {
+  transform: translateY(-2px);
+}
+
+.app-main {
+  flex: 1;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+.app-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 28px 16px;
+  border-top: 1px solid var(--blog-border);
+  color: var(--blog-text-muted);
+  font-size: 13px;
+}
+
+.footer-brand {
+  font-weight: 700;
+  background: var(--blog-gradient-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.footer-divider {
+  width: 1px;
+  height: 14px;
+  background: var(--blog-border);
+}
+
+.app-footer a:hover {
+  color: var(--blog-primary);
+}
+
+.drawer-links {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.drawer-links a {
+  padding: 12px 14px;
+  border-radius: 10px;
+  color: var(--blog-text-secondary);
+  transition: background 0.3s var(--blog-ease), color 0.3s var(--blog-ease);
+}
+
+.drawer-links a:hover {
+  background: var(--blog-primary-soft);
+  color: var(--blog-primary);
+}
+
+.back-top {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  width: 44px;
+  height: 44px;
+  font-size: 18px;
+  color: #fff;
+  background: var(--blog-gradient);
+  border: none;
+  box-shadow: var(--blog-shadow-glow);
+  transition: transform 0.3s var(--blog-ease);
+}
+
+.back-top:hover {
+  transform: translateY(-4px);
+}
+
+/* 平板与移动端隐藏桌面导航，使用抽屉 */
+@media (max-width: 768px) {
+  .nav-desktop {
+    display: none;
+  }
+
+  .app-header {
+    padding: 0 12px;
+    gap: 12px;
+  }
+
+  .menu-action {
+    display: inline-flex;
+  }
+
+  .back-top {
+    display: none;
+  }
+}
+</style>

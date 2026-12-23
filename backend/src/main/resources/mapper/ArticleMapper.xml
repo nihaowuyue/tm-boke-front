@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.blog.mapper.ArticleMapper">
+
+    <resultMap id="ArticleResult" type="com.blog.entity.Article">
+        <id column="id" property="id"/>
+        <result column="title" property="title"/>
+        <result column="summary" property="summary"/>
+        <result column="content" property="content"/>
+        <result column="cover" property="cover"/>
+        <result column="category_id" property="categoryId"/>
+        <result column="slug" property="slug"/>
+        <result column="status" property="status"/>
+        <result column="is_top" property="isTop"/>
+        <result column="is_recommend" property="isRecommend"/>
+        <result column="allow_comment" property="allowComment"/>
+        <result column="view_count" property="viewCount"/>
+        <result column="like_count" property="likeCount"/>
+        <result column="comment_count" property="commentCount"/>
+        <result column="published_at" property="publishedAt"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <sql id="articleWhere">
+        <where>
+            <if test="status != null"> a.status = #{status} </if>
+            <if test="categoryId != null"> AND a.category_id = #{categoryId} </if>
+            <if test="tagId != null">
+                AND EXISTS (SELECT 1 FROM article_tag at WHERE at.article_id = a.id AND at.tag_id = #{tagId})
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (a.title LIKE CONCAT('%', #{keyword}, '%')
+                     OR a.summary LIKE CONCAT('%', #{keyword}, '%')
+                     OR a.content LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+    </sql>
+
+    <select id="selectArticleList" resultMap="ArticleResult">
+        SELECT a.* FROM article a
+        <include refid="articleWhere"/>
+        ORDER BY
+        <choose>
+            <when test="sort == 'hot'"> a.view_count DESC, a.id DESC </when>
+            <when test="sort == 'recommend'"> a.is_recommend DESC, a.id DESC </when>
+            <otherwise> a.is_top DESC, a.published_at DESC, a.id DESC </otherwise>
+        </choose>
+    </select>
+
+    <select id="selectById" resultMap="ArticleResult">
+        SELECT * FROM article WHERE id = #{id}
+    </select>
+
+    <select id="selectArchive" resultMap="ArticleResult">
+        SELECT id, title, published_at FROM article WHERE status = 1 ORDER BY published_at DESC
+    </select>
+
+    <select id="selectRelated" resultMap="ArticleResult">
+        SELECT * FROM article
+        WHERE status = 1 AND id != #{excludeId}
+        <if test="categoryId != null"> AND category_id = #{categoryId} </if>
+        ORDER BY view_count DESC, id DESC LIMIT 5
+    </select>
+
+    <select id="selectPrev" resultMap="ArticleResult">
+        SELECT id, title FROM article
+        WHERE status = 1 AND id &lt; #{id} ORDER BY id DESC LIMIT 1
+    </select>
+
+    <select id="selectNext" resultMap="ArticleResult">
+        SELECT id, title FROM article
+        WHERE status = 1 AND id &gt; #{id} ORDER BY id ASC LIMIT 1
+    </select>
+
+    <insert id="insert" parameterType="com.blog.entity.Article" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO article (title, summary, content, cover, category_id, slug, status,
+                             is_top, is_recommend, allow_comment, published_at)
+        VALUES (#{title}, #{summary}, #{content}, #{cover}, #{categoryId}, #{slug}, #{status},
+                #{isTop}, #{isRecommend}, #{allowComment}, #{publishedAt})
+    </insert>
+
+    <update id="update" parameterType="com.blog.entity.Article">
+        UPDATE article
+        <set>
+            <if test="title != null"> title = #{title}, </if>
+            <if test="summary != null"> summary = #{summary}, </if>
+            <if test="content != null"> content = #{content}, </if>
+            <if test="cover != null"> cover = #{cover}, </if>
+            <if test="categoryId != null"> category_id = #{categoryId}, </if>
+            <if test="slug != null"> slug = #{slug}, </if>
+            <if test="status != null"> status = #{status}, </if>
+            <if test="isTop != null"> is_top = #{isTop}, </if>
+            <if test="isRecommend != null"> is_recommend = #{isRecommend}, </if>
+            <if test="allowComment != null"> allow_comment = #{allowComment}, </if>
+            <if test="publishedAt != null"> published_at = #{publishedAt}, </if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM article WHERE id = #{id}
+    </delete>
+
+    <update id="increaseViewCount">
+        UPDATE article SET view_count = view_count + 1 WHERE id = #{id}
+    </update>
+</mapper>

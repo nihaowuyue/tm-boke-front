@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>个人博客</title>
+    <script>
+      // 首屏先于 Vue 挂载应用暗色主题：有手动选择用选择，没有则跟随系统
+      var saved = localStorage.getItem('app')
+      var preferDark = window.matchMedia('(prefers-color-scheme: dark)').matches
+      var isDark = saved ? JSON.parse(saved).darkMode : preferDark
+      if (isDark) {
+        document.documentElement.classList.add('dark')
+      }
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

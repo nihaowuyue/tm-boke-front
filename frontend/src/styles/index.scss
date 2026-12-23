@@ -1,0 +1,269 @@
+/** 全站基础样式与明暗双主题设计令牌 */
+:root {
+  /* 层级与底色 */
+  --blog-bg: #f7f8fc;
+  --blog-bg-deep: #eef0f8;
+  --blog-surface: #ffffff;
+  --blog-surface-2: #f4f5fb;
+  --blog-header: rgba(255, 255, 255, 0.72);
+
+  /* 文字 */
+  --blog-text: #1b1d29;
+  --blog-text-secondary: #5c6172;
+  --blog-text-muted: #969bad;
+
+  /* 品牌与强调 */
+  --blog-primary: #5b5bd6;
+  --blog-primary-soft: #eeeeff;
+  --blog-accent: #0ea5b7;
+  --blog-gradient: linear-gradient(120deg, #5b5bd6 0%, #8b5cf6 50%, #ec4899 100%);
+  --blog-gradient-cool: linear-gradient(120deg, #0ea5b7 0%, #3b82f6 100%);
+  --blog-gradient-text: linear-gradient(100deg, #4f46e5 0%, #9333ea 45%, #db2777 100%);
+
+  /* 边框与描边 */
+  --blog-border: rgba(24, 27, 48, 0.09);
+  --blog-border-strong: rgba(91, 91, 214, 0.35);
+  --blog-glass-border: rgba(255, 255, 255, 0.85);
+  --blog-glass-bg: rgba(255, 255, 255, 0.66);
+
+  /* 阴影：分层 + 发光 */
+  --blog-shadow-sm: 0 2px 12px rgba(24, 27, 48, 0.05);
+  --blog-shadow-md: 0 12px 36px rgba(24, 27, 48, 0.09);
+  --blog-shadow-lg: 0 24px 60px rgba(24, 27, 48, 0.14);
+  --blog-shadow-glow: 0 18px 44px rgba(91, 91, 214, 0.28);
+  --blog-inset-hl: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+  /* 极光背景色块 */
+  --blog-aurora-1: rgba(129, 140, 248, 0.28);
+  --blog-aurora-2: rgba(236, 72, 153, 0.18);
+  --blog-aurora-3: rgba(14, 165, 183, 0.20);
+  --blog-grid-line: rgba(24, 27, 48, 0.035);
+
+  /* 危险色与代码块 */
+  --blog-danger: #e11d48;
+  --blog-danger-bg: #fff0f3;
+  --blog-code-bg: #1b1d29;
+  --blog-code-text: #e6e8f2;
+  --hljs-comment: #8b90a3;
+  --hljs-keyword: #c792ea;
+  --hljs-string: #7ee7a0;
+  --hljs-number: #f7b267;
+  --hljs-title: #82aaff;
+  --hljs-attr: #ffcb6b;
+
+  /* 圆角与过渡 */
+  --blog-radius: 16px;
+  --blog-radius-lg: 24px;
+  --blog-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Element Plus 主色对齐 */
+  --el-color-primary: #5b5bd6;
+}
+
+:root.dark {
+  /* 层级与底色 */
+  --blog-bg: #0b0d17;
+  --blog-bg-deep: #06070e;
+  --blog-surface: rgba(23, 26, 43, 0.72);
+  --blog-surface-2: rgba(31, 35, 56, 0.72);
+  --blog-header: rgba(11, 13, 23, 0.66);
+
+  /* 文字 */
+  --blog-text: #eef0fb;
+  --blog-text-secondary: #a5abc4;
+  --blog-text-muted: #6f7691;
+
+  /* 品牌与强调 */
+  --blog-primary: #a5a1ff;
+  --blog-primary-soft: rgba(165, 161, 255, 0.12);
+  --blog-accent: #4dd8e6;
+  --blog-gradient: linear-gradient(120deg, #7c6cff 0%, #b26bff 50%, #ff6bab 100%);
+  --blog-gradient-cool: linear-gradient(120deg, #2dd4bf 0%, #4f8bff 100%);
+  --blog-gradient-text: linear-gradient(100deg, #8b8bff 0%, #c47bff 45%, #ff87b8 100%);
+
+  /* 边框与描边 */
+  --blog-border: rgba(255, 255, 255, 0.09);
+  --blog-border-strong: rgba(165, 161, 255, 0.45);
+  --blog-glass-border: rgba(255, 255, 255, 0.10);
+  --blog-glass-bg: rgba(23, 26, 43, 0.58);
+
+  /* 阴影：分层 + 发光 */
+  --blog-shadow-sm: 0 2px 14px rgba(0, 0, 0, 0.35);
+  --blog-shadow-md: 0 16px 44px rgba(0, 0, 0, 0.5);
+  --blog-shadow-lg: 0 28px 70px rgba(0, 0, 0, 0.65);
+  --blog-shadow-glow: 0 18px 50px rgba(124, 108, 255, 0.35);
+  --blog-inset-hl: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+
+  /* 极光背景色块 */
+  --blog-aurora-1: rgba(124, 108, 255, 0.30);
+  --blog-aurora-2: rgba(236, 72, 153, 0.18);
+  --blog-aurora-3: rgba(34, 211, 238, 0.16);
+  --blog-grid-line: rgba(255, 255, 255, 0.045);
+
+  /* 危险色与代码块 */
+  --blog-danger: #fb7185;
+  --blog-danger-bg: rgba(251, 113, 133, 0.14);
+  --blog-code-bg: #10131f;
+  --blog-code-text: #d5d9ea;
+  --hljs-comment: #6f7691;
+  --hljs-keyword: #c792ea;
+  --hljs-string: #7ee7a0;
+  --hljs-number: #f7b267;
+  --hljs-title: #82aaff;
+  --hljs-attr: #ffcb6b;
+
+  /* 圆角与过渡（明暗共用，重复声明保证 dark 独立可读） */
+  --blog-radius: 16px;
+  --blog-radius-lg: 24px;
+  --blog-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Element Plus 暗色主色对齐 */
+  --el-color-primary: #a5a1ff;
+
+  /* Element Plus 暗色面板背景，避免组件出现白底 */
+  --el-bg-color: #171a2b;
+  --el-bg-color-overlay: #1f2338;
+  --el-bg-color-page: #0b0d17;
+  --el-text-color-primary: #eef0fb;
+  --el-text-color-regular: #a5abc4;
+  --el-border-color: rgba(255, 255, 255, 0.12);
+  --el-border-color-light: rgba(255, 255, 255, 0.08);
+  --el-fill-color-blank: #171a2b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--blog-bg);
+  color: var(--blog-text);
+  font-family: 'Inter', 'Helvetica Neue', Helvetica, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.4s var(--blog-ease), color 0.4s var(--blog-ease);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* 选中文字使用品牌渐变色的柔和版本 */
+::selection {
+  background: var(--blog-primary-soft);
+  color: var(--blog-primary);
+}
+
+/* 代码块、表格横向滚动，避免移动端撑破布局 */
+pre,
+.table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+pre {
+  background: var(--blog-code-bg);
+  color: var(--blog-code-text);
+  padding: 16px 20px;
+  border-radius: var(--blog-radius);
+  box-shadow: var(--blog-shadow-sm);
+}
+
+/* 全局玻璃卡片基类，页面按需复用 */
+.glass-card {
+  background: var(--blog-glass-bg);
+  border: 1px solid var(--blog-glass-border);
+  border-radius: var(--blog-radius);
+  box-shadow: var(--blog-shadow-md), var(--blog-inset-hl);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+
+/* 渐变文字：需要配合 display:inline-block 才能裁剪背景 */
+.gradient-text {
+  background: var(--blog-gradient-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* 代码块、表格横向滚动，避免移动端撑破布局 */
+.hljs-comment,
+.hljs-quote {
+  color: var(--hljs-comment);
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-literal,
+.hljs-section {
+  color: var(--hljs-keyword);
+}
+
+.hljs-string,
+.hljs-regexp,
+.hljs-addition,
+.hljs-attribute {
+  color: var(--hljs-string);
+}
+
+.hljs-number,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-meta {
+  color: var(--hljs-number);
+}
+
+.hljs-title,
+.hljs-name,
+.hljs-type,
+.hljs-built_in {
+  color: var(--hljs-title);
+}
+
+.hljs-attr,
+.hljs-variable,
+.hljs-template-variable,
+.hljs-params {
+  color: var(--hljs-attr);
+}
+
+/* 通用动效：极光漂浮、柔和呼吸、渐显上浮、边框流光 */
+@keyframes aurora-float {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  33% { transform: translate3d(6%, -8%, 0) scale(1.12); }
+  66% { transform: translate3d(-7%, 5%, 0) scale(0.94); }
+}
+
+@keyframes glow-pulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes shine-sweep {
+  from { transform: translateX(-120%); }
+  to { transform: translateX(220%); }
+}
+
+/* 尊重系统减少动画偏好，避免眩晕 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

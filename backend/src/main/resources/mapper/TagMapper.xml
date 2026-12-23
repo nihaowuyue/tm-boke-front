@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.blog.mapper.TagMapper">
+
+    <resultMap id="TagResult" type="com.blog.entity.Tag">
+        <id column="id" property="id"/>
+        <result column="name" property="name"/>
+        <result column="slug" property="slug"/>
+        <result column="article_count" property="articleCount"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <select id="selectAll" resultMap="TagResult">
+        SELECT t.id, t.name, t.slug, t.create_time, COUNT(at.article_id) AS article_count
+        FROM tag t LEFT JOIN article_tag at ON at.tag_id = t.id
+        GROUP BY t.id, t.name, t.slug, t.create_time
+        ORDER BY article_count DESC, t.id ASC
+    </select>
+
+    <select id="selectByArticleId" resultMap="TagResult">
+        SELECT t.* FROM tag t
+        INNER JOIN article_tag at ON at.tag_id = t.id
+        WHERE at.article_id = #{articleId}
+        ORDER BY t.id ASC
+    </select>
+
+    <select id="selectByName" resultMap="TagResult">
+        SELECT * FROM tag WHERE name = #{name}
+    </select>
+
+    <insert id="insert" parameterType="com.blog.entity.Tag" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO tag (name, slug) VALUES (#{name}, #{slug})
+    </insert>
+
+    <delete id="deleteArticleTags">
+        DELETE FROM article_tag WHERE article_id = #{articleId}
+    </delete>
+
+    <insert id="insertArticleTag">
+        INSERT INTO article_tag (article_id, tag_id) VALUES (#{articleId}, #{tagId})
+    </insert>
+</mapper>

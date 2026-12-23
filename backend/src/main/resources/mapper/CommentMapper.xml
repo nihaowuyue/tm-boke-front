@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.blog.mapper.CommentMapper">
+
+    <resultMap id="CommentResult" type="com.blog.entity.Comment">
+        <id column="id" property="id"/>
+        <result column="article_id" property="articleId"/>
+        <result column="user_id" property="userId"/>
+        <result column="parent_id" property="parentId"/>
+        <result column="nickname" property="nickname"/>
+        <result column="content" property="content"/>
+        <result column="status" property="status"/>
+        <result column="reject_reason" property="rejectReason"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <select id="selectApproved" resultMap="CommentResult">
+        SELECT * FROM comment WHERE article_id = #{articleId} AND status = 1 ORDER BY id ASC
+    </select>
+
+    <select id="selectByUserAndArticle" resultMap="CommentResult">
+        SELECT * FROM comment WHERE user_id = #{userId} AND article_id = #{articleId} ORDER BY id DESC
+    </select>
+
+    <select id="selectAll" resultMap="CommentResult">
+        SELECT * FROM comment ORDER BY id DESC
+    </select>
+
+    <insert id="insert" parameterType="com.blog.entity.Comment" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO comment (article_id, user_id, parent_id, nickname, content, status)
+        VALUES (#{articleId}, #{userId}, #{parentId}, #{nickname}, #{content}, #{status})
+    </insert>
+
+    <update id="updateStatus">
+        UPDATE comment SET status = #{status}, reject_reason = #{reason} WHERE id = #{id}
+    </update>
+</mapper>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.blog.mapper.UserMapper">
+
+    <resultMap id="UserResult" type="com.blog.entity.User">
+        <id column="id" property="id"/>
+        <result column="username" property="username"/>
+        <result column="email" property="email"/>
+        <result column="password" property="password"/>
+        <result column="nickname" property="nickname"/>
+        <result column="avatar" property="avatar"/>
+        <result column="role" property="role"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <select id="selectByUsername" resultMap="UserResult">
+        SELECT * FROM user WHERE username = #{username}
+    </select>
+
+    <select id="selectByEmail" resultMap="UserResult">
+        SELECT * FROM user WHERE email = #{email}
+    </select>
+
+    <select id="selectById" resultMap="UserResult">
+        SELECT * FROM user WHERE id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.blog.entity.User" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO user (username, email, password, nickname, role, status)
+        VALUES (#{username}, #{email}, #{password}, #{nickname}, #{role}, #{status})
+    </insert>
+
+    <select id="countByUsername" resultType="int">
+        SELECT COUNT(1) FROM user WHERE username = #{username}
+    </select>
+
+    <select id="countByEmail" resultType="int">
+        SELECT COUNT(1) FROM user WHERE email = #{email}
+    </select>
+</mapper>

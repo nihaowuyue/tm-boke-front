@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.blog.mapper.CategoryMapper">
+
+    <resultMap id="CategoryResult" type="com.blog.entity.Category">
+        <id column="id" property="id"/>
+        <result column="name" property="name"/>
+        <result column="slug" property="slug"/>
+        <result column="description" property="description"/>
+        <result column="sort" property="sort"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <select id="selectAll" resultMap="CategoryResult">
+        SELECT * FROM category ORDER BY sort ASC, id ASC
+    </select>
+
+    <select id="selectById" resultMap="CategoryResult">
+        SELECT * FROM category WHERE id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.blog.entity.Category" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO category (name, slug, description, sort) VALUES (#{name}, #{slug}, #{description}, #{sort})
+    </insert>
+
+    <update id="update" parameterType="com.blog.entity.Category">
+        UPDATE category SET name = #{name}, slug = #{slug}, description = #{description}, sort = #{sort} WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM category WHERE id = #{id}
+    </delete>
+</mapper>

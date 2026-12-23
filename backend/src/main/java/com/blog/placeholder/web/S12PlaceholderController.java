@@ -1,0 +1,31 @@
+package com.blog.placeholder.web;
+
+import com.blog.common.Result;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * @file S12PlaceholderController.java
+ * @desc S-12 水平越权校验 - 数据归属校验，用户只能操作自己的数据；管理员全量权限（接口占位，等待业务实现）
+ * @author WorkBuddy
+ * @create 2026-12-10
+ * @version 1.0.0
+ */
+@RestController
+@RequestMapping("/api/web/placeholder/s-12")
+public class S12PlaceholderController {
+
+    /** 功能点编号，前后端对照使用 */
+    private static final String FEATURE_ID = "S-12";
+
+    /**
+     * 返回功能点编号，验证接口连通性
+     * @return 统一响应，data 为功能点编号
+     * @example GET /api/web/placeholder/s-12
+     */
+    @GetMapping
+    public Result<String> placeholder() {
+        return Result.success(FEATURE_ID);
+    }
+}

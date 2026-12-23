@@ -1,0 +1,65 @@
+/**
+ * @file 账号认证相关接口
+ * @desc 公钥、密文登录、注册、退出、令牌刷新、个人信息接口
+ * @author WorkBuddy
+ * @create 2026-12-10
+ * @version 2.0.0
+ */
+import request from './request'
+
+/**
+ * 获取 RSA 公钥，用于加密登录与注册密码
+ * @returns {Promise<Object>} {code,message,data:{publicKey}}
+ * @example fetchPublicKey()
+ */
+export function fetchPublicKey() {
+  return request.get('/web/auth/public-key')
+}
+
+/**
+ * 用户登录，密码须为 RSA 密文
+ * @param {Object} params 登录参数（用户名/邮箱、密文密码）
+ * @returns {Promise<Object>} {code,message,data}
+ * @example login({ username: 'admin', password: 'RSA密文' })
+ */
+export function login(params) {
+  return request.post('/web/auth/login', params)
+}
+
+/**
+ * 用户注册，密码须为 RSA 密文
+ * @param {Object} params 注册参数（用户名、邮箱、密文密码、昵称）
+ * @returns {Promise<Object>} {code,message,data}
+ * @example register({ username: 'tom', email: 'tom@x.com', password: 'RSA密文', nickname: 'Tom' })
+ */
+export function register(params) {
+  return request.post('/web/auth/register', params)
+}
+
+/**
+ * 退出登录
+ * @returns {Promise<Object>} {code,message,data}
+ * @example logout()
+ */
+export function logout() {
+  return request.post('/web/auth/logout')
+}
+
+/**
+ * 刷新访问令牌
+ * @param {string} refreshToken 刷新令牌
+ * @returns {Promise<Object>} {code,message,data}
+ * @example refreshToken('xxx')
+ */
+export function refreshToken(refreshToken) {
+  return request.post('/web/auth/refresh', { refreshToken })
+}
+
+/**
+ * 获取当前登录用户信息
+ * @returns {Promise<Object>} {code,message,data}
+ * @example fetchProfile()
+ */
+export function fetchProfile() {
+  return request.get('/web/auth/profile')
+}

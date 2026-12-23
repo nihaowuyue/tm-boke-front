@@ -1,0 +1,35 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/blog?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false}
+    username: root
+    password: root
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 10MB
+
+mybatis:
+  mapper-locations: classpath*:mapper/**/*.xml
+  type-aliases-package: com.blog.entity
+  configuration:
+    map-underscore-to-camel-case: true
+
+pagehelper:
+  helper-dialect: mysql
+  reasonable: true
+  support-methods-arguments: true
+  params: count=countSql
+
+blog:
+  jwt:
+    secret: ${JWT_SECRET:ZGV2LXNlY3JldC1ibG9nLTIwMjYtMTItMTAtY2hhbmdlLW1lLWluLXByb2Qtb25seQ==}
+    access-expire-seconds: 7200
+    refresh-expire-seconds: 2592000
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:5173}
+  ocr:
+    enabled: ${OCR_ENABLED:false}
