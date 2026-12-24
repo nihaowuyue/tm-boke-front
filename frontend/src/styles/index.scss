@@ -296,7 +296,15 @@ pre {
 .select-wide { min-width: 320px; }
 
 /* 地图信息窗口内容样式（动态插入，不在 scoped 作用域内） */
-.map-info-window { font-size: 13px; line-height: 1.7; }
+/* 天地图信息窗（SDK 挂载在 body 下，需全局样式） */
+.map-info-window {
+  font-size: 13px;
+  line-height: 1.7;
+  min-width: 180px;
+  padding: 4px 2px;
+
+  b { color: var(--blog-primary); }
+}
 
 /* 点击粒子画布（动态插入 body，不拦截交互） */
 .app-click-particles {

@@ -19,7 +19,7 @@ import java.util.Map;
 
 /**
  * @file 登录地点分布接口
- * @desc 聚合 login_log 中的登录 IP，用本地 ip2region 离线库解析省市并匹配中心坐标，供天地图打点
+ * @desc 聚合 login_log 中的登录 IP，用本地 ip2region 离线库解析省市与运营商并匹配中心坐标，供天地图打点
  * @author WorkBuddy
  * @create 2026-12-23
  * @version 2.0.0
@@ -106,7 +106,7 @@ public class LoginLocationController {
      * 解析单个 IP 的大概位置：内网地址与未配置 Key 直接标记，不做坐标匹配
      * @param ip 登录 IP
      * @param configured 是否配置了天地图 Key
-     * @return 含 located、lat、lng、province、city、nation、reason 的结果
+     * @return 含 located、lat、lng、province、city、nation、isp、reason 的结果
      */
     private Map<String, Object> locate(String ip, boolean configured) {
         Map<String, Object> result = new LinkedHashMap<>();
@@ -116,6 +116,7 @@ public class LoginLocationController {
         result.put("province", "");
         result.put("city", "");
         result.put("nation", "");
+        result.put("isp", "");
         result.put("reason", "");
 
         if (isLocalOrPrivate(ip)) {
@@ -142,9 +143,13 @@ public class LoginLocationController {
             String city = hasCountryCode
                     ? (parts.length > 2 ? clean(parts[2]) : "")
                     : (parts.length > 3 ? clean(parts[3]) : "");
+            String isp = hasCountryCode
+                    ? (parts.length > 3 ? clean(parts[3]) : "")
+                    : (parts.length > 4 ? clean(parts[4]) : "");
             result.put("nation", nation);
             result.put("province", province);
             result.put("city", city);
+            result.put("isp", isp);
             double[] coord = CityCoords.lookup(province, city);
             if (coord != null) {
                 result.put("located", true);
