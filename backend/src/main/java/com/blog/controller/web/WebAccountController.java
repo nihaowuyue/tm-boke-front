@@ -143,7 +143,7 @@ public class WebAccountController {
     }
 
     /**
-     * 删除我自己的评论：未审核成功为撤回，已通过为真删除，均写历史
+     * 删除我自己的评论：展示中或已下架均可删除，写历史
      * @param id 评论 ID
      * @return void
      * @example DELETE /api/web/my-comments/1

@@ -9,7 +9,7 @@ import java.util.Map;
 
 /**
  * @file 评论 Mapper
- * @desc 评论查询、新增、审核
+ * @desc 评论查询、新增、下架与恢复
  * @author WorkBuddy
  * @create 2026-12-10
  * @version 1.0.0
@@ -29,14 +29,17 @@ public interface CommentMapper {
     /** 新增评论 */
     int insert(Comment comment);
 
-    /** 审核评论，仅审核中（status=0）可更新 */
-    int updateStatus(@Param("id") Long id, @Param("status") Integer status, @Param("reason") String reason);
+    /** 下架展示中的评论（status=1 -> 2） */
+    int takedown(@Param("id") Long id, @Param("reason") String reason);
 
-    /** 撤回未审核成功的评论，仅本人可操作 */
-    int withdraw(@Param("id") Long id, @Param("userId") Long userId);
+    /** 恢复已下架的评论（status=2 -> 1） */
+    int restore(@Param("id") Long id);
 
-    /** 标记已通过评论为已删除，仅本人可操作 */
+    /** 本人逻辑删除评论（status=1 或 2 -> 4） */
     int markDeleted(@Param("id") Long id, @Param("userId") Long userId);
+
+    /** 管理员逻辑删除评论（status=1 或 2 -> 4） */
+    int deleteByAdmin(@Param("id") Long id);
 
     /** 按 ID 查询评论 */
     Comment selectById(@Param("id") Long id);

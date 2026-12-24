@@ -1,7 +1,7 @@
 <template>
   <div class="feature-page">
     <h1 class="page-title">评论提交</h1>
-    <p class="page-desc">登录用户可选择文章发表评论，提交后进入审核中，审核通过后前台展示；未审核成功的评论可在「我的评论」撤回，已通过的可删除。</p>
+    <p class="page-desc">登录用户可选择文章发表评论，命中敏感词将自动替换后直接展示；评论可在「我的评论」删除，管理员有权下架。</p>
     <div class="glass-card form-box">
       <el-form ref="formRef" :model="form" :rules="rules" label-position="top">
         <el-form-item label="选择文章" prop="articleId">
@@ -21,7 +21,7 @@
 <script setup>
 /**
  * @file CommentSubmit 评论提交
- * @desc 登录用户提交评论，含表单校验与待审提示
+ * @desc 登录用户提交评论，含表单校验与直接展示提示
  * @author WorkBuddy
  * @create 2026-12-10
  * @version 1.0.0
@@ -56,7 +56,7 @@ function handleSubmit() {
         ElMessage.error(res?.message || res?.msg || '提交失败')
         return
       }
-      ElMessage.success('评论已提交，进入审核中，审核通过后展示')
+      ElMessage.success('评论已发布')
       form.content = ''
     }).catch(() => {
       ElMessage.error('提交失败')

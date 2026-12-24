@@ -43,14 +43,31 @@ export function getAdminComments() {
 }
 
 /**
- * 审核评论，仅审核中可操作
+ * 下架评论，下架后前台不可见
  * @param {number} id 评论 ID
- * @param {number} status 1通过 2不通过
- * @param {string} reason 不通过原因
+ * @param {string} reason 下架原因（可选）
  * @returns {Promise<Object>} {code,message,data}
  */
-export function auditComment(id, status, reason) {
-  return request.put(`/admin/comments/${id}/audit`, { status, reason })
+export function takedownComment(id, reason) {
+  return request.put(`/admin/comments/${id}/takedown`, { reason })
+}
+
+/**
+ * 恢复已下架评论的展示
+ * @param {number} id 评论 ID
+ * @returns {Promise<Object>} {code,message,data}
+ */
+export function restoreComment(id) {
+  return request.put(`/admin/comments/${id}/restore`)
+}
+
+/**
+ * 管理员删除评论
+ * @param {number} id 评论 ID
+ * @returns {Promise<Object>} {code,message,data}
+ */
+export function deleteCommentAdmin(id) {
+  return request.delete(`/admin/comments/${id}`)
 }
 
 /**

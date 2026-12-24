@@ -62,8 +62,8 @@ CREATE TABLE IF NOT EXISTS comment (
   parent_id BIGINT NOT NULL DEFAULT 0 COMMENT '父评论 ID，0 为顶层',
   nickname VARCHAR(64) DEFAULT '' COMMENT '评论人昵称',
   content VARCHAR(1000) NOT NULL COMMENT '评论内容',
-  status TINYINT NOT NULL DEFAULT 0 COMMENT '0审核中 1通过 2不通过 3已撤回 4已删除',
-  reject_reason VARCHAR(255) DEFAULT '' COMMENT '不通过原因',
+  status TINYINT NOT NULL DEFAULT 1 COMMENT '1展示中 2已下架 3已撤回 4已删除',
+  reject_reason VARCHAR(255) DEFAULT '' COMMENT '下架原因',
   create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   KEY idx_article_status (article_id, status),
   KEY idx_user (user_id)

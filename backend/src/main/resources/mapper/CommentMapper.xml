@@ -31,16 +31,20 @@
         VALUES (#{articleId}, #{userId}, #{parentId}, #{nickname}, #{content}, #{status})
     </insert>
 
-    <update id="updateStatus">
-        UPDATE comment SET status = #{status}, reject_reason = #{reason} WHERE id = #{id} AND status = 0
+    <update id="takedown">
+        UPDATE comment SET status = 2, reject_reason = #{reason} WHERE id = #{id} AND status = 1
     </update>
 
-    <update id="withdraw">
-        UPDATE comment SET status = 3 WHERE id = #{id} AND user_id = #{userId} AND status IN (0, 2)
+    <update id="restore">
+        UPDATE comment SET status = 1, reject_reason = '' WHERE id = #{id} AND status = 2
     </update>
 
     <update id="markDeleted">
-        UPDATE comment SET status = 4 WHERE id = #{id} AND user_id = #{userId} AND status = 1
+        UPDATE comment SET status = 4 WHERE id = #{id} AND user_id = #{userId} AND status IN (1, 2)
+    </update>
+
+    <update id="deleteByAdmin">
+        UPDATE comment SET status = 4 WHERE id = #{id} AND status IN (1, 2)
     </update>
 
     <select id="selectById" resultMap="CommentResult">

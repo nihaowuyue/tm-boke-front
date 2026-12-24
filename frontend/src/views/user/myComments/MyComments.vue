@@ -1,7 +1,7 @@
 <template>
   <div class="feature-page">
     <h1 class="page-title">我的评论</h1>
-    <p class="page-desc">查看自己发表的全部评论与状态；未审核成功的删除为撤回，已通过的删除为真正删除，点击详情可查看操作历史。</p>
+    <p class="page-desc">查看自己发表的全部评论与状态；展示中或已下架的评论均可删除，点击详情可查看操作历史。</p>
     <BaseSkeleton v-if="loading" :rows="4" />
     <BaseEmptyState v-else-if="list.length === 0" description="你还没有发表过评论" />
     <div v-else class="comment-list">
@@ -12,20 +12,20 @@
             <el-tag :type="commentStatusTag(item.status)" effect="plain" round>{{ commentStatusText(item.status) }}</el-tag>
             <el-button text @click="openHistory(item)">详情</el-button>
             <el-button
-              v-if="item.status === 0 || item.status === 1 || item.status === 2"
+              v-if="item.status === 1 || item.status === 2"
               text
-              :type="item.status === 1 ? 'danger' : 'warning'"
+              type="danger"
               :disabled="busyId === item.id"
               @click="openDelete(item)"
-            >{{ item.status === 1 ? '删除' : '撤回' }}</el-button>
+            >删除</el-button>
           </div>
         </div>
         <p>{{ item.content }}</p>
-        <div v-if="item.status === 2 && item.rejectReason" class="reject-reason">不通过原因：{{ item.rejectReason }}</div>
+        <div v-if="item.status === 2 && item.rejectReason" class="reject-reason">下架原因：{{ item.rejectReason }}</div>
         <span class="comment-time">{{ formatDate(item.createTime) }}</span>
       </div>
     </div>
-    <BaseConfirmDialog v-model="deleteVisible" :title="pendingItem && pendingItem.status === 1 ? '删除评论' : '撤回评论'" :content="deleteHint" @confirm="doDelete" />
+    <BaseConfirmDialog v-model="deleteVisible" title="删除评论" :content="deleteHint" @confirm="doDelete" />
     <CommentHistoryDialog v-model="historyVisible" :comment-id="historyId" />
   </div>
 </template>
@@ -33,7 +33,7 @@
 <script setup>
 /**
  * @file MyComments 我的评论
- * @desc 本人评论列表、状态展示、统一删除（撤回/真删除）与操作历史详情
+ * @desc 本人评论列表、状态展示、删除与操作历史详情
  * @author WorkBuddy
  * @create 2026-12-10
  * @version 3.0.0
@@ -56,13 +56,8 @@ const pendingItem = ref(null)
 const historyVisible = ref(false)
 const historyId = ref(null)
 
-/** 删除确认提示，按状态区分撤回与真删除 */
-const deleteHint = computed(() => {
-  if (!pendingItem.value) return ''
-  return pendingItem.value.status === 1
-    ? '确定删除这条已通过的评论吗？删除后前台将不再展示，且不可恢复。'
-    : '确定撤回这条未审核成功的评论吗？'
-})
+/** 删除确认提示 */
+const deleteHint = computed(() => '确定删除这条评论吗？删除后前台将不再展示，且不可恢复。')
 
 onMounted(fetchList)
 
@@ -92,7 +87,7 @@ function openDelete(item) {
   deleteVisible.value = true
 }
 
-/** 执行删除或撤回，由后端按状态分流 */
+/** 执行删除 */
 function doDelete() {
   if (!pendingItem.value) return
   busyId.value = pendingItem.value.id
@@ -101,7 +96,7 @@ function doDelete() {
       ElMessage.error(res?.message || res?.msg || '操作失败')
       return
     }
-    ElMessage.success(pendingItem.value.status === 1 ? '已删除' : '已撤回')
+    ElMessage.success('已删除')
     fetchList()
   }).catch(() => {
     ElMessage.error('操作失败')

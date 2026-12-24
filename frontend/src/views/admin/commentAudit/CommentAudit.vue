@@ -1,12 +1,11 @@
 <template>
   <div class="admin-page">
-    <h1 class="page-title">评论审核</h1>
-    <p class="page-desc">仅审核中的评论可审核；通过后前台直接展示，不通过需填写原因，已审核完不可重复操作。点击详情可查看操作历史。</p>
+    <h1 class="page-title">评论管理</h1>
+    <p class="page-desc">评论提交后敏感词自动打码并直接展示；管理员可下架、恢复或删除评论。点击详情可查看操作历史。</p>
     <BaseSearch>
       <el-select v-model="status" placeholder="全部状态" clearable @change="fetchList">
-        <el-option label="审核中" :value="0" />
-        <el-option label="已通过" :value="1" />
-        <el-option label="不通过" :value="2" />
+        <el-option label="展示中" :value="1" />
+        <el-option label="已下架" :value="2" />
         <el-option label="已撤回" :value="3" />
         <el-option label="已删除" :value="4" />
       </el-select>
@@ -22,49 +21,59 @@
         </template>
       </el-table-column>
       <el-table-column prop="createTime" label="时间" min-width="150" />
-      <el-table-column label="操作" min-width="200">
+      <el-table-column label="操作" min-width="220">
         <template #default="{ row }">
-          <template v-if="row.status === 0">
-            <el-button text type="success" :disabled="busyId === row.id" @click="handleAudit(row, 1)">通过</el-button>
-            <el-button text type="warning" :disabled="busyId === row.id" @click="openReject(row)">不通过</el-button>
+          <template v-if="row.status === 1">
+            <el-button text type="warning" :disabled="busyId === row.id" @click="openTakedown(row)">下架</el-button>
           </template>
+          <el-button v-if="row.status === 2" text type="success" :disabled="busyId === row.id" @click="handleRestore(row)">恢复</el-button>
+          <el-button
+            v-if="row.status === 1 || row.status === 2"
+            text
+            type="danger"
+            :disabled="busyId === row.id"
+            @click="openDelete(row)"
+          >删除</el-button>
           <el-button text @click="openHistory(row)">详情</el-button>
         </template>
       </el-table-column>
     </el-table>
-    <el-dialog v-model="rejectVisible" title="审核不通过" width="420px">
-      <el-input v-model="rejectReason" type="textarea" :rows="3" placeholder="请输入不通过原因" />
+    <el-dialog v-model="takedownVisible" title="下架评论" width="420px">
+      <el-input v-model="takedownReason" type="textarea" :rows="3" placeholder="下架原因（可选，将展示给评论作者）" />
       <template #footer>
-        <el-button @click="rejectVisible = false">取消</el-button>
-        <el-button type="warning" @click="doReject">确认不通过</el-button>
+        <el-button @click="takedownVisible = false">取消</el-button>
+        <el-button type="warning" @click="doTakedown">确认下架</el-button>
       </template>
     </el-dialog>
+    <BaseConfirmDialog v-model="deleteVisible" title="删除评论" content="确定删除这条评论吗？删除后前台不再展示，且不可恢复。" @confirm="doDelete" />
     <CommentHistoryDialog v-model="historyVisible" :comment-id="historyId" admin />
   </div>
 </template>
 
 <script setup>
 /**
- * @file CommentAudit 评论审核
- * @desc 仅审核中可审核，状态按颜色标记，点击详情查看操作历史
+ * @file CommentAudit 评论管理
+ * @desc 评论提交即展示，管理员可下架、恢复或删除，状态按颜色标记，点击详情查看操作历史
  * @author WorkBuddy
  * @create 2026-12-10
- * @version 3.0.0
+ * @version 4.0.0
  */
 import { onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
-import { auditComment, getAdminComments } from '@/api/commentApi'
+import { deleteCommentAdmin, getAdminComments, restoreComment, takedownComment } from '@/api/commentApi'
 import { commentStatusText, commentStatusTag } from '@/utils/commentStatus'
 import BaseSearch from '@/components/BaseSearch.vue'
+import BaseConfirmDialog from '@/components/BaseConfirmDialog.vue'
 import CommentHistoryDialog from '@/components/CommentHistoryDialog.vue'
 
 const status = ref(null)
 const list = ref([])
 const loading = ref(false)
 const busyId = ref(null)
-const rejectVisible = ref(false)
-const rejectReason = ref('')
+const takedownVisible = ref(false)
+const takedownReason = ref('')
 const pendingRow = ref(null)
+const deleteVisible = ref(false)
 const historyVisible = ref(false)
 const historyId = ref(null)
 
@@ -79,38 +88,45 @@ function fetchList() {
   }).catch(() => { ElMessage.error('获取评论失败') }).finally(() => { loading.value = false })
 }
 
-/**
- * 审核评论
- * @param {Object} row 评论行
- * @param {number} targetStatus 目标状态：1通过 2不通过
- * @param {string} reason 不通过原因
- * @returns {void}
- */
-function handleAudit(row, targetStatus, reason) {
-  busyId.value = row.id
-  auditComment(row.id, targetStatus, reason || '').then((res) => {
-    if (res?.code != 1) { ElMessage.error(res?.message || res?.msg || '审核失败'); return }
-    ElMessage.success('审核完成')
+/** 打开下架弹窗 */
+function openTakedown(row) { pendingRow.value = row; takedownReason.value = ''; takedownVisible.value = true }
+
+/** 执行下架 */
+function doTakedown() {
+  busyId.value = pendingRow.value.id
+  takedownComment(pendingRow.value.id, takedownReason.value.trim()).then((res) => {
+    if (res?.code != 1) { ElMessage.error(res?.message || res?.msg || '下架失败'); return }
+    ElMessage.success('已下架')
+    takedownVisible.value = false
     fetchList()
-  }).catch(() => { ElMessage.error('审核失败') }).finally(() => { busyId.value = null })
+  }).catch(() => { ElMessage.error('下架失败') }).finally(() => { busyId.value = null })
 }
 
 /**
- * 打开不通过弹窗
+ * 恢复展示
  * @param {Object} row 评论行
  * @returns {void}
  */
-function openReject(row) { pendingRow.value = row; rejectReason.value = ''; rejectVisible.value = true }
+function handleRestore(row) {
+  busyId.value = row.id
+  restoreComment(row.id).then((res) => {
+    if (res?.code != 1) { ElMessage.error(res?.message || res?.msg || '恢复失败'); return }
+    ElMessage.success('已恢复展示')
+    fetchList()
+  }).catch(() => { ElMessage.error('恢复失败') }).finally(() => { busyId.value = null })
+}
 
-/** 执行不通过，原因必填 */
-function doReject() {
-  const reason = rejectReason.value.trim()
-  if (!reason) {
-    ElMessage.error('请填写不通过原因')
-    return
-  }
-  rejectVisible.value = false
-  handleAudit(pendingRow.value, 2, reason)
+/** 打开删除确认 */
+function openDelete(row) { pendingRow.value = row; deleteVisible.value = true }
+
+/** 执行删除 */
+function doDelete() {
+  busyId.value = pendingRow.value.id
+  deleteCommentAdmin(pendingRow.value.id).then((res) => {
+    if (res?.code != 1) { ElMessage.error(res?.message || res?.msg || '删除失败'); return }
+    ElMessage.success('已删除')
+    fetchList()
+  }).catch(() => { ElMessage.error('删除失败') }).finally(() => { busyId.value = null })
 }
 
 /**

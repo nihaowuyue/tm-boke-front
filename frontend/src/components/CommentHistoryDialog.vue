@@ -25,7 +25,7 @@
 <script setup>
 /**
  * @file 评论操作历史弹窗
- * @desc 按时间线展示评论的发表、审核、撤回、删除等历史记录，供前台与后台复用
+ * @desc 按时间线展示评论的发表、下架、恢复、删除等历史记录，供前台与后台复用
  * @author WorkBuddy
  * @create 2026-12-23
  * @version 1.0.0
@@ -39,9 +39,8 @@ import BaseEmptyState from '@/components/BaseEmptyState.vue'
 /** 动作对应的时间线节点颜色 */
 const ACTION_TYPE = {
   create: 'primary',
-  approve: 'success',
-  reject: 'danger',
-  withdraw: 'warning',
+  takedown: 'danger',
+  restore: 'success',
   delete: 'info'
 }
 

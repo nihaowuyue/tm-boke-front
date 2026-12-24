@@ -6,18 +6,16 @@
  * @version 1.0.0
  */
 
-/** 状态文案：0审核中 1已通过 2不通过 3已撤回 4已删除 */
+/** 状态文案：1展示中 2已下架 3已撤回 4已删除 */
 export const COMMENT_STATUS_TEXT = {
-  0: '审核中',
-  1: '已通过',
-  2: '不通过',
+  1: '展示中',
+  2: '已下架',
   3: '已撤回',
   4: '已删除'
 }
 
 /** el-tag 类型映射，按状态区分颜色（自适应明暗主题） */
 export const COMMENT_STATUS_TAG = {
-  0: 'warning',
   1: 'success',
   2: 'danger',
   3: 'info',

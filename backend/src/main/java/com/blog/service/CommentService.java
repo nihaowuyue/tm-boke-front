@@ -20,19 +20,20 @@ import java.util.Map;
 
 /**
  * @file 评论业务服务
- * @desc 评论提交默认审核中，审核通过后前台展示；本人删除按状态分流为撤回或删除，全程写操作历史
+ * @desc 评论提交即敏感词替换后直接展示，管理员可下架或恢复；本人删除为逻辑删除，全程写操作历史
  * @author WorkBuddy
  * @create 2026-12-10
- * @version 2.0.0
+ * @version 3.0.0
  */
 @Service
 @Transactional(rollbackFor = Exception.class)
 public class CommentService {
 
-    /** 评论状态：0审核中 1通过 2不通过 3已撤回 4已删除 */
-    private static final int STATUS_PENDING = 0;
-    private static final int STATUS_APPROVED = 1;
-    private static final int STATUS_REJECTED = 2;
+    /** 评论状态：1展示中 2已下架 3已撤回 4已删除 */
+    private static final int STATUS_VISIBLE = 1;
+    private static final int STATUS_TAKEDOWN = 2;
+    private static final int STATUS_WITHDRAWN = 3;
+    private static final int STATUS_DELETED = 4;
 
     @Autowired
     private CommentMapper commentMapper;
@@ -41,10 +42,12 @@ public class CommentService {
     @Autowired
     private UserMapper userMapper;
     @Autowired
+    private SensitiveWordService sensitiveWordService;
+    @Autowired
     private Db db;
 
     /**
-     * 查询文章已通过评论
+     * 查询文章展示中评论
      * @param articleId 文章 ID
      * @return 评论列表
      */
@@ -53,7 +56,7 @@ public class CommentService {
     }
 
     /**
-     * 查询当前用户在文章下的全部评论，用于展示审核状态
+     * 查询当前用户在文章下的全部评论
      * @param userId 用户 ID
      * @param articleId 文章 ID
      * @return 评论列表
@@ -63,7 +66,7 @@ public class CommentService {
     }
 
     /**
-     * 提交评论，默认审核中并写历史
+     * 提交评论，敏感词模糊替换后直接展示并写历史
      * @param userId 当前用户 ID
      * @param request 评论参数
      * @return 新评论 ID
@@ -74,20 +77,23 @@ public class CommentService {
             throw new BusinessException(ResultCode.NOT_FOUND);
         }
         String operator = operatorName(userId);
+        String raw = request.getContent().trim();
+        String content = sensitiveWordService.filter(raw);
         Comment comment = new Comment();
         comment.setArticleId(request.getArticleId());
         comment.setUserId(userId);
         comment.setParentId(request.getParentId() == null ? 0L : request.getParentId());
         comment.setNickname(operator);
-        comment.setContent(request.getContent().trim());
-        comment.setStatus(STATUS_PENDING);
+        comment.setContent(content);
+        comment.setStatus(STATUS_VISIBLE);
         commentMapper.insert(comment);
-        recordHistory(comment.getId(), "create", "发表评论", operator, "提交评论，进入审核中");
+        String detail = content.equals(raw) ? "发表评论，前台直接展示" : "命中敏感词已自动替换，前台直接展示";
+        recordHistory(comment.getId(), "create", "发表评论", operator, detail);
         return comment.getId();
     }
 
     /**
-     * 本人删除评论的统一入口：未审核成功（审核中/不通过）为撤回，已通过为真删除
+     * 本人删除评论，展示中或已下架的评论均可逻辑删除
      * @param userId 当前用户 ID
      * @param id 评论 ID
      * @return void
@@ -99,25 +105,16 @@ public class CommentService {
         }
         int status = comment.getStatus() == null ? -1 : comment.getStatus();
         String operator = operatorName(userId);
-        if (status == STATUS_APPROVED) {
+        if (status == STATUS_VISIBLE || status == STATUS_TAKEDOWN) {
             int rows = commentMapper.markDeleted(id, userId);
             if (rows == 0) {
                 throw new BusinessException(ResultCode.PARAM_ERROR.getCode(), "该评论状态已变化，请刷新后重试");
             }
-            recordHistory(id, "delete", "删除评论", operator, "已通过评论，本人删除，前台不再展示");
+            recordHistory(id, "delete", "删除评论", operator, "本人删除，前台不再展示");
             recordOperationLog(operator, "删除评论", id);
             return;
         }
-        if (status == STATUS_PENDING || status == STATUS_REJECTED) {
-            int rows = commentMapper.withdraw(id, userId);
-            if (rows == 0) {
-                throw new BusinessException(ResultCode.PARAM_ERROR.getCode(), "该评论状态已变化，请刷新后重试");
-            }
-            recordHistory(id, "withdraw", "撤回评论", operator, "未审核成功，本人撤回");
-            recordOperationLog(operator, "撤回评论", id);
-            return;
-        }
-        throw new BusinessException(ResultCode.PARAM_ERROR.getCode(), "该评论已撤回或已删除，无需重复操作");
+        throw new BusinessException(ResultCode.PARAM_ERROR.getCode(), "该评论已删除，无需重复操作");
     }
 
     /**
@@ -129,30 +126,50 @@ public class CommentService {
     }
 
     /**
-     * 审核评论，仅审核中可操作；通过或不通过后不可二次审核
+     * 下架评论，仅展示中可下架，下架后前台不可见
      * @param id 评论 ID
-     * @param status 目标状态：1通过 2不通过
-     * @param reason 不通过原因
+     * @param reason 下架原因（可选）
      * @return void
      */
-    public void audit(Long id, Integer status, String reason) {
-        if (status == null || (status != STATUS_APPROVED && status != STATUS_REJECTED)) {
-            throw new BusinessException(ResultCode.PARAM_ERROR.getCode(), "审核状态不合法，只能是通过或不通过");
-        }
-        String finalReason = status == STATUS_REJECTED ? (reason == null ? "" : reason.trim()) : "";
-        if (status == STATUS_REJECTED && finalReason.isEmpty()) {
-            throw new BusinessException(ResultCode.PARAM_ERROR.getCode(), "不通过时需填写原因");
-        }
-        int rows = commentMapper.updateStatus(id, status, finalReason);
+    public void takedown(Long id, String reason) {
+        String finalReason = reason == null ? "" : reason.trim();
+        int rows = commentMapper.takedown(id, finalReason);
         if (rows == 0) {
-            throw new BusinessException(ResultCode.PARAM_ERROR.getCode(), "该评论已审核，不能重复操作");
+            throw new BusinessException(ResultCode.PARAM_ERROR.getCode(), "该评论当前不可下架，请刷新后重试");
         }
         String operator = operatorName(CurrentUser.id());
-        if (status == STATUS_APPROVED) {
-            recordHistory(id, "approve", "审核通过", operator, "审核通过，前台展示");
-        } else {
-            recordHistory(id, "reject", "审核不通过", operator, finalReason);
+        recordHistory(id, "takedown", "下架评论", operator, finalReason.isEmpty() ? "管理员下架，前台不再展示" : finalReason);
+        recordOperationLog(operator, "下架评论", id);
+    }
+
+    /**
+     * 恢复评论展示，仅已下架可恢复
+     * @param id 评论 ID
+     * @return void
+     */
+    public void restore(Long id) {
+        int rows = commentMapper.restore(id);
+        if (rows == 0) {
+            throw new BusinessException(ResultCode.PARAM_ERROR.getCode(), "该评论当前不可恢复，请刷新后重试");
         }
+        String operator = operatorName(CurrentUser.id());
+        recordHistory(id, "restore", "恢复展示", operator, "管理员恢复，前台重新展示");
+        recordOperationLog(operator, "恢复评论", id);
+    }
+
+    /**
+     * 管理员删除评论，逻辑删除保留历史记录
+     * @param id 评论 ID
+     * @return void
+     */
+    public void deleteByAdmin(Long id) {
+        int rows = commentMapper.deleteByAdmin(id);
+        if (rows == 0) {
+            throw new BusinessException(ResultCode.PARAM_ERROR.getCode(), "该评论已删除，请刷新后重试");
+        }
+        String operator = operatorName(CurrentUser.id());
+        recordHistory(id, "delete", "删除评论", operator, "管理员删除，前台不再展示");
+        recordOperationLog(operator, "删除评论", id);
     }
 
     /**

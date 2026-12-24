@@ -1,12 +1,12 @@
 <template>
   <div class="admin-page">
     <h1 class="page-title">数据看板</h1>
-    <p class="page-desc">文章、评论、用户、待审数量、近期访问趋势与最近登录用户。</p>
+    <p class="page-desc">文章、评论、用户、已下架数量、近期访问趋势与最近登录用户。</p>
     <div class="metric-grid">
       <div class="metric-card"><span>文章总数</span><strong>{{ data.articleCount || 0 }}</strong></div>
       <div class="metric-card"><span>已发布</span><strong>{{ data.publishedCount || 0 }}</strong></div>
       <div class="metric-card"><span>评论总数</span><strong>{{ data.commentCount || 0 }}</strong></div>
-      <div class="metric-card"><span>待审评论</span><strong>{{ data.pendingCommentCount || 0 }}</strong></div>
+      <div class="metric-card"><span>已下架评论</span><strong>{{ data.pendingCommentCount || 0 }}</strong></div>
       <div class="metric-card"><span>用户总数</span><strong>{{ data.userCount || 0 }}</strong></div>
       <div class="metric-card"><span>待审实名</span><strong>{{ data.pendingIdentityCount || 0 }}</strong></div>
       <div class="metric-card"><span>累计阅读</span><strong>{{ data.totalViews || 0 }}</strong></div>

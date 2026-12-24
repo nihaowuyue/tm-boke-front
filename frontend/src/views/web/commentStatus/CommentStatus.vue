@@ -1,7 +1,7 @@
 <template>
   <div class="feature-page">
     <h1 class="page-title">评论状态展示</h1>
-    <p class="page-desc">查看自己发表的所有评论及其状态、不通过原因与完整操作历史。</p>
+    <p class="page-desc">查看自己发表的所有评论及其状态、下架原因与完整操作历史。</p>
     <BaseSkeleton v-if="loading" :rows="4" />
     <BaseEmptyState v-else-if="list.length === 0" description="你还没有发表过评论" />
     <div v-else class="comment-list">
@@ -14,7 +14,7 @@
           </div>
         </div>
         <p>{{ item.content }}</p>
-        <div v-if="item.status === 2 && item.rejectReason" class="reject-reason">不通过原因：{{ item.rejectReason }}</div>
+        <div v-if="item.status === 2 && item.rejectReason" class="reject-reason">下架原因：{{ item.rejectReason }}</div>
         <span class="comment-time">{{ formatDate(item.createTime) }}</span>
       </div>
     </div>
@@ -25,7 +25,7 @@
 <script setup>
 /**
  * @file CommentStatus 评论状态展示
- * @desc 展示本人评论列表、状态配色、驳回原因与操作历史详情
+ * @desc 展示本人评论列表、状态配色、下架原因与操作历史详情
  * @author WorkBuddy
  * @create 2026-12-10
  * @version 2.0.0

@@ -19,7 +19,7 @@ import java.util.List;
 
 /**
  * @file 前台评论接口
- * @desc 已通过评论列表、本人评论状态、提交评论
+ * @desc 展示中评论列表、本人评论、提交评论
  * @author WorkBuddy
  * @create 2026-12-10
  * @version 1.0.0
@@ -33,7 +33,7 @@ public class CommentController {
     private CommentService commentService;
 
     /**
-     * 查询文章已通过评论
+     * 查询文章展示中评论
      * @param articleId 文章 ID
      * @return 评论列表
      */
@@ -43,7 +43,7 @@ public class CommentController {
     }
 
     /**
-     * 查询本人在文章下的评论，用于待审提示
+     * 查询本人在文章下的评论
      * @param articleId 文章 ID
      * @return 评论列表
      */
@@ -54,7 +54,7 @@ public class CommentController {
     }
 
     /**
-     * 提交评论，默认待审
+     * 提交评论，敏感词替换后直接展示
      * @param request 评论参数
      * @return 新评论 ID
      */

@@ -136,7 +136,7 @@ public class AdminSystemController {
         data.put("articleCount", db.scalar("SELECT COUNT(*) FROM article", Long.class));
         data.put("publishedCount", db.scalar("SELECT COUNT(*) FROM article WHERE status = 1", Long.class));
         data.put("commentCount", db.scalar("SELECT COUNT(*) FROM comment", Long.class));
-        data.put("pendingCommentCount", db.scalar("SELECT COUNT(*) FROM comment WHERE status = 0", Long.class));
+        data.put("pendingCommentCount", db.scalar("SELECT COUNT(*) FROM comment WHERE status = 2", Long.class));
         data.put("userCount", db.scalar("SELECT COUNT(*) FROM user", Long.class));
         data.put("pendingIdentityCount", db.scalar("SELECT COUNT(*) FROM user_identity WHERE status = 0", Long.class));
         data.put("totalViews", db.scalar("SELECT COALESCE(SUM(view_count), 0) FROM article", Long.class));

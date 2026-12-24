@@ -38,7 +38,7 @@
           <section class="comment-section">
             <h3>评论</h3>
             <div v-if="userStore.isLogin" class="comment-form">
-              <el-input v-model="commentText" type="textarea" :rows="3" maxlength="500" placeholder="友善发言，评论需审核后展示" />
+              <el-input v-model="commentText" type="textarea" :rows="3" maxlength="500" placeholder="友善发言，敏感词将自动打码后展示" />
               <el-button type="primary" @click="submitComment">提交评论</el-button>
             </div>
             <p v-else>请先 <router-link to="/login">登录</router-link> 后评论</p>
@@ -47,17 +47,17 @@
               <div class="comment-head">
                 <strong>{{ item.nickname }}</strong>
                 <span>{{ formatDate(item.createTime) }}</span>
-                <el-tag :type="commentStatusTag(item.status)">{{ commentStatusText(item.status) }}</el-tag>
+                <el-tag v-if="item.status === 2" :type="commentStatusTag(item.status)">{{ commentStatusText(item.status) }}</el-tag>
                 <el-button v-if="isMine(item)" text @click="openHistory(item)">详情</el-button>
                 <el-button
-                  v-if="isMine(item) && (item.status === 0 || item.status === 1 || item.status === 2)"
+                  v-if="isMine(item) && (item.status === 1 || item.status === 2)"
                   text
-                  :type="item.status === 1 ? 'danger' : 'warning'"
+                  type="danger"
                   @click="handleDelete(item)"
-                >{{ item.status === 1 ? '删除' : '撤回' }}</el-button>
+                >删除</el-button>
               </div>
               <p>{{ item.content }}</p>
-              <p v-if="item.status === 2 && item.rejectReason" class="reject-reason">不通过原因：{{ item.rejectReason }}</p>
+              <p v-if="item.status === 2 && item.rejectReason" class="reject-reason">下架原因：{{ item.rejectReason }}</p>
             </div>
             <BaseEmptyState v-if="mergedComments.length === 0" description="暂无评论" />
           </section>
@@ -223,7 +223,7 @@ function submitComment() {
       return
     }
     commentText.value = ''
-    ElMessage.success('提交成功，审核通过后展示')
+    ElMessage.success('评论已发布')
     loadComments()
   }).catch(() => {
     ElMessage.error('评论提交失败')
@@ -251,7 +251,7 @@ function handleDelete(item) {
       ElMessage.error(res?.message || res?.msg || '操作失败')
       return
     }
-    ElMessage.success(item.status === 1 ? '已删除' : '已撤回')
+    ElMessage.success('已删除')
     loadComments()
   }).catch(() => {
     ElMessage.error('操作失败')
