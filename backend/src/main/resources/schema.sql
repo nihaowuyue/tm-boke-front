@@ -251,3 +251,11 @@ CREATE TABLE IF NOT EXISTS content_item (
   create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   KEY idx_content_type (type, status, sort)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='展示型内容表（说说/相册/专栏/项目）';
+
+CREATE TABLE IF NOT EXISTS subscriber (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  email VARCHAR(128) NOT NULL UNIQUE COMMENT '订阅邮箱',
+  status TINYINT NOT NULL DEFAULT 1 COMMENT '1有效 0退订',
+  create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_subscriber_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='新文邮件订阅表';

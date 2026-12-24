@@ -58,7 +58,7 @@
       <span class="footer-divider" />
       <span>© 2026 个人博客</span>
       <span>{{ appStore.siteConfig.icp }}</span>
-      <a :href="appStore.siteConfig.rss || '#'">RSS</a>
+      <a :href="appStore.siteConfig.rss || '/api/web/rss'" target="_blank" rel="noopener">RSS</a>
       <router-link to="/about">关于</router-link>
     </footer>
 
@@ -81,6 +81,7 @@ import { useAppStore } from '@/store/app'
 import { useUserStore } from '@/store/user'
 import { startParticles } from '@/utils/particles'
 import { startScrollReveal } from '@/utils/scrollReveal'
+import { startClickParticles } from '@/utils/clickParticles'
 import AdminLayout from '@/components/AdminLayout.vue'
 
 const route = useRoute()
@@ -93,21 +94,25 @@ const progress = ref(0)
 const particlesRef = ref(null)
 let particlesAnim = null
 let scrollReveal = null
+let clickParticles = null
 
 const isAdminRoute = computed(() => route.path.startsWith('/admin'))
 
-/** 启动前台粒子背景与滚动渐显 */
+/** 启动前台粒子背景、滚动渐显与点击特效 */
 function startEffects() {
   particlesAnim = startParticles(particlesRef.value)
   scrollReveal = startScrollReveal(document.querySelector('.app-main'))
+  clickParticles = startClickParticles()
 }
 
 /** 停止前台动效并释放监听 */
 function stopEffects() {
   particlesAnim?.stop()
   scrollReveal?.stop()
+  clickParticles?.stop()
   particlesAnim = null
   scrollReveal = null
+  clickParticles = null
 }
 
 onMounted(() => {

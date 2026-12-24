@@ -50,6 +50,9 @@
       </div>
     </section>
 
+    <!-- 侧栏挂件：时钟、访客来源、现在在做什么 -->
+    <SidebarWidgets />
+
     <!-- 精选文章 -->
     <section class="section fade-in">
       <div class="section-head">
@@ -134,6 +137,9 @@
       </div>
     </section>
 
+    <!-- 新文邮件订阅 -->
+    <SubscribeBox />
+
     <!-- 尾部 CTA -->
     <section class="cta-panel fade-in">
       <div class="cta-glow" />
@@ -152,7 +158,7 @@
 <script setup>
 /**
  * @file Home 首页聚合
- * @desc Hero 主视觉、数据统计、精选文章、分类入口、标签云与留言 CTA
+ * @desc Hero 主视觉、数据统计、侧栏挂件、精选文章、分类入口、标签云、邮件订阅与留言 CTA
  * @author WorkBuddy
  * @create 2026-12-10
  * @version 1.0.0
@@ -162,6 +168,8 @@ import { useRouter } from 'vue-router'
 import { getArticleList } from '@/api/articleApi'
 import { getCategories, getTags } from '@/api/metaApi'
 import { formatDate } from '@/utils/format'
+import SidebarWidgets from '@/components/SidebarWidgets.vue'
+import SubscribeBox from '@/components/SubscribeBox.vue'
 
 /** Hero 徽章文案 */
 const heroBadge = 'THOUGHTS · CODE · LIFE'

@@ -297,3 +297,11 @@ pre {
 
 /* 地图信息窗口内容样式（动态插入，不在 scoped 作用域内） */
 .map-info-window { font-size: 13px; line-height: 1.7; }
+
+/* 点击粒子画布（动态插入 body，不拦截交互） */
+.app-click-particles {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+}
