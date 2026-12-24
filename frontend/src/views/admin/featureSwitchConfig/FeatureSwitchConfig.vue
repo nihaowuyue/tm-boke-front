@@ -10,14 +10,14 @@
         </div>
         <el-switch :model-value="values[item.key] === 'true' || values[item.key] === '1'" @change="toggle(item.key, $event)" />
       </div>
-      <el-button type="primary" :loading="saving" @click="handleSave">保存开关</el-button>
+      <el-button class="save-btn" type="primary" :loading="saving" @click="handleSave">保存开关</el-button>
     </div>
   </div>
 </template>
 
 <script setup>
 /**
- * @file B-24 功能开关配置
+ * @file FeatureSwitchConfig 功能开关配置
  * @desc 全局功能开关维护，存入站点配置
  * @author WorkBuddy
  * @create 2026-12-10
@@ -64,7 +64,7 @@ function handleSave() {
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .admin-page { max-width: 760px; margin: 0 auto; }
 .page-title { font-size: 22px; margin: 0 0 8px; }
 .page-desc { color: var(--blog-text-secondary); margin: 0 0 20px; font-size: 14px; }
@@ -72,5 +72,5 @@ function handleSave() {
 .switch-row { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--blog-border); }
 .switch-title { font-weight: 500; }
 .switch-desc { font-size: 12px; color: var(--blog-text-muted); margin-top: 4px; }
-.box > .el-button { margin-top: 20px; }
+.save-btn { margin-top: 20px; }
 </style>

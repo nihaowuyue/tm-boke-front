@@ -23,7 +23,7 @@
 
 <script setup>
 /**
- * @file B-26 存储配置
+ * @file StorageConfig 存储配置
  * @desc 本地 / 对象存储切换与参数保存
  * @author WorkBuddy
  * @create 2026-12-10
@@ -55,7 +55,7 @@ function handleSave() {
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .admin-page { max-width: 720px; margin: 0 auto; }
 .page-title { font-size: 22px; margin: 0 0 8px; }
 .page-desc { color: var(--blog-text-secondary); margin: 0 0 20px; font-size: 14px; }

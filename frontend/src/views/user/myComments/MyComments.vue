@@ -32,7 +32,7 @@
 
 <script setup>
 /**
- * @file U-06 我的评论
+ * @file MyComments 我的评论
  * @desc 本人评论列表、状态展示、统一删除（撤回/真删除）与操作历史详情
  * @author WorkBuddy
  * @create 2026-12-10
@@ -122,7 +122,7 @@ function openHistory(item) {
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .feature-page { max-width: 900px; margin: 0 auto; }
 .page-title { font-size: 26px; margin: 0 0 8px; }
 .page-desc { color: var(--blog-text-secondary); margin: 0 0 24px; font-size: 14px; }

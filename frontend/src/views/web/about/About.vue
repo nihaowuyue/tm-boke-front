@@ -11,7 +11,7 @@
 
 <script setup>
 /**
- * @file F-21 关于页
+ * @file About 关于页
  * @desc 读取后台配置的独立页面并安全渲染 Markdown 内容
  * @author WorkBuddy
  * @create 2026-12-10
@@ -47,7 +47,7 @@ onMounted(() => {
 })
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .feature-page { max-width: 900px; margin: 0 auto; }
 .about-box { padding: 32px; }
 .about-box h1 { font-size: 26px; margin: 0 0 20px; }

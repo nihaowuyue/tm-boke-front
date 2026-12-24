@@ -46,7 +46,7 @@ const parts = computed(() => {
 })
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 mark {
   background: var(--blog-danger-bg);
   color: var(--blog-danger);

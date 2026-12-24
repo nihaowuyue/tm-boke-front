@@ -1,6 +1,6 @@
 <template>
   <div class="image-lightbox">
-    <el-image :src="src" :preview-src-list="[src]" fit="cover" loading="lazy" />
+    <el-image class="lightbox-image" :src="src" :preview-src-list="[src]" fit="cover" loading="lazy" />
   </div>
 </template>
 
@@ -17,8 +17,8 @@ defineProps({
 })
 </script>
 
-<style scoped>
-.image-lightbox :deep(.el-image) {
+<style lang="scss" scoped>
+.image-lightbox .lightbox-image {
   width: 100%;
   height: 100%;
 }

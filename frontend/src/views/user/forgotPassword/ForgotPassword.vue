@@ -25,7 +25,7 @@
 
 <script setup>
 /**
- * @file U-03 找回密码
+ * @file ForgotPassword 找回密码
  * @desc 校验邮箱与原密码后，RSA 加密原密码与新密码提交重置
  * @author WorkBuddy
  * @create 2026-12-10
@@ -76,7 +76,7 @@ function handleSubmit() {
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .auth-page { max-width: 440px; margin: 40px auto; }
 .auth-card { background: var(--blog-glass-bg); border: 1px solid var(--blog-glass-border); border-radius: var(--blog-radius-lg); padding: 32px; box-shadow: var(--blog-shadow-md); }
 .auth-title { font-size: 24px; margin: 0 0 6px; }

@@ -13,7 +13,7 @@
       <el-table-column prop="status" label="状态" min-width="100">
         <template #default="{ row }">{{ row.status === 1 ? '已通过' : '待审核' }}</template>
       </el-table-column>
-      <el-table-column label="操作" width="180">
+      <el-table-column label="操作" min-width="180">
         <template #default="{ row }">
           <el-button text type="primary" @click="openEdit(row)">编辑</el-button>
           <el-button text type="success" v-if="row.status !== 1" @click="approve(row)">通过</el-button>
@@ -41,7 +41,7 @@
 
 <script setup>
 /**
- * @file B-28 友链管理
+ * @file LinkManage 友链管理
  * @desc 友链增删改查、排序与审核
  * @author WorkBuddy
  * @create 2026-12-10
@@ -119,7 +119,7 @@ function doDelete() {
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .admin-page { max-width: 1120px; margin: 0 auto; }
 .page-title { font-size: 22px; margin: 0 0 8px; }
 .page-desc { color: var(--blog-text-secondary); margin: 0 0 20px; font-size: 14px; }

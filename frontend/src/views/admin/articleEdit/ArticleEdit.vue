@@ -51,7 +51,7 @@
 
 <script setup>
 /**
- * @file B-02 新建/编辑文章
+ * @file ArticleEdit 新建/编辑文章
  * @desc 文章表单校验与保存，编辑时回显详情
  * @author WorkBuddy
  * @create 2026-12-10
@@ -161,7 +161,7 @@ function handleSave() {
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .article-edit-page {
   max-width: 900px;
   margin: 0 auto;

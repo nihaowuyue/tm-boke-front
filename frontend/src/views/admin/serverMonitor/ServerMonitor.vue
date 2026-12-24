@@ -90,7 +90,7 @@
 
 <script setup>
 /**
- * @file B-31 服务器监控
+ * @file ServerMonitor 服务器监控
  * @desc 展示页面访问流量与服务器 CPU、内存、磁盘、负载等性能信息，支持自动刷新
  * @author WorkBuddy
  * @create 2026-12-23
@@ -184,7 +184,7 @@ function toggleAutoRefresh(enabled) {
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .admin-page { max-width: 1080px; margin: 0 auto; }
 .page-title { font-size: 22px; margin: 0 0 8px; }
 .page-desc { color: var(--blog-text-secondary); margin: 0 0 20px; font-size: 14px; }

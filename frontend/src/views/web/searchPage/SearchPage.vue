@@ -31,7 +31,7 @@
 
 <script setup>
 /**
- * @file F-13 搜索页
+ * @file SearchPage 搜索页
  * @desc 关键词搜索、结果高亮、搜索历史本地保存
  * @author WorkBuddy
  * @create 2026-12-10
@@ -171,7 +171,7 @@ function handlePageChange(nextPage, nextPageSize) {
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .search-page {
   max-width: 900px;
   margin: 0 auto;

@@ -12,7 +12,7 @@
       <el-table-column prop="status" label="状态" min-width="90">
         <template #default="{ row }">{{ row.status === 1 ? '启用' : '禁用' }}</template>
       </el-table-column>
-      <el-table-column label="操作" width="160">
+      <el-table-column label="操作" min-width="160">
         <template #default="{ row }">
           <el-button text type="primary" @click="openEdit(row)">编辑</el-button>
           <el-button text type="danger" @click="openDelete(row.id)">删除</el-button>
@@ -37,7 +37,7 @@
 
 <script setup>
 /**
- * @file B-11 独立页面管理
+ * @file PageManage 独立页面管理
  * @desc 独立页面增删改查
  * @author WorkBuddy
  * @create 2026-12-10
@@ -106,7 +106,7 @@ function doDelete() {
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .admin-page { max-width: 1080px; margin: 0 auto; }
 .page-title { font-size: 22px; margin: 0 0 8px; }
 .page-desc { color: var(--blog-text-secondary); margin: 0 0 20px; font-size: 14px; }

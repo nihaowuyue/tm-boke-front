@@ -21,7 +21,7 @@
         <template #default="{ row }">{{ statusText(row.status) }}</template>
       </el-table-column>
       <el-table-column prop="publishedAt" label="发布时间" min-width="160" />
-      <el-table-column label="操作" width="230">
+      <el-table-column label="操作" min-width="230">
         <template #default="{ row }">
           <el-button text type="primary" @click="changeStatus(row, 1)">发布</el-button>
           <el-button text type="warning" @click="changeStatus(row, 2)">下线</el-button>
@@ -35,7 +35,7 @@
 
 <script setup>
 /**
- * @file B-05 发布控制
+ * @file PublishControl 发布控制
  * @desc 文章发布、下线与前台预览
  * @author WorkBuddy
  * @create 2026-12-10
@@ -122,7 +122,7 @@ function handlePageChange(page, pageSize) { query.page = page; query.pageSize = 
 function statusText(status) { return STATUS_TEXT[status] || '未知' }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .admin-page { max-width: 1080px; margin: 0 auto; }
 .page-title { font-size: 22px; margin: 0 0 8px; }
 .page-desc { color: var(--blog-text-secondary); margin: 0 0 20px; font-size: 14px; }

@@ -97,7 +97,7 @@ function handleClose(visible) {
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .history-title { font-weight: 600; }
 .history-op { font-size: 12px; color: var(--blog-text-secondary); }
 .history-detail { font-size: 12px; color: var(--blog-text-muted); margin-top: 2px; }

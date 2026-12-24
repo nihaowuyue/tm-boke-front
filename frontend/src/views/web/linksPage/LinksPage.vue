@@ -33,7 +33,7 @@
 
 <script setup>
 /**
- * @file F-23 友链页
+ * @file LinksPage 友链页
  * @desc 友链卡片展示与友链申请
  * @author WorkBuddy
  * @create 2026-12-10
@@ -95,7 +95,7 @@ function handleApply() {
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .feature-page { max-width: 900px; margin: 0 auto; }
 .page-title { font-size: 26px; margin: 0 0 8px; }
 .page-desc { color: var(--blog-text-secondary); margin: 0 0 20px; font-size: 14px; }

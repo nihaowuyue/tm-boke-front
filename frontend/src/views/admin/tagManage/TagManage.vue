@@ -12,7 +12,7 @@
       <el-table-column type="index" width="80" label="序号" align="center" />
       <el-table-column prop="name" label="标签名" min-width="180" />
       <el-table-column prop="slug" label="路由标识" min-width="180" />
-      <el-table-column label="操作" width="160">
+      <el-table-column label="操作" min-width="160">
         <template #default="{ row }">
           <el-button text type="primary" @click="openEdit(row)">编辑</el-button>
           <el-button text type="danger" @click="openDelete(row.id)">删除</el-button>
@@ -33,12 +33,12 @@
       <p class="merge-tip">将「来源标签」的文章关联迁移到「目标标签」后删除来源标签。</p>
       <el-form label-position="top">
         <el-form-item label="来源标签（将被删除）">
-          <el-select v-model="mergeForm.sourceId" placeholder="请选择" style="width: 100%">
+          <el-select v-model="mergeForm.sourceId" placeholder="请选择" class="fill-width">
             <el-option v-for="item in list" :key="item.id" :label="item.name" :value="item.id" />
           </el-select>
         </el-form-item>
         <el-form-item label="目标标签（保留）">
-          <el-select v-model="mergeForm.targetId" placeholder="请选择" style="width: 100%">
+          <el-select v-model="mergeForm.targetId" placeholder="请选择" class="fill-width">
             <el-option v-for="item in list" :key="item.id" :label="item.name" :value="item.id" />
           </el-select>
         </el-form-item>
@@ -54,7 +54,7 @@
 
 <script setup>
 /**
- * @file B-10 标签管理
+ * @file TagManage 标签管理
  * @desc 标签增删改查与标签合并
  * @author WorkBuddy
  * @create 2026-12-10
@@ -137,7 +137,7 @@ function doDelete() {
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .admin-page { max-width: 1000px; margin: 0 auto; }
 .page-title { font-size: 22px; margin: 0 0 8px; }
 .page-desc { color: var(--blog-text-secondary); margin: 0 0 20px; font-size: 14px; }

@@ -5,7 +5,7 @@
     <div class="glass-card box">
       <el-form label-position="top">
         <el-form-item label="选择用户">
-          <el-select v-model="userId" placeholder="请选择用户" filterable style="width: 100%">
+          <el-select v-model="userId" placeholder="请选择用户" filterable class="fill-width">
             <el-option v-for="item in users" :key="item.id" :label="`${item.username}（${item.nickname || item.email || '无昵称'}）`" :value="item.id" />
           </el-select>
         </el-form-item>
@@ -26,7 +26,7 @@
 
 <script setup>
 /**
- * @file B-18 用户启停与重置密码
+ * @file UserManage 用户启停与重置密码
  * @desc 启用禁用用户、RSA 加密重置用户密码
  * @author WorkBuddy
  * @create 2026-12-10
@@ -81,7 +81,7 @@ function handleResetPwd() {
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .admin-page { max-width: 760px; margin: 0 auto; }
 .page-title { font-size: 22px; margin: 0 0 8px; }
 .page-desc { color: var(--blog-text-secondary); margin: 0 0 20px; font-size: 14px; }

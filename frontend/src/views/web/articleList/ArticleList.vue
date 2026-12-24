@@ -49,7 +49,7 @@
 
 <script setup>
 /**
- * @file F-06 文章列表
+ * @file ArticleList 文章列表
  * @desc 分类、标签、关键词筛选与排序，筛选参数写入 URL 便于分享
  * @author WorkBuddy
  * @create 2026-12-10
@@ -187,7 +187,7 @@ function buildRouteQuery() {
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .article-list-page {
   max-width: 960px;
   margin: 0 auto;

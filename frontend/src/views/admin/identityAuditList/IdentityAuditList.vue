@@ -19,7 +19,7 @@
         <template #default="{ row }">{{ statusText(row.status) }}</template>
       </el-table-column>
       <el-table-column prop="createTime" label="提交时间" min-width="160" />
-      <el-table-column label="操作" width="220">
+      <el-table-column label="操作" min-width="220">
         <template #default="{ row }">
           <el-button text type="primary" @click="goDetail(row.id)">图片 / 记录</el-button>
           <el-button text type="success" @click="handleAudit(row, 1)">通过</el-button>
@@ -39,7 +39,7 @@
 
 <script setup>
 /**
- * @file B-19 实名审核列表
+ * @file IdentityAuditList 实名审核列表
  * @desc 实名认证记录筛选、单条审核与详情跳转
  * @author WorkBuddy
  * @create 2026-12-10
@@ -103,7 +103,7 @@ function doReject() {
  * @param {number} id 实名记录 ID
  * @returns {void}
  */
-function goDetail(id) { router.push({ path: '/admin/b-20', query: { id } }) }
+function goDetail(id) { router.push({ path: '/admin/identity-image-viewer', query: { id } }) }
 
 /**
  * 状态文本
@@ -113,7 +113,7 @@ function goDetail(id) { router.push({ path: '/admin/b-20', query: { id } }) }
 function statusText(value) { return STATUS_TEXT[value] || '未知' }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .admin-page { max-width: 1120px; margin: 0 auto; }
 .page-title { font-size: 22px; margin: 0 0 8px; }
 .page-desc { color: var(--blog-text-secondary); margin: 0 0 20px; font-size: 14px; }

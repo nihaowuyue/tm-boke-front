@@ -20,7 +20,7 @@
 
 <script setup>
 /**
- * @file U-05 个人资料
+ * @file Profile 个人资料
  * @desc 编辑昵称与头像地址，图片地址校验后保存
  * @author WorkBuddy
  * @create 2026-12-10
@@ -71,7 +71,7 @@ function handleSubmit() {
 
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .feature-page { max-width: 640px; margin: 0 auto; }
 .page-title { font-size: 26px; margin: 0 0 8px; }
 .page-desc { color: var(--blog-text-secondary); margin: 0 0 24px; font-size: 14px; }

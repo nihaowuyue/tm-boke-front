@@ -24,7 +24,7 @@
 
 <script setup>
 /**
- * @file F-10 相关推荐
+ * @file RelatedArticles 相关推荐
  * @desc 按文章查询同分类相关推荐
  * @author WorkBuddy
  * @create 2026-12-10
@@ -76,7 +76,7 @@ function fetchRelated() {
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .feature-page { max-width: 900px; margin: 0 auto; }
 .page-title { font-size: 26px; margin: 0 0 8px; }
 .page-desc { color: var(--blog-text-secondary); margin: 0 0 24px; font-size: 14px; }

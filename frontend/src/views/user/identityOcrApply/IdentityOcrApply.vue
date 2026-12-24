@@ -28,7 +28,7 @@
 
 <script setup>
 /**
- * @file U-09 身份证 OCR 提交表单
+ * @file IdentityOcrApply 身份证 OCR 提交表单
  * @desc 执行 OCR 识别回填字段，用户确认后提交实名审核
  * @author WorkBuddy
  * @create 2026-12-10
@@ -100,7 +100,7 @@ function handleSubmit() {
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .feature-page { max-width: 680px; margin: 0 auto; }
 .page-title { font-size: 26px; margin: 0 0 8px; }
 .page-desc { color: var(--blog-text-secondary); margin: 0 0 24px; font-size: 14px; }

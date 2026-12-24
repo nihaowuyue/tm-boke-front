@@ -21,7 +21,7 @@
 
 <script setup>
 /**
- * @file U-04 修改密码
+ * @file ChangePassword 修改密码
  * @desc 校验原密码并加密提交新密码
  * @author WorkBuddy
  * @create 2026-12-10
@@ -72,7 +72,7 @@ function handleSubmit() {
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .feature-page { max-width: 640px; margin: 0 auto; }
 .page-title { font-size: 26px; margin: 0 0 8px; }
 .page-desc { color: var(--blog-text-secondary); margin: 0 0 24px; font-size: 14px; }

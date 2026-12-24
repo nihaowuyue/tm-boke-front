@@ -21,7 +21,7 @@
 
 <script setup>
 /**
- * @file F-31 私密文章适配
+ * @file PrivateArticleDemo 私密文章适配
  * @desc 私密文章密码输入解锁与重新锁定演示
  * @author WorkBuddy
  * @create 2026-12-10
@@ -64,7 +64,7 @@ function locked() {
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .feature-page { max-width: 760px; margin: 0 auto; }
 .page-title { font-size: 26px; margin: 0 0 8px; }
 .page-desc { color: var(--blog-text-secondary); margin: 0 0 24px; font-size: 14px; }

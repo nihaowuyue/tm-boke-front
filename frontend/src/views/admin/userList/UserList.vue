@@ -23,7 +23,7 @@
         <template #default="{ row }">{{ row.status === 1 ? '启用' : '禁用' }}</template>
       </el-table-column>
       <el-table-column prop="createTime" label="注册时间" min-width="160" />
-      <el-table-column label="操作" width="160">
+      <el-table-column label="操作" min-width="160">
         <template #default="{ row }">
           <el-button text type="primary" @click="goManage(row.id)">管理</el-button>
           <el-button text :type="row.status === 1 ? 'warning' : 'success'" @click="toggleStatus(row)">
@@ -38,7 +38,7 @@
 
 <script setup>
 /**
- * @file B-17 用户列表
+ * @file UserList 用户列表
  * @desc 用户搜索、后端分页展示、角色状态与启停快捷操作
  * @author WorkBuddy
  * @create 2026-12-10
@@ -99,7 +99,7 @@ function toggleStatus(row) {
  * @param {number} id 用户 ID
  * @returns {void}
  */
-function goManage(id) { router.push({ path: '/admin/b-18', query: { id } }) }
+function goManage(id) { router.push({ path: '/admin/user-manage', query: { id } }) }
 
 /**
  * 分页变化
@@ -110,7 +110,7 @@ function goManage(id) { router.push({ path: '/admin/b-18', query: { id } }) }
 function handlePageChange(page, pageSize) { query.page = page; query.pageSize = pageSize || 10; fetchList() }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .admin-page { max-width: 1180px; margin: 0 auto; }
 .page-title { font-size: 22px; margin: 0 0 8px; }
 .page-desc { color: var(--blog-text-secondary); margin: 0 0 20px; font-size: 14px; }

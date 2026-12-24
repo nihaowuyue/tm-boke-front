@@ -17,7 +17,7 @@
 
 <script setup>
 /**
- * @file B-23 站点基础配置
+ * @file SiteConfig 站点基础配置
  * @desc 维护站点名称、Logo、备案、描述与关键词
  * @author WorkBuddy
  * @create 2026-12-10
@@ -52,7 +52,7 @@ function handleSave() {
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .admin-page { max-width: 760px; margin: 0 auto; }
 .page-title { font-size: 22px; margin: 0 0 8px; }
 .page-desc { color: var(--blog-text-secondary); margin: 0 0 20px; font-size: 14px; }

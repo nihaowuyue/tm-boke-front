@@ -19,7 +19,7 @@
 
 <script setup>
 /**
- * @file B-08 文章导入导出
+ * @file ArticleImportExport 文章导入导出
  * @desc 导出文章 JSON 文件与批量导入
  * @author WorkBuddy
  * @create 2026-12-10
@@ -82,7 +82,7 @@ function handleImport() {
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .admin-page { max-width: 1000px; margin: 0 auto; }
 .page-title { font-size: 22px; margin: 0 0 8px; }
 .page-desc { color: var(--blog-text-secondary); margin: 0 0 20px; font-size: 14px; }

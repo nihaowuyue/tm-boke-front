@@ -84,3 +84,4 @@ export function getDashboard() { return request.get('/admin/dashboard') }
 export function getHealth() { return request.get('/admin/health') }
 export function getBackupInfo() { return request.get('/admin/backup-info') }
 export function getServerMonitor() { return request.get('/admin/monitor') }
+export function getLoginLocations() { return request.get('/admin/login-locations') }

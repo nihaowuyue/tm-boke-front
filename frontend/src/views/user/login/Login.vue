@@ -45,7 +45,7 @@
 
 <script setup>
 /**
- * @file U-02 登录页面
+ * @file Login 登录页面
  * @desc 用户名/邮箱 + 密码登录，密码经 RSA 加密后提交，登录成功跳转目标页
  * @author WorkBuddy
  * @create 2026-12-10

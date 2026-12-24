@@ -3,7 +3,7 @@
     <h1 class="page-title">审核记录查看</h1>
     <p class="page-desc">查看实名审核结果与 OCR 识别记录（审核人、时间、结果、置信度）。</p>
     <div class="glass-card box">
-      <el-select v-model="recordId" placeholder="选择实名记录" filterable style="width: 100%; margin-bottom: 20px" @change="loadDetail">
+      <el-select v-model="recordId" placeholder="选择实名记录" filterable class="fill-width-gap" @change="loadDetail">
         <el-option v-for="item in records" :key="item.id" :label="`#${item.id} ${item.username} ${item.realName}`" :value="item.id" />
       </el-select>
       <template v-if="detail.identity">
@@ -32,7 +32,7 @@
 
 <script setup>
 /**
- * @file B-21 审核记录查看
+ * @file AuditRecordViewer 审核记录查看
  * @desc 展示实名审核结果与 OCR 识别历史
  * @author WorkBuddy
  * @create 2026-12-10
@@ -79,7 +79,7 @@ function loadDetail() {
 function statusText(value) { return STATUS_TEXT[value] || '未知' }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .admin-page { max-width: 1000px; margin: 0 auto; }
 .page-title { font-size: 22px; margin: 0 0 8px; }
 .page-desc { color: var(--blog-text-secondary); margin: 0 0 20px; font-size: 14px; }

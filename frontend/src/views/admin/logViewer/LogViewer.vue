@@ -42,7 +42,7 @@
 
 <script setup>
 /**
- * @file B-29 日志查看面板
+ * @file LogViewer 日志查看面板
  * @desc 按类型查看登录、操作与访问日志
  * @author WorkBuddy
  * @create 2026-12-10
@@ -70,7 +70,7 @@ function fetchList() {
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .admin-page { max-width: 1180px; margin: 0 auto; }
 .page-title { font-size: 22px; margin: 0 0 8px; }
 .page-desc { color: var(--blog-text-secondary); margin: 0 0 20px; font-size: 14px; }

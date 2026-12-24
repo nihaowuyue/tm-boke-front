@@ -34,7 +34,7 @@
 
 <script setup>
 /**
- * @file F-07 筛选排序
+ * @file FilterSort 筛选排序
  * @desc 多条件筛选与排序，查询参数写入 URL 便于分享
  * @author WorkBuddy
  * @create 2026-12-10
@@ -95,7 +95,7 @@ function handleSearch() {
   query.keyword = keywordInput.value.trim() || null
   const params = { ...query }
   Object.keys(params).forEach((k) => { if (params[k] === null || params[k] === '') delete params[k] })
-  router.replace({ path: '/feature/f-07', query: params })
+  router.replace({ path: '/feature/filter-sort', query: params })
   fetchList()
 }
 
@@ -122,7 +122,7 @@ function handlePageChange(page, pageSize) {
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .feature-page { max-width: 960px; margin: 0 auto; }
 .page-title { font-size: 26px; margin: 0 0 8px; }
 .page-desc { color: var(--blog-text-secondary); margin: 0 0 24px; font-size: 14px; }

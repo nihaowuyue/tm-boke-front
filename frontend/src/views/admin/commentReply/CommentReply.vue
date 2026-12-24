@@ -3,7 +3,7 @@
     <h1 class="page-title">后台回复评论</h1>
     <p class="page-desc">选择评论输入回复内容，回复将以管理员身份直接展示。</p>
     <BaseSearch>
-      <el-select v-model="selectedId" placeholder="选择要回复的评论" filterable style="min-width: 320px">
+      <el-select v-model="selectedId" placeholder="选择要回复的评论" filterable class="select-wide">
         <el-option v-for="item in comments" :key="item.id" :label="`#${item.id} ${item.nickname || '用户'}：${item.content.slice(0, 30)}`" :value="item.id" />
       </el-select>
     </BaseSearch>
@@ -22,7 +22,7 @@
 
 <script setup>
 /**
- * @file B-15 后台回复评论
+ * @file CommentReply 后台回复评论
  * @desc 选择评论并以管理员身份回复
  * @author WorkBuddy
  * @create 2026-12-10
@@ -60,7 +60,7 @@ function handleReply() {
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .admin-page { max-width: 860px; margin: 0 auto; }
 .page-title { font-size: 22px; margin: 0 0 8px; }
 .page-desc { color: var(--blog-text-secondary); margin: 0 0 20px; font-size: 14px; }

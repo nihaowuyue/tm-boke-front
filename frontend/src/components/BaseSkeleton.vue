@@ -17,7 +17,7 @@ defineProps({
 })
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .skeleton-row {
   height: 18px;
   margin-bottom: 14px;

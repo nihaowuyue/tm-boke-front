@@ -6,7 +6,7 @@
       <el-alert v-if="cooldown > 0" :title="`提交过于频繁，请 ${cooldown} 秒后再试`" type="warning" :closable="false" show-icon class="mb" />
       <el-form ref="formRef" :model="form" :rules="rules" label-position="top">
         <el-form-item label="选择文章" prop="articleId">
-          <el-select v-model="form.articleId" placeholder="请选择文章" filterable style="width: 100%">
+          <el-select v-model="form.articleId" placeholder="请选择文章" filterable class="fill-width">
             <el-option v-for="item in articles" :key="item.id" :label="item.title" :value="item.id" />
           </el-select>
         </el-form-item>
@@ -24,7 +24,7 @@
 
 <script setup>
 /**
- * @file F-17 评论防刷交互
+ * @file CommentAntiSpam 评论防刷交互
  * @desc 高频提交冷却与人机问答校验，拦截后再调用评论接口
  * @author WorkBuddy
  * @create 2026-12-10
@@ -104,7 +104,7 @@ function handleSubmit() {
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .feature-page { max-width: 760px; margin: 0 auto; }
 .page-title { font-size: 26px; margin: 0 0 8px; }
 .page-desc { color: var(--blog-text-secondary); margin: 0 0 24px; font-size: 14px; }

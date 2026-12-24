@@ -21,7 +21,7 @@
 
 <script setup>
 /**
- * @file F-18 文章点赞
+ * @file ArticleLike 文章点赞
  * @desc 文章列表点赞与取消点赞，按用户去重
  * @author WorkBuddy
  * @create 2026-12-10
@@ -99,7 +99,7 @@ function handlePageChange(page, pageSize) {
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .feature-page { max-width: 900px; margin: 0 auto; }
 .page-title { font-size: 26px; margin: 0 0 8px; }
 .page-desc { color: var(--blog-text-secondary); margin: 0 0 24px; font-size: 14px; }

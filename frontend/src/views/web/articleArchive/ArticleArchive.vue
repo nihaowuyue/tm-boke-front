@@ -17,7 +17,7 @@
 
 <script setup>
 /**
- * @file F-11 文章归档
+ * @file ArticleArchive 文章归档
  * @desc 按年月分组展示，年份快速跳转
  * @author WorkBuddy
  * @create 2026-12-10
@@ -54,7 +54,7 @@ onMounted(() => {
 })
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .archive-page {
   max-width: 800px;
   margin: 0 auto;

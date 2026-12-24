@@ -15,7 +15,7 @@
 
 <script setup>
 /**
- * @file F-05 全局搜索入口
+ * @file GlobalSearchEntry 全局搜索入口
  * @desc 搜索框与快捷标签，跳转搜索页并携带关键词
  * @author WorkBuddy
  * @create 2026-12-10
@@ -47,7 +47,7 @@ function searchTag(tag) {
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .feature-page { max-width: 900px; margin: 0 auto; }
 .page-title { font-size: 26px; margin: 0 0 8px; }
 .page-desc { color: var(--blog-text-secondary); margin: 0 0 24px; font-size: 14px; }

@@ -15,7 +15,7 @@
       <el-table-column prop="version" label="版本" min-width="80" />
       <el-table-column prop="title" label="标题快照" min-width="200" />
       <el-table-column prop="createTime" label="保存时间" min-width="160" />
-      <el-table-column label="操作" width="140">
+      <el-table-column label="操作" min-width="140">
         <template #default="{ row }">
           <el-button text type="primary" @click="openPreview(row)">查看</el-button>
           <el-button text type="warning" @click="openRollback(row.id)">回滚</el-button>
@@ -33,7 +33,7 @@
 
 <script setup>
 /**
- * @file B-04 版本历史
+ * @file VersionHistory 版本历史
  * @desc 文章版本快照列表、内容预览与回滚
  * @author WorkBuddy
  * @create 2026-12-10
@@ -135,7 +135,7 @@ function doRollback() {
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .admin-page { max-width: 1080px; margin: 0 auto; }
 .page-title { font-size: 22px; margin: 0 0 8px; }
 .page-desc { color: var(--blog-text-secondary); margin: 0 0 20px; font-size: 14px; }

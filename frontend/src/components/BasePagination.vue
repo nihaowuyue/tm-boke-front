@@ -49,7 +49,7 @@ function handleSizeChange(size) {
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .base-pagination {
   display: flex;
   justify-content: center;

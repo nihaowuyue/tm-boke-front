@@ -24,7 +24,7 @@
 
 <script setup>
 /**
- * @file F-25 相册
+ * @file Gallery 相册
  * @desc 图片网格懒加载展示与多图灯箱预览
  * @author WorkBuddy
  * @create 2026-12-10
@@ -58,7 +58,7 @@ onMounted(() => {
 })
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .feature-page { max-width: 1000px; margin: 0 auto; }
 .page-title { font-size: 26px; margin: 0 0 8px; }
 .page-desc { color: var(--blog-text-secondary); margin: 0 0 24px; font-size: 14px; }

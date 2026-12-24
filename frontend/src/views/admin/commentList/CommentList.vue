@@ -28,7 +28,7 @@
 
 <script setup>
 /**
- * @file B-13 后台评论列表
+ * @file CommentList 后台评论列表
  * @desc 仅审核中可审核，状态按颜色标记，点击详情查看操作历史
  * @author WorkBuddy
  * @create 2026-12-10
@@ -110,5 +110,5 @@ function openHistory(row) {
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 </style>

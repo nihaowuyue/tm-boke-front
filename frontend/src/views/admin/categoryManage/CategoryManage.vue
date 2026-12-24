@@ -11,7 +11,7 @@
       <el-table-column prop="slug" label="路由标识" min-width="140" />
       <el-table-column prop="description" label="描述" min-width="220" />
       <el-table-column prop="sort" label="排序" min-width="80" />
-      <el-table-column label="操作" width="160">
+      <el-table-column label="操作" min-width="160">
         <template #default="{ row }">
           <el-button text type="primary" @click="openEdit(row)">编辑</el-button>
           <el-button text type="danger" @click="openDelete(row.id)">删除</el-button>
@@ -36,7 +36,7 @@
 
 <script setup>
 /**
- * @file B-09 分类管理
+ * @file CategoryManage 分类管理
  * @desc 分类增删改查与排序
  * @author WorkBuddy
  * @create 2026-12-10
@@ -114,7 +114,7 @@ function doDelete() {
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .admin-page { max-width: 1080px; margin: 0 auto; }
 .page-title { font-size: 22px; margin: 0 0 8px; }
 .page-desc { color: var(--blog-text-secondary); margin: 0 0 20px; font-size: 14px; }

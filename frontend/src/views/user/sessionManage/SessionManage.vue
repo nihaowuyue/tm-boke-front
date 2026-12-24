@@ -12,7 +12,7 @@
         <template #default="{ row }">{{ row.status === 1 ? '成功' : '失败' }}</template>
       </el-table-column>
       <el-table-column prop="createTime" label="登录时间" min-width="160" />
-      <el-table-column label="操作" width="120">
+      <el-table-column label="操作" min-width="120">
         <template #default="{ row }">
           <el-button text type="danger" @click="handleRemove(row.id)">移除</el-button>
         </template>
@@ -23,7 +23,7 @@
 
 <script setup>
 /**
- * @file U-11 会话管理
+ * @file SessionManage 会话管理
  * @desc 展示登录记录并支持移除指定会话记录
  * @author WorkBuddy
  * @create 2026-12-10
@@ -75,7 +75,7 @@ function handleRemove(id) {
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .feature-page { max-width: 1000px; margin: 0 auto; }
 .page-title { font-size: 26px; margin: 0 0 8px; }
 .page-desc { color: var(--blog-text-secondary); margin: 0 0 24px; font-size: 14px; }

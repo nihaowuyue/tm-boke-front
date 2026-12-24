@@ -23,7 +23,7 @@
 
 <script setup>
 /**
- * @file B-03 草稿自动保存
+ * @file DraftAutoSave 草稿自动保存
  * @desc 定时将编辑内容存 localStorage，打开时提示恢复
  * @author WorkBuddy
  * @create 2026-12-10
@@ -86,7 +86,7 @@ function clearDraft() {
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .admin-page { max-width: 1000px; margin: 0 auto; }
 .page-title { font-size: 22px; margin: 0 0 8px; }
 .page-desc { color: var(--blog-text-secondary); margin: 0 0 20px; font-size: 14px; }

@@ -34,7 +34,7 @@ function goSearch() {
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .error-page {
   text-align: center;
   padding: 80px 16px;

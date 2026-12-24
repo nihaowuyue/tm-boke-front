@@ -15,7 +15,7 @@
         <template #default="{ row }">{{ levelText(row.level) }}</template>
       </el-table-column>
       <el-table-column prop="createTime" label="添加时间" min-width="160" />
-      <el-table-column label="操作" width="100">
+      <el-table-column label="操作" min-width="100">
         <template #default="{ row }"><el-button text type="danger" @click="handleDelete(row.id)">删除</el-button></template>
       </el-table-column>
     </el-table>
@@ -23,7 +23,7 @@
       <el-form label-position="top">
         <el-form-item label="敏感词"><el-input v-model="form.word" /></el-form-item>
         <el-form-item label="处理级别">
-          <el-select v-model="form.level" style="width: 100%">
+          <el-select v-model="form.level" class="fill-width">
             <el-option label="1 提示" :value="1" />
             <el-option label="2 替换" :value="2" />
             <el-option label="3 拦截" :value="3" />
@@ -48,7 +48,7 @@
 
 <script setup>
 /**
- * @file B-16 敏感词管理
+ * @file SensitiveWordManage 敏感词管理
  * @desc 敏感词新增、批量导入、删除
  * @author WorkBuddy
  * @create 2026-12-10
@@ -125,7 +125,7 @@ function handleDelete(id) {
 function levelText(level) { return LEVEL_TEXT[level] || '未知' }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .admin-page { max-width: 1000px; margin: 0 auto; }
 .page-title { font-size: 22px; margin: 0 0 8px; }
 .page-desc { color: var(--blog-text-secondary); margin: 0 0 20px; font-size: 14px; }

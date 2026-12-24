@@ -19,7 +19,7 @@
  */
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .base-search {
   margin-bottom: 16px;
 }

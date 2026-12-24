@@ -17,7 +17,7 @@
 
 <script setup>
 /**
- * @file F-24 说说动态
+ * @file Moments 说说动态
  * @desc 展示说说类型内容时间线
  * @author WorkBuddy
  * @create 2026-12-10
@@ -49,7 +49,7 @@ onMounted(() => {
 })
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .feature-page { max-width: 820px; margin: 0 auto; }
 .page-title { font-size: 26px; margin: 0 0 8px; }
 .page-desc { color: var(--blog-text-secondary); margin: 0 0 24px; font-size: 14px; }

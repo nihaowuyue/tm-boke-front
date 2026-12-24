@@ -40,7 +40,7 @@
 
 <script setup>
 /**
- * @file B-22 数据看板
+ * @file Dashboard 数据看板
  * @desc 展示站点核心指标与访问趋势
  * @author WorkBuddy
  * @create 2026-12-10
@@ -69,7 +69,7 @@ onMounted(() => {
 })
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .admin-page { max-width: 1080px; margin: 0 auto; }
 .page-title { font-size: 22px; margin: 0 0 8px; }
 .page-desc { color: var(--blog-text-secondary); margin: 0 0 20px; font-size: 14px; }

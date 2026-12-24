@@ -6,7 +6,7 @@
       <el-table-column type="index" width="80" label="序号" align="center" />
       <el-table-column prop="title" label="标题" min-width="220" />
       <el-table-column prop="updateTime" label="下线时间" min-width="160" />
-      <el-table-column label="操作" width="200">
+      <el-table-column label="操作" min-width="200">
         <template #default="{ row }">
           <el-button text type="primary" @click="handleRestore(row.id)">恢复</el-button>
           <el-button text type="danger" @click="openPurge(row.id)">彻底删除</el-button>
@@ -20,7 +20,7 @@
 
 <script setup>
 /**
- * @file B-06 回收站
+ * @file RecycleBin 回收站
  * @desc 下线文章恢复与彻底删除
  * @author WorkBuddy
  * @create 2026-12-10
@@ -95,7 +95,7 @@ function doPurge() {
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .admin-page { max-width: 1000px; margin: 0 auto; }
 .page-title { font-size: 22px; margin: 0 0 8px; }
 .page-desc { color: var(--blog-text-secondary); margin: 0 0 20px; font-size: 14px; }

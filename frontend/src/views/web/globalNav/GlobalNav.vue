@@ -31,7 +31,7 @@
 
 <script setup>
 /**
- * @file F-02 全局导航
+ * @file GlobalNav 全局导航
  * @desc 展示桌面导航、移动端抽屉与管理员入口权限控制
  * @author WorkBuddy
  * @create 2026-12-10
@@ -53,7 +53,7 @@ const navItems = [
 ]
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .feature-page { max-width: 900px; margin: 0 auto; }
 .page-title { font-size: 26px; margin: 0 0 8px; }
 .page-desc { color: var(--blog-text-secondary); margin: 0 0 24px; font-size: 14px; }

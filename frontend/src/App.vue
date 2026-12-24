@@ -8,7 +8,7 @@
     <canvas ref="particlesRef" class="app-particles" />
 
     <!-- 阅读进度条 -->
-    <div class="read-progress" :style="{ width: progress + '%' }" />
+    <div class="read-progress" :class="`read-progress--${progress}`" />
 
     <header class="app-header">
       <router-link class="brand" to="/">
@@ -164,7 +164,7 @@ function backToTop() {
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .app-layout {
   position: relative;
   min-height: 100vh;
@@ -215,10 +215,18 @@ function backToTop() {
   top: 0;
   left: 0;
   height: 3px;
+  width: var(--progress, 0);
   background: var(--blog-gradient);
   box-shadow: 0 0 14px 2px var(--blog-primary);
   z-index: 2000;
   transition: width 0.1s linear;
+
+  /* 阅读进度离散档位，对应 progress 取值 10/30/50/70/90/0 */
+  &--10 { --progress: 10%; }
+  &--30 { --progress: 30%; }
+  &--50 { --progress: 50%; }
+  &--70 { --progress: 70%; }
+  &--90 { --progress: 90%; }
 }
 
 /* 玻璃态导航 */

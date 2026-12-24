@@ -13,7 +13,7 @@
         <template #default="{ row }">{{ row.visible === 1 ? '显示' : '隐藏' }}</template>
       </el-table-column>
       <el-table-column prop="createTime" label="创建时间" min-width="160" />
-      <el-table-column label="操作" width="160">
+      <el-table-column label="操作" min-width="160">
         <template #default="{ row }">
           <el-button text type="primary" @click="openEdit(row)">编辑</el-button>
           <el-button text type="danger" @click="openDelete(row.id)">删除</el-button>
@@ -24,8 +24,8 @@
       <el-form ref="formRef" :model="form" :rules="rules" label-position="top">
         <el-form-item label="标题" prop="title"><el-input v-model="form.title" /></el-form-item>
         <el-form-item label="内容"><el-input v-model="form.content" type="textarea" :rows="3" /></el-form-item>
-        <el-form-item label="生效时间"><el-date-picker v-model="form.startTime" type="datetime" value-format="YYYY-MM-DD HH:mm:ss" style="width: 100%" /></el-form-item>
-        <el-form-item label="失效时间"><el-date-picker v-model="form.endTime" type="datetime" value-format="YYYY-MM-DD HH:mm:ss" style="width: 100%" /></el-form-item>
+        <el-form-item label="生效时间"><el-date-picker v-model="form.startTime" type="datetime" value-format="YYYY-MM-DD HH:mm:ss" class="fill-width" /></el-form-item>
+        <el-form-item label="失效时间"><el-date-picker v-model="form.endTime" type="datetime" value-format="YYYY-MM-DD HH:mm:ss" class="fill-width" /></el-form-item>
         <el-form-item label="显示"><el-switch v-model="form.visibleFlag" /></el-form-item>
       </el-form>
       <template #footer>
@@ -39,7 +39,7 @@
 
 <script setup>
 /**
- * @file B-27 公告管理
+ * @file AnnouncementManage 公告管理
  * @desc 公告增删改查、有效期与显隐配置
  * @author WorkBuddy
  * @create 2026-12-10
@@ -105,7 +105,7 @@ function doDelete() {
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .admin-page { max-width: 1080px; margin: 0 auto; }
 .page-title { font-size: 22px; margin: 0 0 8px; }
 .page-desc { color: var(--blog-text-secondary); margin: 0 0 20px; font-size: 14px; }

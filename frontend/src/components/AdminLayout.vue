@@ -68,46 +68,47 @@ const drawerVisible = ref(false)
 const menuGroups = [
   { title: '概览', items: [
     { path: '/admin/dashboard', label: '数据看板' },
-    { path: '/admin/monitor', label: '服务器监控' }
+    { path: '/admin/monitor', label: '服务器监控' },
+    { path: '/admin/login-map', label: '登录地点分布' }
   ] },
   { title: '内容管理', items: [
     { path: '/admin/articles', label: '文章列表' },
     { path: '/admin/articles/edit', label: '新建/编辑文章' },
-    { path: '/admin/b-03', label: '草稿自动保存' },
-    { path: '/admin/b-04', label: '版本历史' },
-    { path: '/admin/b-05', label: '发布控制' },
+    { path: '/admin/draft-auto-save', label: '草稿自动保存' },
+    { path: '/admin/version-history', label: '版本历史' },
+    { path: '/admin/publish-control', label: '发布控制' },
     { path: '/admin/articles/trash', label: '回收站' },
-    { path: '/admin/b-07', label: '置顶与推荐' },
-    { path: '/admin/b-08', label: '文章导入导出' }
+    { path: '/admin/article-features', label: '置顶与推荐' },
+    { path: '/admin/article-import-export', label: '文章导入导出' }
   ] },
   { title: '分类与页面', items: [
     { path: '/admin/categories', label: '分类管理' },
     { path: '/admin/tags', label: '标签管理' },
     { path: '/admin/pages', label: '独立页面管理' },
-    { path: '/admin/b-12', label: '导航菜单配置' }
+    { path: '/admin/nav-menu-config', label: '导航菜单配置' }
   ] },
   { title: '互动管理', items: [
     { path: '/admin/comments', label: '评论列表' },
-    { path: '/admin/b-14', label: '评论审核' },
-    { path: '/admin/b-15', label: '回复评论' },
+    { path: '/admin/comment-audit', label: '评论审核' },
+    { path: '/admin/comment-reply', label: '回复评论' },
     { path: '/admin/sensitive-words', label: '敏感词管理' }
   ] },
   { title: '用户与认证', items: [
     { path: '/admin/users', label: '用户列表' },
-    { path: '/admin/b-18', label: '启停与重置密码' },
+    { path: '/admin/user-manage', label: '启停与重置密码' },
     { path: '/admin/identity-audits', label: '实名审核列表' },
-    { path: '/admin/b-20', label: '实名图片查看' },
-    { path: '/admin/b-21', label: '审核记录' }
+    { path: '/admin/identity-image-viewer', label: '实名图片查看' },
+    { path: '/admin/audit-record-viewer', label: '审核记录' }
   ] },
   { title: '系统设置', items: [
     { path: '/admin/site-config', label: '站点配置' },
-    { path: '/admin/b-24', label: '功能开关' },
-    { path: '/admin/b-25', label: '邮件配置' },
-    { path: '/admin/b-26', label: '存储配置' },
+    { path: '/admin/feature-switch-config', label: '功能开关' },
+    { path: '/admin/mail-config', label: '邮件配置' },
+    { path: '/admin/storage-config', label: '存储配置' },
     { path: '/admin/announcements', label: '公告管理' },
     { path: '/admin/links', label: '友链管理' },
     { path: '/admin/logs', label: '日志查看' },
-    { path: '/admin/b-30', label: '备份与健康检查' }
+    { path: '/admin/backup-health-check', label: '备份与健康检查' }
   ] }
 ]
 
@@ -137,7 +138,7 @@ function handleLogout() {
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .admin-layout {
   display: flex;
   min-height: 100vh;

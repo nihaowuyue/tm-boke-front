@@ -13,7 +13,7 @@
 
 <script setup>
 /**
- * @file F-28 图片懒加载
+ * @file ImageLazyLoad 图片懒加载
  * @desc 演示首屏优先加载与首屏外懒加载
  * @author WorkBuddy
  * @create 2026-12-10
@@ -28,7 +28,7 @@ const images = Array.from({ length: 12 }, (_, index) => ({
 }))
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .feature-page { max-width: 960px; margin: 0 auto; }
 .page-title { font-size: 26px; margin: 0 0 8px; }
 .page-desc { color: var(--blog-text-secondary); margin: 0 0 24px; font-size: 14px; }

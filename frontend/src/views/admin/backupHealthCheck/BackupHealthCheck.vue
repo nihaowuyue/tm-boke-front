@@ -23,7 +23,7 @@
 
 <script setup>
 /**
- * @file B-30 备份、健康检查、限流配置
+ * @file BackupHealthCheck 备份、健康检查、限流配置
  * @desc 健康检查触发与数据表备份信息查看
  * @author WorkBuddy
  * @create 2026-12-10
@@ -62,7 +62,7 @@ function handleBackup() {
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .admin-page { max-width: 900px; margin: 0 auto; }
 .page-title { font-size: 22px; margin: 0 0 8px; }
 .page-desc { color: var(--blog-text-secondary); margin: 0 0 20px; font-size: 14px; }

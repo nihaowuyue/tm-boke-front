@@ -19,7 +19,7 @@
 
 <script setup>
 /**
- * @file F-09 文章目录 TOC
+ * @file ArticleToc 文章目录 TOC
  * @desc 提取文章标题生成目录，支持点击跳转与滚动高亮
  * @author WorkBuddy
  * @create 2026-12-10
@@ -79,7 +79,7 @@ onMounted(loadHeadings)
 onUnmounted(() => {})
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .feature-page { max-width: 960px; margin: 0 auto; }
 .page-title { font-size: 26px; margin: 0 0 8px; }
 .page-desc { color: var(--blog-text-secondary); margin: 0 0 24px; font-size: 14px; }

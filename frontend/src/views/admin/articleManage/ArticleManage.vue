@@ -42,7 +42,7 @@
 
 <script setup>
 /**
- * @file B-01 后台文章列表
+ * @file ArticleManage 后台文章列表
  * @desc 状态、分类、关键词筛选，发布/下线/删除操作
  * @author WorkBuddy
  * @create 2026-12-10

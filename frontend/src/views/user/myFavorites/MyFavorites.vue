@@ -19,7 +19,7 @@
 
 <script setup>
 /**
- * @file U-07 我的收藏
+ * @file MyFavorites 我的收藏
  * @desc 收藏列表展示、取消收藏与跳转原文
  * @author WorkBuddy
  * @create 2026-12-10
@@ -72,7 +72,7 @@ function handleCancel(id) {
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .feature-page { max-width: 900px; margin: 0 auto; }
 .page-title { font-size: 26px; margin: 0 0 8px; }
 .page-desc { color: var(--blog-text-secondary); margin: 0 0 24px; font-size: 14px; }

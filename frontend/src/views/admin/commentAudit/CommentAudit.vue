@@ -45,7 +45,7 @@
 
 <script setup>
 /**
- * @file B-14 评论审核
+ * @file CommentAudit 评论审核
  * @desc 仅审核中可审核，状态按颜色标记，点击详情查看操作历史
  * @author WorkBuddy
  * @create 2026-12-10
@@ -124,7 +124,7 @@ function openHistory(row) {
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .admin-page { max-width: 1080px; margin: 0 auto; }
 .page-title { font-size: 22px; margin: 0 0 8px; }
 .page-desc { color: var(--blog-text-secondary); margin: 0 0 20px; font-size: 14px; }

@@ -3,7 +3,7 @@
     <h1 class="page-title">分享</h1>
     <p class="page-desc">复制当前文章链接，或通过系统分享与社交平台转发。</p>
     <div class="glass-card share-box">
-      <el-select v-model="articleId" placeholder="选择要分享的文章" filterable style="width: 100%">
+      <el-select v-model="articleId" placeholder="选择要分享的文章" filterable class="fill-width">
         <el-option v-for="item in articles" :key="item.id" :label="item.title" :value="item.id" />
       </el-select>
       <el-input :model-value="shareUrl" readonly>
@@ -21,7 +21,7 @@
 
 <script setup>
 /**
- * @file F-20 分享
+ * @file Share 分享
  * @desc 复制链接、系统分享与社交平台分享
  * @author WorkBuddy
  * @create 2026-12-10
@@ -101,7 +101,7 @@ function openChannel(channel) {
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .feature-page { max-width: 760px; margin: 0 auto; }
 .page-title { font-size: 26px; margin: 0 0 8px; }
 .page-desc { color: var(--blog-text-secondary); margin: 0 0 24px; font-size: 14px; }

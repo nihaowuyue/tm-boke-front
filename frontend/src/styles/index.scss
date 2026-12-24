@@ -289,3 +289,11 @@ pre {
     scroll-behavior: auto !important;
   }
 }
+
+/* 通用布局工具类，替代行内 style */
+.fill-width { width: 100%; }
+.fill-width-gap { width: 100%; margin-bottom: 20px; }
+.select-wide { min-width: 320px; }
+
+/* 地图信息窗口内容样式（动态插入，不在 scoped 作用域内） */
+.map-info-window { font-size: 13px; line-height: 1.7; }

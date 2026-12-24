@@ -10,7 +10,7 @@
 
     <h2>标签</h2>
     <div class="tag-cloud">
-      <router-link v-for="item in tags" :key="item.id" :to="`/articles?tagId=${item.id}`" :style="{ fontSize: tagSize(item.articleCount) }">
+      <router-link v-for="item in tags" :key="item.id" :to="`/articles?tagId=${item.id}`" :class="`tag-size--${tagSize(item.articleCount)}`">
         {{ item.name }}
       </router-link>
     </div>
@@ -20,7 +20,7 @@
 
 <script setup>
 /**
- * @file F-12 分类、标签页
+ * @file CategoryTags 分类、标签页
  * @desc 分类描述与文章数量，标签云按热度调整字号
  * @author WorkBuddy
  * @create 2026-12-10
@@ -30,11 +30,6 @@ import { onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { getCategories, getTags } from '@/api/metaApi'
 import BaseEmptyState from '@/components/BaseEmptyState.vue'
-
-/** 标签云最小字号 */
-const MIN_FONT_SIZE = 14
-/** 标签云字号上限 */
-const MAX_FONT_SIZE = 28
 
 const categories = ref([])
 const tags = ref([])
@@ -62,17 +57,16 @@ onMounted(() => {
 })
 
 /**
- * 按文章数计算标签字号
+ * 按文章数计算标签字号档位（映射为 tag-size--1 ~ tag-size--11）
  * @param {number} count 标签文章数
- * @returns {string} CSS 字号
+ * @returns {number} 字号档位 1~11，对应 14~24px
  */
 function tagSize(count) {
-  const size = MIN_FONT_SIZE + Math.min(Number(count) || 0, 10)
-  return `${Math.min(size, MAX_FONT_SIZE)}px`
+  return Math.min(Math.round(Number(count) || 0), 10) + 1
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .category-tag-page {
   max-width: 900px;
   margin: 0 auto;
@@ -103,5 +97,18 @@ function tagSize(count) {
   gap: 16px;
   align-items: baseline;
   color: var(--blog-primary);
+
+  /* 标签字号 11 档，对应文章数 0~10+，与原 14 + min(count,10) 等价 */
+  & .tag-size--1 { font-size: 14px; }
+  & .tag-size--2 { font-size: 15px; }
+  & .tag-size--3 { font-size: 16px; }
+  & .tag-size--4 { font-size: 17px; }
+  & .tag-size--5 { font-size: 18px; }
+  & .tag-size--6 { font-size: 19px; }
+  & .tag-size--7 { font-size: 20px; }
+  & .tag-size--8 { font-size: 21px; }
+  & .tag-size--9 { font-size: 22px; }
+  & .tag-size--10 { font-size: 23px; }
+  & .tag-size--11 { font-size: 24px; }
 }
 </style>

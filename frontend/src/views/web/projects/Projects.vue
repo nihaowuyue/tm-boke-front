@@ -21,7 +21,7 @@
 
 <script setup>
 /**
- * @file F-27 项目展示
+ * @file Projects 项目展示
  * @desc 展示项目卡片与链接
  * @author WorkBuddy
  * @create 2026-12-10
@@ -52,7 +52,7 @@ onMounted(() => {
 })
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .feature-page { max-width: 960px; margin: 0 auto; }
 .page-title { font-size: 26px; margin: 0 0 8px; }
 .page-desc { color: var(--blog-text-secondary); margin: 0 0 24px; font-size: 14px; }

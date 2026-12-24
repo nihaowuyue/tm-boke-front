@@ -60,7 +60,7 @@
 
 <script setup>
 /**
- * @file U-01 注册页面
+ * @file Register 注册页面
  * @desc 用户名、邮箱、密码强度校验、确认密码，密码经 RSA 加密后提交并自动登录
  * @author WorkBuddy
  * @create 2026-12-10

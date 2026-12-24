@@ -70,7 +70,7 @@
 
 <script setup>
 /**
- * @file F-08 文章详情
+ * @file ArticleDetail 文章详情
  * @desc Markdown 渲染、XSS 过滤、代码高亮、目录、相关推荐、评论展示与提交
  * @author WorkBuddy
  * @create 2026-12-10
@@ -270,7 +270,7 @@ function openHistory(item) {
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .article-detail-page {
   max-width: 960px;
   margin: 0 auto;

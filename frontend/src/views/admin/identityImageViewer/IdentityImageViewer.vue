@@ -3,7 +3,7 @@
     <h1 class="page-title">实名图片查看</h1>
     <p class="page-desc">鉴权加载实名认证图片，禁止直链访问；可切换到审核记录查看。</p>
     <div class="glass-card box">
-      <el-select v-model="recordId" placeholder="选择实名记录" filterable style="width: 100%; margin-bottom: 20px" @change="loadDetail">
+      <el-select v-model="recordId" placeholder="选择实名记录" filterable class="fill-width-gap" @change="loadDetail">
         <el-option v-for="item in records" :key="item.id" :label="`#${item.id} ${item.username} ${item.realName}`" :value="item.id" />
       </el-select>
       <div class="img-grid">
@@ -18,14 +18,14 @@
           <BaseEmptyState v-else description="无反面图片" />
         </div>
       </div>
-      <router-link to="/admin/b-21"><el-button class="link-btn">查看审核记录</el-button></router-link>
+      <router-link to="/admin/audit-record-viewer"><el-button class="link-btn">查看审核记录</el-button></router-link>
     </div>
   </div>
 </template>
 
 <script setup>
 /**
- * @file B-20 实名图片查看
+ * @file IdentityImageViewer 实名图片查看
  * @desc 鉴权加载实名正反面图片，避免直链暴露
  * @author WorkBuddy
  * @create 2026-12-10
@@ -64,7 +64,7 @@ function loadDetail() {
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .admin-page { max-width: 900px; margin: 0 auto; }
 .page-title { font-size: 22px; margin: 0 0 8px; }
 .page-desc { color: var(--blog-text-secondary); margin: 0 0 20px; font-size: 14px; }

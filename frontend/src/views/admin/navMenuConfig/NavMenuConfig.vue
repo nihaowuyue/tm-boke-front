@@ -14,7 +14,7 @@
 
 <script setup>
 /**
- * @file B-12 导航菜单配置
+ * @file NavMenuConfig 导航菜单配置
  * @desc 以文本形式维护前台导航项，保存到站点配置
  * @author WorkBuddy
  * @create 2026-12-10
@@ -49,7 +49,7 @@ function handleSave() {
 function resetDefault() { navText.value = DEFAULT_NAV }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .admin-page { max-width: 800px; margin: 0 auto; }
 .page-title { font-size: 22px; margin: 0 0 8px; }
 .page-desc { color: var(--blog-text-secondary); margin: 0 0 20px; font-size: 14px; }

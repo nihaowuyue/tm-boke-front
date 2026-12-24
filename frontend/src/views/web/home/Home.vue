@@ -127,8 +127,7 @@
           v-for="item in tags"
           :key="item.id"
           :to="`/articles?tagId=${item.id}`"
-          class="tag-pill"
-          :style="{ '--tag-weight': tagWeight(item.articleCount) }"
+          :class="`tag-pill tag-pill--${tagWeight(item.articleCount)}`"
         >
           # {{ item.name }}
         </router-link>
@@ -152,7 +151,7 @@
 
 <script setup>
 /**
- * @file F-01 首页聚合
+ * @file Home 首页聚合
  * @desc Hero 主视觉、数据统计、精选文章、分类入口、标签云与留言 CTA
  * @author WorkBuddy
  * @create 2026-12-10
@@ -168,11 +167,6 @@ import { formatDate } from '@/utils/format'
 const heroBadge = 'THOUGHTS · CODE · LIFE'
 /** Hero 副标题 */
 const heroSubtitle = '在这个角落里，记录一路走来的思考与灵感。让每一行文字，都成为时间的注脚。'
-/** 标签云字号下限 */
-const MIN_TAG_WEIGHT = 1
-/** 标签云字号上限 */
-const MAX_TAG_WEIGHT = 1.6
-
 const router = useRouter()
 
 const featured = ref([])
@@ -221,16 +215,16 @@ function loadMeta() {
 }
 
 /**
- * 按文章数计算标签字号权重
+ * 按文章数计算标签字号档位（映射为 tag-pill--1 ~ tag-pill--7）
  * @param {number} count 标签下的文章数
- * @returns {number} 字号倍率
+ * @returns {number} 字号档位 1~7
  */
 function tagWeight(count) {
-  return Math.min(MIN_TAG_WEIGHT + (Number(count) || 0) * 0.1, MAX_TAG_WEIGHT)
+  return Math.min(Math.round(Number(count) || 0) + 1, 7)
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .home-page {
   overflow: hidden;
 }
@@ -362,7 +356,6 @@ function tagWeight(count) {
   box-shadow: 0 22px 54px rgba(124, 108, 255, 0.45);
 }
 
-.btn-primary :deep(.el-icon),
 .btn-primary span {
   color: #fff;
 }
@@ -687,9 +680,18 @@ function tagWeight(count) {
   padding: 7px 16px;
   border: 1px solid var(--blog-border);
   border-radius: 999px;
-  font-size: calc(13px * var(--tag-weight));
+  font-size: calc(13px * var(--tag-weight, 1));
   color: var(--blog-text-secondary);
   transition: color 0.3s var(--blog-ease), border-color 0.3s var(--blog-ease), transform 0.3s var(--blog-ease), box-shadow 0.3s var(--blog-ease);
+
+  /* 标签字号 7 档，对应文章数 0~6+，与原 1 + count*0.1 上限 1.6 等价 */
+  &--1 { --tag-weight: 1; }
+  &--2 { --tag-weight: 1.1; }
+  &--3 { --tag-weight: 1.2; }
+  &--4 { --tag-weight: 1.3; }
+  &--5 { --tag-weight: 1.4; }
+  &--6 { --tag-weight: 1.5; }
+  &--7 { --tag-weight: 1.6; }
 }
 
 .tag-pill:hover {

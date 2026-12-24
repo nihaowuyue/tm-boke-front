@@ -5,7 +5,7 @@
     <div class="glass-card form-box">
       <el-form ref="formRef" :model="form" :rules="rules" label-position="top">
         <el-form-item label="选择文章" prop="articleId">
-          <el-select v-model="form.articleId" placeholder="请选择文章" filterable style="width: 100%">
+          <el-select v-model="form.articleId" placeholder="请选择文章" filterable class="fill-width">
             <el-option v-for="item in articles" :key="item.id" :label="item.title" :value="item.id" />
           </el-select>
         </el-form-item>
@@ -20,7 +20,7 @@
 
 <script setup>
 /**
- * @file F-15 评论提交
+ * @file CommentSubmit 评论提交
  * @desc 登录用户提交评论，含表单校验与待审提示
  * @author WorkBuddy
  * @create 2026-12-10
@@ -67,7 +67,7 @@ function handleSubmit() {
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .feature-page { max-width: 760px; margin: 0 auto; }
 .page-title { font-size: 26px; margin: 0 0 8px; }
 .page-desc { color: var(--blog-text-secondary); margin: 0 0 24px; font-size: 14px; }
