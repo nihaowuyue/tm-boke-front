@@ -166,7 +166,7 @@ public class AdminUserController {
         for (String part : text.split("[\n,，]+")) {
             String word = part.trim();
             if (!word.isEmpty()) {
-                db.update("INSERT IGNORE INTO sensitive_word(word, level) VALUES (?, 1)", word);
+                db.update("INSERT IGNORE INTO sensitive_word(word, level) VALUES (?, 2)", word);
                 count++;
             }
         }

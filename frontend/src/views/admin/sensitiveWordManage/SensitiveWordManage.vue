@@ -1,7 +1,16 @@
 <template>
   <div class="admin-page">
     <h1 class="page-title">敏感词管理</h1>
-    <p class="page-desc">维护敏感词库，支持新增、批量导入与删除。</p>
+    <p class="page-desc">评论提交时对词库做模糊匹配（包含即命中），命中词自动替换为下方配置的文本，随后直接展示。</p>
+
+    <!-- 替换文本配置 -->
+    <div class="glass-card config-box">
+      <div class="config-label">替换文本</div>
+      <el-input v-model="replacement" class="config-input" placeholder="默认 ***" maxlength="20" />
+      <el-button type="primary" :loading="savingConfig" @click="saveReplacement">保存替换文本</el-button>
+      <span class="config-tip">评论命中敏感词后统一替换为该文本，留空则使用 ***</span>
+    </div>
+
     <BaseSearch>
       <template #actions>
         <el-button type="primary" @click="openAdd">新增敏感词</el-button>
@@ -11,9 +20,6 @@
     <el-table :data="list" v-loading="loading" :header-cell-style="{ textAlign: 'center' }">
       <el-table-column type="index" width="80" label="序号" align="center" />
       <el-table-column prop="word" label="敏感词" min-width="180" />
-      <el-table-column prop="level" label="级别" min-width="120">
-        <template #default="{ row }">{{ levelText(row.level) }}</template>
-      </el-table-column>
       <el-table-column prop="createTime" label="添加时间" min-width="160" />
       <el-table-column label="操作" min-width="100">
         <template #default="{ row }"><el-button text type="danger" @click="handleDelete(row.id)">删除</el-button></template>
@@ -21,14 +27,7 @@
     </el-table>
     <el-dialog v-model="dialogVisible" title="新增敏感词" width="400px">
       <el-form label-position="top">
-        <el-form-item label="敏感词"><el-input v-model="form.word" /></el-form-item>
-        <el-form-item label="处理级别">
-          <el-select v-model="form.level" class="fill-width">
-            <el-option label="1 提示" :value="1" />
-            <el-option label="2 替换" :value="2" />
-            <el-option label="3 拦截" :value="3" />
-          </el-select>
-        </el-form-item>
+        <el-form-item label="敏感词"><el-input v-model="form.word" placeholder="输入关键字，评论包含即命中" /></el-form-item>
       </el-form>
       <template #footer>
         <el-button @click="dialogVisible = false">取消</el-button>
@@ -49,26 +48,31 @@
 <script setup>
 /**
  * @file SensitiveWordManage 敏感词管理
- * @desc 敏感词新增、批量导入、删除
+ * @desc 维护敏感词库与替换文本，评论模糊匹配命中后自动替换
  * @author WorkBuddy
  * @create 2026-12-10
- * @version 1.0.0
+ * @version 2.0.0
  */
 import { onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
-import { createSensitiveWord, deleteSensitiveWord, getSensitiveWords, importSensitiveWords } from '@/api/manageApi'
+import { createSensitiveWord, deleteSensitiveWord, getConfigsAdmin, getSensitiveWords, importSensitiveWords, saveConfigs } from '@/api/manageApi'
 import BaseSearch from '@/components/BaseSearch.vue'
 
-/** 级别文案 */
-const LEVEL_TEXT = { 1: '提示', 2: '替换', 3: '拦截' }
+/** 替换文本配置项键名 */
+const CONFIG_KEY = 'sensitive_replacement'
 const list = ref([])
 const loading = ref(false)
+const replacement = ref('')
+const savingConfig = ref(false)
 const dialogVisible = ref(false)
 const importVisible = ref(false)
 const importText = ref('')
-const form = reactive({ word: '', level: 1 })
+const form = reactive({ word: '', level: 2 })
 
-onMounted(fetchList)
+onMounted(() => {
+  fetchList()
+  loadReplacement()
+})
 
 /** 拉取敏感词 */
 function fetchList() {
@@ -79,8 +83,24 @@ function fetchList() {
   }).catch(() => { ElMessage.error('获取敏感词失败') }).finally(() => { loading.value = false })
 }
 
+/** 加载替换文本配置 */
+function loadReplacement() {
+  return getConfigsAdmin().then((res) => {
+    if (res?.code == 1) replacement.value = res.data?.[CONFIG_KEY] || ''
+  }).catch(() => {})
+}
+
+/** 保存替换文本配置 */
+function saveReplacement() {
+  savingConfig.value = true
+  saveConfigs({ [CONFIG_KEY]: replacement.value.trim() }).then((res) => {
+    if (res?.code != 1) { ElMessage.error(res?.message || res?.msg || '保存失败'); return }
+    ElMessage.success('替换文本已保存')
+  }).catch(() => { ElMessage.error('保存失败') }).finally(() => { savingConfig.value = false })
+}
+
 /** 打开新增 */
-function openAdd() { form.word = ''; form.level = 1; dialogVisible.value = true }
+function openAdd() { form.word = ''; dialogVisible.value = true }
 
 /** 新增敏感词 */
 function handleAdd() {
@@ -116,13 +136,6 @@ function handleDelete(id) {
     fetchList()
   }).catch(() => { ElMessage.error('删除失败') })
 }
-
-/**
- * 级别文本
- * @param {number} level 级别
- * @returns {string} 文本
- */
-function levelText(level) { return LEVEL_TEXT[level] || '未知' }
 </script>
 
 <style lang="scss" scoped>
@@ -130,4 +143,8 @@ function levelText(level) { return LEVEL_TEXT[level] || '未知' }
 .page-title { font-size: 22px; margin: 0 0 8px; }
 .page-desc { color: var(--blog-text-secondary); margin: 0 0 20px; font-size: 14px; }
 .tip { font-size: 12px; color: var(--blog-text-muted); }
+.config-box { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; padding: 18px 20px; }
+.config-label { font-weight: 600; }
+.config-input { width: 160px; }
+.config-tip { font-size: 12px; color: var(--blog-text-muted); }
 </style>
