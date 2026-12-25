@@ -273,3 +273,15 @@ CREATE TABLE IF NOT EXISTS subscriber (
   create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   KEY idx_subscriber_status (status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='新文邮件订阅表';
+
+CREATE TABLE IF NOT EXISTS hot_search (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  platform VARCHAR(32) NOT NULL COMMENT '平台标识：baidu/sohu/toutiao/sina',
+  platform_name VARCHAR(32) NOT NULL COMMENT '平台名称',
+  rank_no INT NOT NULL COMMENT '排名 1-20',
+  title VARCHAR(500) NOT NULL COMMENT '榜单标题',
+  hot_value VARCHAR(64) DEFAULT '' COMMENT '热度值',
+  url VARCHAR(1000) DEFAULT '' COMMENT '公开原链接',
+  fetch_time DATETIME NOT NULL COMMENT '采集时间',
+  UNIQUE KEY uk_hot_platform_rank (platform, rank_no)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='公开热搜榜单缓存表（每3小时低频采集）';

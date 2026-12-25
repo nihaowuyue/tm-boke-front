@@ -55,6 +55,16 @@ public class PortalService {
     }
 
     /**
+     * 查询公开热搜榜单缓存（由若依后台每3小时低频采集写入）
+     * @return 热搜条目列表，按平台与排名升序
+     * @example portalService.getHotSearch()
+     */
+    public List<Map<String, Object>> getHotSearch() {
+        return db.list("SELECT platform, platform_name, rank_no, title, hot_value, url, fetch_time "
+                + "FROM hot_search WHERE rank_no <= 20 ORDER BY platform ASC, rank_no ASC");
+    }
+
+    /**
      * 按标识查询启用中的独立页面
      * @param slug 页面标识，如 about
      * @return 独立页面，不存在返回 null

@@ -12,6 +12,11 @@ export function getSiteConfigs() {
   return request.get('/web/configs')
 }
 
+/** 获取公开热搜榜单前20排行（每3小时更新） */
+export function getHotSearch() {
+  return request.get('/web/hot-search')
+}
+
 /** 按标识查询独立页面 */
 export function getPageBySlug(slug) {
   return request.get(`/web/pages/${slug}`)

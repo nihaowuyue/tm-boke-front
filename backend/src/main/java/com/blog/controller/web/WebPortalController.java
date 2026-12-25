@@ -42,6 +42,16 @@ public class WebPortalController {
     }
 
     /**
+     * 获取公开热搜榜单前20排行（若依后台每3小时采集写入，本接口只读缓存）
+     * @return 热搜条目列表
+     * @example GET /api/web/hot-search
+     */
+    @GetMapping("/hot-search")
+    public Result<List<Map<String, Object>>> hotSearch() {
+        return Result.success(portalService.getHotSearch());
+    }
+
+    /**
      * 按标识查询独立页面
      * @param slug 页面标识，如 about
      * @return 独立页面

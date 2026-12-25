@@ -50,8 +50,14 @@
       </div>
     </section>
 
-    <!-- 侧栏挂件：时钟、访客来源、现在在做什么 -->
-    <SidebarWidgets />
+    <!-- 快捷入口：一键直达常用板块 -->
+    <nav class="quick-nav fade-in">
+      <router-link to="/articles" class="quick-item"><span class="quick-icon">✎</span><span>全部文章</span></router-link>
+      <router-link to="/categories" class="quick-item"><span class="quick-icon">◇</span><span>分类浏览</span></router-link>
+      <router-link to="/archive" class="quick-item"><span class="quick-icon">◷</span><span>时间归档</span></router-link>
+      <router-link to="/guestbook" class="quick-item"><span class="quick-icon">✉</span><span>留言板</span></router-link>
+      <a href="#hot-trending" class="quick-item"><span class="quick-icon">🔥</span><span>全网热搜</span></a>
+    </nav>
 
     <!-- 精选文章 -->
     <section class="section fade-in">
@@ -95,50 +101,59 @@
       </div>
     </section>
 
-    <!-- 分类入口 -->
-    <section v-if="categories.length" class="section fade-in">
-      <div class="section-head">
-        <div>
-          <span class="section-eyebrow">CATEGORIES</span>
-          <h2 class="section-title">探索分类</h2>
-        </div>
-      </div>
-      <div class="category-grid">
-        <router-link
-          v-for="item in categories"
-          :key="item.id"
-          :to="`/articles?categoryId=${item.id}`"
-          class="category-card glass-card"
-        >
-          <span class="category-icon">◇</span>
-          <strong>{{ item.name }}</strong>
-          <p>{{ item.description || '点击进入该分类' }}</p>
-        </router-link>
-      </div>
-    </section>
+    <!-- 全网热搜榜单 -->
+    <div id="hot-trending">
+      <HotTrending />
+    </div>
 
-    <!-- 标签云 -->
-    <section v-if="tags.length" class="section fade-in">
-      <div class="section-head">
-        <div>
-          <span class="section-eyebrow">TAGS</span>
-          <h2 class="section-title">热门标签</h2>
+    <!-- 分类与标签并排，减少纵向滚动 -->
+    <div v-if="categories.length || tags.length" class="explore-grid fade-in">
+      <section v-if="categories.length" class="explore-block">
+        <div class="section-head">
+          <div>
+            <span class="section-eyebrow">CATEGORIES</span>
+            <h2 class="section-title">探索分类</h2>
+          </div>
         </div>
-      </div>
-      <div class="tag-cloud glass-card">
-        <router-link
-          v-for="item in tags"
-          :key="item.id"
-          :to="`/articles?tagId=${item.id}`"
-          :class="`tag-pill tag-pill--${tagWeight(item.articleCount)}`"
-        >
-          # {{ item.name }}
-        </router-link>
-      </div>
-    </section>
+        <div class="category-grid">
+          <router-link
+            v-for="item in categories"
+            :key="item.id"
+            :to="`/articles?categoryId=${item.id}`"
+            class="category-card glass-card"
+          >
+            <span class="category-icon">◇</span>
+            <strong>{{ item.name }}</strong>
+            <p>{{ item.description || '点击进入该分类' }}</p>
+          </router-link>
+        </div>
+      </section>
 
-    <!-- 新文邮件订阅 -->
-    <SubscribeBox />
+      <section v-if="tags.length" class="explore-block">
+        <div class="section-head">
+          <div>
+            <span class="section-eyebrow">TAGS</span>
+            <h2 class="section-title">热门标签</h2>
+          </div>
+        </div>
+        <div class="tag-cloud glass-card">
+          <router-link
+            v-for="item in tags"
+            :key="item.id"
+            :to="`/articles?tagId=${item.id}`"
+            :class="`tag-pill tag-pill--${tagWeight(item.articleCount)}`"
+          >
+            # {{ item.name }}
+          </router-link>
+        </div>
+      </section>
+    </div>
+
+    <!-- 侧栏挂件与邮件订阅并排 -->
+    <div class="extras-grid fade-in">
+      <SidebarWidgets />
+      <SubscribeBox />
+    </div>
 
     <!-- 尾部 CTA -->
     <section class="cta-panel fade-in">
@@ -169,6 +184,7 @@ import { getArticleList } from '@/api/articleApi'
 import { getCategories, getTags } from '@/api/metaApi'
 import { formatDate } from '@/utils/format'
 import SidebarWidgets from '@/components/SidebarWidgets.vue'
+import HotTrending from '@/components/HotTrending.vue'
 import SubscribeBox from '@/components/SubscribeBox.vue'
 
 /** Hero 徽章文案 */
@@ -237,15 +253,15 @@ function tagWeight(count) {
   overflow: hidden;
 }
 
-/* Hero 主视觉：多层极光 + 网格 + 呼吸动画 */
+/* Hero 主视觉：多层极光 + 网格 + 呼吸动画，压缩高度让核心内容更早可见 */
 .hero {
   position: relative;
-  min-height: 520px;
+  min-height: 380px;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: -24px -16px 40px;
-  padding: 80px 24px;
+  margin: -24px -16px 24px;
+  padding: 48px 24px;
   isolation: isolate;
 }
 
@@ -326,19 +342,19 @@ function tagWeight(count) {
 }
 
 .hero-title {
-  margin: 24px 0 16px;
-  font-size: clamp(38px, 6vw, 68px);
+  margin: 18px 0 12px;
+  font-size: clamp(34px, 5vw, 56px);
   line-height: 1.15;
   font-weight: 800;
   letter-spacing: -1px;
 }
 
 .hero-subtitle {
-  margin: 0 auto 32px;
+  margin: 0 auto 24px;
   max-width: 560px;
   color: var(--blog-text-secondary);
-  font-size: 16px;
-  line-height: 1.9;
+  font-size: 15px;
+  line-height: 1.75;
 }
 
 .hero-actions {
@@ -350,7 +366,7 @@ function tagWeight(count) {
 
 /* 主按钮：渐变底 + 发光，覆盖 Element Plus 默认蓝 */
 .btn-primary {
-  padding: 22px 28px;
+  padding: 14px 26px;
   font-weight: 600;
   color: #fff;
   background: var(--blog-gradient);
@@ -373,7 +389,7 @@ function tagWeight(count) {
 }
 
 .btn-ghost {
-  padding: 22px 28px;
+  padding: 14px 26px;
   font-weight: 600;
   color: var(--blog-text);
   border: 1px solid var(--blog-border-strong);
@@ -391,8 +407,8 @@ function tagWeight(count) {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
-  margin-top: 56px;
+  gap: 8px;
+  margin-top: 28px;
   font-size: 10px;
   letter-spacing: 3px;
   color: var(--blog-text-muted);
@@ -400,7 +416,7 @@ function tagWeight(count) {
 
 .scroll-line {
   width: 1px;
-  height: 42px;
+  height: 26px;
   background: linear-gradient(to bottom, transparent, var(--blog-primary));
   animation: glow-pulse 2.4s ease-in-out infinite;
 }
@@ -409,12 +425,12 @@ function tagWeight(count) {
 .stats-wrap {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
-  margin-bottom: 56px;
+  gap: 14px;
+  margin-bottom: 24px;
 }
 
 .stat-card {
-  padding: 24px 20px;
+  padding: 16px 20px;
   text-align: center;
   transition: transform 0.3s var(--blog-ease), border-color 0.3s var(--blog-ease);
 }
@@ -426,7 +442,7 @@ function tagWeight(count) {
 
 .stat-number {
   display: block;
-  font-size: 32px;
+  font-size: 26px;
   font-weight: 800;
   background: var(--blog-gradient-text);
   -webkit-background-clip: text;
@@ -436,21 +452,57 @@ function tagWeight(count) {
 
 .stat-label {
   display: block;
-  margin-top: 6px;
-  font-size: 13px;
+  margin-top: 4px;
+  font-size: 12px;
   color: var(--blog-text-secondary);
+}
+
+/* 快捷入口：常用板块一键直达 */
+.quick-nav {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 32px;
+}
+
+.quick-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 12px;
+  border: 1px solid var(--blog-border);
+  border-radius: var(--blog-radius);
+  background: var(--blog-glass-bg);
+  box-shadow: var(--blog-shadow-sm), var(--blog-inset-hl);
+  color: var(--blog-text);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 0.3s var(--blog-ease), border-color 0.3s var(--blog-ease), color 0.3s var(--blog-ease);
+}
+
+.quick-item:hover {
+  transform: translateY(-4px);
+  border-color: var(--blog-border-strong);
+  color: var(--blog-primary);
+}
+
+.quick-icon {
+  font-size: 18px;
+  color: var(--blog-primary);
 }
 
 /* 通用区块 */
 .section {
-  margin-bottom: 56px;
+  margin-bottom: 36px;
 }
 
 .section-head {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  margin-bottom: 24px;
+  margin-bottom: 18px;
 }
 
 .section-eyebrow {
@@ -463,7 +515,7 @@ function tagWeight(count) {
 
 .section-title {
   margin: 6px 0 0;
-  font-size: 28px;
+  font-size: 24px;
   font-weight: 700;
 }
 
@@ -635,15 +687,70 @@ function tagWeight(count) {
   color: var(--blog-primary);
 }
 
+/* 热搜锚点：跳转到此时留出顶部间距 */
+#hot-trending {
+  scroll-margin-top: 24px;
+  margin-bottom: 36px;
+}
+
+/* 分类与标签并排 */
+.explore-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  align-items: start;
+  margin-bottom: 36px;
+}
+
+.explore-block {
+  min-width: 0;
+}
+
+.explore-block .section-head {
+  margin-bottom: 14px;
+}
+
+.explore-block .section-title {
+  font-size: 20px;
+}
+
+/* 挂件与订阅并排 */
+.extras-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 20px;
+  align-items: stretch;
+  margin-bottom: 24px;
+}
+
+.extras-grid :deep(.widget-row) {
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin-bottom: 0;
+}
+
+.extras-grid :deep(.subscribe-box) {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 20px;
+  margin-bottom: 0;
+  padding: 28px;
+}
+
+.extras-grid :deep(.subscribe-form) {
+  width: 100%;
+}
+
 /* 分类入口 */
 .category-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
 }
 
 .category-card {
-  padding: 22px;
+  padding: 16px;
   transition: transform 0.3s var(--blog-ease), border-color 0.3s var(--blog-ease);
 }
 
@@ -680,8 +787,8 @@ function tagWeight(count) {
 .tag-cloud {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-  padding: 28px;
+  gap: 10px;
+  padding: 22px;
 }
 
 .tag-pill {
@@ -768,19 +875,36 @@ function tagWeight(count) {
 }
 
 @media (max-width: 900px) {
+  .quick-nav {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
   .article-grid {
     grid-template-columns: repeat(2, 1fr);
+  }
+
+  .explore-grid,
+  .extras-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .extras-grid :deep(.widget-row) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 768px) {
   .hero {
-    min-height: 440px;
-    padding: 60px 16px;
+    min-height: 320px;
+    padding: 36px 16px;
   }
 
   .hero-subtitle {
     font-size: 14px;
+  }
+
+  .quick-nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .stats-wrap {
@@ -788,6 +912,10 @@ function tagWeight(count) {
   }
 
   .article-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .extras-grid :deep(.widget-row) {
     grid-template-columns: 1fr;
   }
 

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.blog.mapper.BlogHotSearchMapper">
+
+    <select id="selectAll" resultType="java.util.HashMap">
+        SELECT platform, platform_name AS platformName, rank_no AS rankNo,
+               title, hot_value AS hotValue, url, fetch_time AS fetchTime
+        FROM hot_search
+        ORDER BY platform ASC, rank_no ASC
+    </select>
+
+    <insert id="upsert">
+        INSERT INTO hot_search (platform, platform_name, rank_no, title, hot_value, url, fetch_time)
+        VALUES (#{platform}, #{platformName}, #{rankNo}, #{title}, #{hotValue}, #{url}, #{fetchTime})
+        ON DUPLICATE KEY UPDATE
+            platform_name = VALUES(platform_name),
+            title = VALUES(title),
+            hot_value = VALUES(hot_value),
+            url = VALUES(url),
+            fetch_time = VALUES(fetch_time)
+    </insert>
+</mapper>

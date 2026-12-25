@@ -30,10 +30,7 @@
           <span class="theme-symbol">{{ appStore.darkMode ? '☀' : '☾' }}</span>
         </el-button>
         <el-button text class="icon-action menu-action" title="菜单" @click="drawerVisible = true">☰</el-button>
-        <template v-if="userStore.isLogin">
-          <el-button text class="icon-action" title="我的" @click="goUserCenter">◉</el-button>
-          <el-button text class="icon-action" title="退出" @click="handleLogout">⇥</el-button>
-        </template>
+        <UserAvatarMenu v-if="userStore.isLogin" />
         <el-button v-else class="login-btn" round @click="router.push('/login')">登录</el-button>
       </div>
     </header>
@@ -86,6 +83,7 @@ import { startClickParticles } from '@/utils/clickParticles'
 import { startPerfGovernor, detectTier } from '@/utils/perfGovernor'
 import { installRoutePrefetch } from '@/utils/routePrefetch'
 import AdminLayout from '@/components/AdminLayout.vue'
+import UserAvatarMenu from '@/components/UserAvatarMenu.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -201,15 +199,6 @@ if (!localStorage.getItem('app')) {
 
 function goSearch() {
   router.push('/search')
-}
-
-function goUserCenter() {
-  router.push('/user/profile')
-}
-
-function handleLogout() {
-  userStore.logout()
-  router.push('/')
 }
 
 function backToTop() {

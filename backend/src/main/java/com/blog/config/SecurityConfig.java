@@ -73,7 +73,7 @@ public class SecurityConfig {
                         "/api/web/search", "/api/web/archive", "/api/web/categories", "/api/web/tags",
                         "/api/web/rss", "/api/web/configs", "/api/web/pages/*", "/api/web/announcements",
                         "/api/web/links", "/api/web/content", "/api/web/guestbook", "/api/web/comments",
-                        "/api/web/uploads/**").permitAll()
+                        "/api/web/hot-search", "/api/web/uploads/**").permitAll()
                 // 匿名访客阅读量上报公开，互动写入与后台接口仍需登录
                 .antMatchers(HttpMethod.POST, "/api/web/articles/*/view").permitAll()
                 .antMatchers("/api/admin/**").hasRole("ADMIN")

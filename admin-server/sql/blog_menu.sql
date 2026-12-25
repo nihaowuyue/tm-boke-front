@@ -43,7 +43,8 @@ INSERT INTO sys_menu (menu_id, menu_name, parent_id, order_num, path, component,
 (4400, '博客站点设置', 3000, 14, 'siteConfig',   'blog/config/index',         '', 'BlogConfig',       1, 0, 'C', '0', '0', 'blog:config:list',       'system',        'admin', NOW(), '博客站点参数设置'),
 (4500, '博客日志',     3000, 15, 'blogLog',      'blog/log/index',            '', 'BlogLog',          1, 0, 'C', '0', '0', 'blog:log:list',          'log',           'admin', NOW(), '博客门户业务日志'),
 (4550, '登录地点地图', 3000, 16, 'loginMap',     'blog/loginMap/index',       '', 'BlogLoginMap',     1, 0, 'C', '0', '0', 'blog:loginMap:list',     'international', 'admin', NOW(), '登录 IP 省市分布天地图'),
-(4560, '前台导航菜单', 3000, 17, 'navigation',   'blog/navigation/index',     '', 'BlogNavigation',   1, 0, 'C', '0', '0', 'blog:navigation:list',   'guide',         'admin', NOW(), '配置博客门户前台顶部导航');
+(4560, '前台导航菜单', 3000, 17, 'navigation',   'blog/navigation/index',     '', 'BlogNavigation',   1, 0, 'C', '0', '0', 'blog:navigation:list',   'guide',         'admin', NOW(), '配置博客门户前台顶部导航'),
+(4570, '热搜榜单',     3000, 18, 'hotSearch',    'blog/hotSearch/index',      '', 'BlogHotSearch',    1, 0, 'C', '0', '0', 'blog:hotSearch:list',    'chart',         'admin', NOW(), '公开热搜前20排行（每3小时采集）');
 
 -- 按钮权限：文章管理 (3200)
 INSERT INTO sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, remark) VALUES
