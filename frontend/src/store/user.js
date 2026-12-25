@@ -1,20 +1,31 @@
 /**
  * @file 用户状态
- * @desc 登录状态、用户信息、角色判断，token 与用户信息加密持久化到 localStorage
+ * @desc 登录状态、用户信息、角色判断，accessToken 与 refreshToken 加密持久化到 localStorage
  * @author WorkBuddy
  * @create 2026-12-10
- * @version 2.0.0
+ * @version 2.1.0
  */
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import { ElMessage } from 'element-plus'
 import { fetchProfile, login as loginApi, logout as logoutApi, register as registerApi } from '@/api/auth'
-import { clearAccessToken, getAccessToken, getSavedUserInfo, setAccessToken, setSavedUserInfo } from '@/utils/token'
+import {
+  clearAccessToken,
+  getAccessToken,
+  getRefreshToken,
+  getSavedUserInfo,
+  setAccessToken,
+  setRefreshToken,
+  setSavedUserInfo
+} from '@/utils/token'
 import { encryptPassword } from '@/utils/crypto'
 
 export const useUserStore = defineStore('user', () => {
   const userInfo = ref(getSavedUserInfo())
   const token = ref(getAccessToken())
+  const refreshToken = ref(getRefreshToken())
+  /** 本次会话是否已从后端拉取并核实过最新角色，防止本地缓存角色被篡改 */
+  const profileVerified = ref(false)
   /** 账号被锁定时保存的响应信息，供登录页弹出联系管理员入口 */
   const lockedInfo = ref(null)
 
@@ -31,6 +42,10 @@ export const useUserStore = defineStore('user', () => {
     token.value = data?.accessToken || ''
     userInfo.value = data?.userInfo || null
     setAccessToken(token.value)
+    if (data?.refreshToken) {
+      refreshToken.value = data.refreshToken
+      setRefreshToken(data.refreshToken)
+    }
     setSavedUserInfo(userInfo.value)
   }
 
@@ -38,7 +53,7 @@ export const useUserStore = defineStore('user', () => {
    * 登录并在成功后保存令牌与用户信息，密码经 RSA 加密后传输
    * @param {Object} params 登录参数（明文密码）
    * @returns {Promise<boolean>} 是否登录成功
-   * @example await userStore.login({ username: 'yourUsername', password: 'yourPassword' })
+   * @example userStore.login({ username: 'yourUsername', password: 'yourPassword' }).then(...)
    */
   function login(params) {
     lockedInfo.value = null
@@ -59,6 +74,7 @@ export const useUserStore = defineStore('user', () => {
           return false
         }
         saveAuth(res.data)
+        profileVerified.value = true
         return true
       })
       .catch((error) => {
@@ -71,7 +87,7 @@ export const useUserStore = defineStore('user', () => {
    * 注册并在成功后自动登录，密码经 RSA 加密后传输
    * @param {Object} params 注册参数（用户名、邮箱、明文密码、昵称）
    * @returns {Promise<boolean>} 是否注册成功
-   * @example await userStore.register({ username: 'yourUsername', email: 'you@example.com', password: 'yourPassword' })
+   * @example userStore.register({ username: 'yourUsername', email: 'you@example.com', password: 'yourPassword' }).then(...)
    */
   function register(params) {
     return encryptPassword(params.password)
@@ -87,6 +103,7 @@ export const useUserStore = defineStore('user', () => {
           return false
         }
         saveAuth(res.data)
+        profileVerified.value = true
         ElMessage.success('注册成功')
         return true
       })
@@ -97,15 +114,21 @@ export const useUserStore = defineStore('user', () => {
   }
 
   /**
-   * 退出登录并清空本地状态
+   * 退出登录并清空本地状态，同时通知后端拉黑访问与刷新令牌
    * @returns {void}
    * @example userStore.logout()
    */
   function logout() {
-    logoutApi().catch(() => {})
+    const currentAccessToken = token.value
+    const currentRefreshToken = refreshToken.value
     token.value = ''
+    refreshToken.value = ''
     userInfo.value = null
+    profileVerified.value = false
     clearAccessToken()
+    if (currentAccessToken || currentRefreshToken) {
+      logoutApi(currentRefreshToken, currentAccessToken).catch(() => {})
+    }
   }
 
   /**
@@ -115,14 +138,16 @@ export const useUserStore = defineStore('user', () => {
    */
   function clearAuth() {
     token.value = ''
+    refreshToken.value = ''
     userInfo.value = null
+    profileVerified.value = false
     clearAccessToken()
   }
 
   /**
    * 拉取用户信息，失败时不做状态变更
    * @returns {Promise<boolean>} 是否拉取成功
-   * @example await userStore.loadProfile()
+   * @example userStore.loadProfile().then((ok) => {})
    */
   function loadProfile() {
     return fetchProfile().then((res) => {
@@ -131,10 +156,24 @@ export const useUserStore = defineStore('user', () => {
         return false
       }
       userInfo.value = res.data || null
+      profileVerified.value = true
       setSavedUserInfo(userInfo.value)
       return true
     }).catch(() => false)
   }
 
-  return { userInfo, token, isLogin, isAdmin, lockedInfo, login, register, logout, loadProfile, clearAuth }
+  return {
+    userInfo,
+    token,
+    refreshToken,
+    profileVerified,
+    isLogin,
+    isAdmin,
+    lockedInfo,
+    login,
+    register,
+    logout,
+    loadProfile,
+    clearAuth
+  }
 })

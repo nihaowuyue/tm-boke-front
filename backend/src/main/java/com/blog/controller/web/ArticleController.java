@@ -49,7 +49,7 @@ public class ArticleController {
      */
     @GetMapping("/articles/{id}")
     public Result<Article> detail(@PathVariable Long id) {
-        return Result.success(articleService.getDetail(id));
+        return Result.success(articleService.getPublicDetail(id));
     }
 
     /**

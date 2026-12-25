@@ -25,6 +25,18 @@
           <div class="article-content" v-html="contentHtml" />
           <p class="copyright">✦ 本文为原创文章，转载请注明出处。</p>
 
+          <!-- 互动操作栏：点赞、收藏、分享 -->
+          <div class="article-action-bar">
+            <el-button :type="liked ? 'primary' : 'default'" round @click="toggleLike">
+              {{ liked ? '已点赞' : '点赞' }} {{ article.likeCount || 0 }}
+            </el-button>
+            <el-button :type="favorited ? 'primary' : 'default'" round @click="toggleFavorite">
+              {{ favorited ? '已收藏' : '收藏文章' }}
+            </el-button>
+            <el-button round @click="copyLink">复制链接</el-button>
+            <el-button v-if="canSystemShare" round @click="systemShare">系统分享</el-button>
+          </div>
+
           <div class="article-neighbors">
             <router-link v-if="neighbors.prev" :to="`/article/${neighbors.prev.id}`">上一篇：{{ neighbors.prev.title }}</router-link>
             <router-link v-if="neighbors.next" :to="`/article/${neighbors.next.id}`">下一篇：{{ neighbors.next.title }}</router-link>
@@ -77,7 +89,7 @@
  * @version 1.0.0
  */
 import { computed, nextTick, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { marked } from 'marked'
 import DOMPurify from 'dompurify'
@@ -85,6 +97,15 @@ import { highlightCode } from '@/utils/highlight'
 import { getArticleDetail, getArticleNeighbors, getRelatedArticles } from '@/api/articleApi'
 import { createComment, getComments, getMyComments } from '@/api/commentApi'
 import { deleteMyComment } from '@/api/accountApi'
+import {
+  favoriteArticle,
+  getFavorites,
+  getLiked,
+  likeArticle,
+  reportView,
+  unfavoriteArticle,
+  unlikeArticle
+} from '@/api/portalApi'
 import { commentStatusText, commentStatusTag } from '@/utils/commentStatus'
 import { useUserStore } from '@/store/user'
 import { formatDate } from '@/utils/format'
@@ -93,7 +114,11 @@ import BaseEmptyState from '@/components/BaseEmptyState.vue'
 import CommentHistoryDialog from '@/components/CommentHistoryDialog.vue'
 
 const route = useRoute()
+const router = useRouter()
 const userStore = useUserStore()
+
+/** 当前浏览器是否支持系统原生分享 */
+const canSystemShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function'
 
 const article = ref(null)
 const contentHtml = ref('')
@@ -106,6 +131,8 @@ const commentText = ref('')
 const loading = ref(false)
 const historyVisible = ref(false)
 const historyId = ref(null)
+const liked = ref(false)
+const favorited = ref(false)
 
 const mergedComments = computed(() => {
   const mine = myComments.value.filter((item) => item.status !== 3 && item.status !== 4)
@@ -116,15 +143,18 @@ const mergedComments = computed(() => {
 // 同一组件复用，路由参数变化时需重新加载，避免点击上下篇只改 URL 不刷新内容
 watch(() => route.params.id, () => {
   commentText.value = ''
+  liked.value = false
+  favorited.value = false
   loadDetail()
   loadNeighbors()
   loadRelated()
   loadComments()
+  loadInteractionState()
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }, { immediate: true })
 
 /**
- * 加载文章详情并渲染正文
+ * 加载文章详情并渲染正文，成功后去重上报一次阅读量
  * @returns {void}
  */
 function loadDetail() {
@@ -135,12 +165,87 @@ function loadDetail() {
       return
     }
     article.value = res.data || {}
+    document.title = `${article.value.title || '文章详情'} - 个人博客`
     renderMarkdown(article.value.content)
+    reportView(route.params.id).catch(() => {})
   }).catch(() => {
     ElMessage.error('获取文章详情失败')
   }).finally(() => {
     loading.value = false
   })
+}
+
+/** 登录后同步当前文章的点赞与收藏状态 */
+function loadInteractionState() {
+  if (!userStore.isLogin) return
+  getLiked(route.params.id).then((res) => {
+    if (res?.code == 1) liked.value = !!res.data
+  }).catch(() => {})
+  getFavorites().then((res) => {
+    if (res?.code != 1) return
+    const list = res.data || []
+    favorited.value = list.some((item) => Number(item.id) === Number(route.params.id))
+  }).catch(() => {})
+}
+
+/** 未登录用户点击互动时跳转登录并携带回跳地址 */
+function requireLogin(message) {
+  if (userStore.isLogin) return true
+  ElMessage.info(message)
+  router.push({ path: '/login', query: { redirect: route.fullPath } })
+  return false
+}
+
+/** 切换文章点赞状态 */
+function toggleLike() {
+  if (!requireLogin('登录后即可点赞')) return
+  const nextLiked = !liked.value
+  const call = nextLiked ? likeArticle(route.params.id) : unlikeArticle(route.params.id)
+  call.then((res) => {
+    if (res?.code != 1) {
+      ElMessage.error(res?.message || res?.msg || '操作失败')
+      return
+    }
+    liked.value = nextLiked
+    if (article.value) article.value.likeCount = res.data
+  }).catch(() => {
+    ElMessage.error('操作失败，请稍后重试')
+  })
+}
+
+/** 切换文章收藏状态 */
+function toggleFavorite() {
+  if (!requireLogin('登录后即可收藏文章')) return
+  const nextFavorited = !favorited.value
+  const call = nextFavorited ? favoriteArticle(route.params.id) : unfavoriteArticle(route.params.id)
+  call.then((res) => {
+    if (res?.code != 1) {
+      ElMessage.error(res?.message || res?.msg || '操作失败')
+      return
+    }
+    favorited.value = nextFavorited
+    ElMessage.success(nextFavorited ? '收藏成功' : '已取消收藏')
+  }).catch(() => {
+    ElMessage.error('操作失败，请稍后重试')
+  })
+}
+
+/** 复制当前文章链接到剪贴板 */
+function copyLink() {
+  navigator.clipboard.writeText(window.location.href).then(() => {
+    ElMessage.success('文章链接已复制')
+  }).catch(() => {
+    ElMessage.warning('复制失败，请手动复制浏览器地址栏链接')
+  })
+}
+
+/** 调用浏览器系统分享面板 */
+function systemShare() {
+  navigator.share({
+    title: article.value?.title || '个人博客',
+    text: article.value?.summary || '',
+    url: window.location.href
+  }).catch(() => {})
 }
 
 /**
@@ -391,6 +496,13 @@ function openHistory(item) {
   background: var(--blog-primary-soft);
   color: var(--blog-text-secondary);
   font-size: 13px;
+}
+
+.article-action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
 }
 
 .article-neighbors,

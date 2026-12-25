@@ -18,6 +18,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -69,6 +70,9 @@ public class AuthController {
     private final Db db;
     private final CaptchaService captchaService;
     private final EmailService emailService;
+
+    @Value("${blog.jwt.refresh-expire-seconds:2592000}")
+    private long refreshExpireSeconds;
 
     public AuthController(AuthenticationManager authenticationManager, JwtTokenProvider jwtTokenProvider,
                           TokenBlacklist tokenBlacklist, RsaPasswordCipher rsaPasswordCipher,
@@ -313,14 +317,19 @@ public class AuthController {
     }
 
     /**
-     * 退出登录，将当前令牌加入黑名单
+     * 退出登录，将当前访问令牌与传入的刷新令牌一并加入黑名单
      * @param authorization Authorization 请求头
+     * @param body 可选请求体，含 refreshToken
      * @return 统一响应
      */
     @PostMapping("/logout")
-    public Result<Void> logout(@RequestHeader(value = "Authorization", required = false) String authorization) {
+    public Result<Void> logout(@RequestHeader(value = "Authorization", required = false) String authorization,
+                               @RequestBody(required = false) Map<String, String> body) {
         if (authorization != null && authorization.startsWith(BEARER_PREFIX)) {
             tokenBlacklist.add(authorization.substring(BEARER_PREFIX.length()), TOKEN_EXPIRE_SECONDS);
+        }
+        if (body != null && body.get("refreshToken") != null && !body.get("refreshToken").isEmpty()) {
+            tokenBlacklist.add(body.get("refreshToken"), refreshExpireSeconds);
         }
         return Result.success(null);
     }

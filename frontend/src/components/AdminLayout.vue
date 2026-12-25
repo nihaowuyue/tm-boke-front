@@ -64,7 +64,7 @@ const userStore = useUserStore()
 
 const drawerVisible = ref(false)
 
-/** 后台菜单分组，覆盖全部 30 个后台页面 */
+/** 后台核心菜单分组：草稿、版本、发布、回收站、导入导出等已并入文章管理与编辑器，回复并入评论管理 */
 const menuGroups = [
   { title: '概览', items: [
     { path: '/admin/dashboard', label: '数据看板' },
@@ -73,34 +73,21 @@ const menuGroups = [
     { path: '/admin/overload-guard', label: '过载熔断保护' }
   ] },
   { title: '内容管理', items: [
-    { path: '/admin/articles', label: '文章列表' },
-    { path: '/admin/articles/edit', label: '新建/编辑文章' },
-    { path: '/admin/draft-auto-save', label: '草稿自动保存' },
-    { path: '/admin/version-history', label: '版本历史' },
-    { path: '/admin/publish-control', label: '发布控制' },
-    { path: '/admin/articles/trash', label: '回收站' },
-    { path: '/admin/article-features', label: '置顶与推荐' },
-    { path: '/admin/article-import-export', label: '文章导入导出' }
-  ] },
-  { title: '分类与页面', items: [
+    { path: '/admin/articles', label: '文章管理' },
+    { path: '/admin/articles/edit', label: '写文章' },
     { path: '/admin/categories', label: '分类管理' },
     { path: '/admin/tags', label: '标签管理' },
     { path: '/admin/pages', label: '独立页面管理' },
     { path: '/admin/nav-menu-config', label: '导航菜单配置' }
   ] },
   { title: '互动管理', items: [
-    { path: '/admin/comments', label: '评论列表' },
-    { path: '/admin/comment-audit', label: '评论审核' },
-    { path: '/admin/comment-reply', label: '回复评论' },
+    { path: '/admin/comments', label: '评论管理' },
     { path: '/admin/sensitive-words', label: '敏感词管理' }
   ] },
   { title: '用户与认证', items: [
     { path: '/admin/users', label: '用户列表' },
     { path: '/admin/unlock-requests', label: '账号解锁申请' },
-    { path: '/admin/user-manage', label: '启停与重置密码' },
-    { path: '/admin/identity-audits', label: '实名审核列表' },
-    { path: '/admin/identity-image-viewer', label: '实名图片查看' },
-    { path: '/admin/audit-record-viewer', label: '审核记录' }
+    { path: '/admin/identity-audits', label: '实名审核' }
   ] },
   { title: '系统设置', items: [
     { path: '/admin/site-config', label: '站点配置' },

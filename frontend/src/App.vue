@@ -19,8 +19,10 @@
       <nav class="nav-desktop">
         <router-link to="/">首页</router-link>
         <router-link to="/articles">文章</router-link>
+        <router-link to="/categories">分类</router-link>
         <router-link to="/archive">归档</router-link>
         <router-link to="/search">搜索</router-link>
+        <router-link to="/about">关于</router-link>
         <router-link v-if="showAdminEntry" to="/admin/dashboard">后台</router-link>
       </nav>
 
@@ -43,8 +45,10 @@
       <div class="drawer-links">
         <router-link to="/" @click="drawerVisible = false">首页</router-link>
         <router-link to="/articles" @click="drawerVisible = false">文章</router-link>
+        <router-link to="/categories" @click="drawerVisible = false">分类</router-link>
         <router-link to="/archive" @click="drawerVisible = false">归档</router-link>
         <router-link to="/search" @click="drawerVisible = false">搜索</router-link>
+        <router-link to="/about" @click="drawerVisible = false">关于</router-link>
         <router-link v-if="showAdminEntry" to="/admin/dashboard" @click="drawerVisible = false">后台</router-link>
       </div>
     </el-drawer>

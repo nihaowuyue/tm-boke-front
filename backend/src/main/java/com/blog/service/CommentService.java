@@ -73,8 +73,15 @@ public class CommentService {
      */
     public Long create(Long userId, CommentSaveRequest request) {
         Article article = articleMapper.selectById(request.getArticleId());
-        if (article == null) {
-            throw new BusinessException(ResultCode.NOT_FOUND);
+        if (article == null || !Integer.valueOf(1).equals(article.getStatus())) {
+            throw new BusinessException(ResultCode.NOT_FOUND, "文章不存在或未发布");
+        }
+        if (Boolean.FALSE.equals(article.getAllowComment())) {
+            throw new BusinessException(ResultCode.PARAM_ERROR, "该文章已关闭评论");
+        }
+        Map<String, Object> switchConfig = db.one("SELECT config_value FROM site_config WHERE config_key = 'commentEnabled'");
+        if (switchConfig != null && "false".equals(String.valueOf(switchConfig.get("configValue")))) {
+            throw new BusinessException(ResultCode.BUSINESS_ERROR, "评论功能已临时关闭");
         }
         String operator = operatorName(userId);
         String raw = request.getContent().trim();

@@ -4,8 +4,8 @@ server:
 spring:
   datasource:
     url: ${DB_URL:jdbc:mysql://localhost:3306/blog?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false}
-    username: root
-    password: root
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:root}
     driver-class-name: com.mysql.cj.jdbc.Driver
   servlet:
     multipart:
@@ -33,3 +33,5 @@ blog:
     allowed-origins: ${CORS_ORIGINS:http://localhost:5173}
   ocr:
     enabled: ${OCR_ENABLED:false}
+  upload:
+    dir: ${UPLOAD_DIR:./uploads}

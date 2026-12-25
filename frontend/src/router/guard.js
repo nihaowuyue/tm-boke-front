@@ -1,9 +1,9 @@
 /**
  * @file 路由守卫
- * @desc 仅认证入口公开，其余页面未登录一律跳转登录页；后台页额外校验 ADMIN 角色
+ * @desc meta.public 页面免登录公开访问；其余页面需登录；后台页面向后端核实 ADMIN 角色；切换页面自动上报访问
  * @author WorkBuddy
  * @create 2026-12-10
- * @version 2.0.0
+ * @version 3.0.0
  */
 import { ElMessage } from 'element-plus'
 import { useUserStore } from '@/store/user'
@@ -15,7 +15,7 @@ const SITE_NAME = '个人博客'
 const LOGIN_PATH = '/login'
 /** 首页路径 */
 const HOME_PATH = '/'
-/** 免登录可访问的认证入口 */
+/** 登录用户也可直接访问的认证入口 */
 const PUBLIC_PATHS = ['/login', '/register', '/forgot-password']
 
 /**
@@ -29,7 +29,7 @@ export function setupRouterGuard(router) {
     const userStore = useUserStore()
     document.title = to.meta.title ? `${to.meta.title} - ${SITE_NAME}` : SITE_NAME
 
-    if (PUBLIC_PATHS.includes(to.path)) {
+    if (to.meta.public || PUBLIC_PATHS.includes(to.path)) {
       next()
       return
     }
@@ -37,9 +37,20 @@ export function setupRouterGuard(router) {
       next({ path: LOGIN_PATH, query: { redirect: to.fullPath } })
       return
     }
-    if (to.meta.requiresAdmin && !userStore.isAdmin) {
-      ElMessage.error('无后台访问权限')
-      next(HOME_PATH)
+    if (to.meta.requiresAdmin) {
+      // 后台角色必须向后端核实一次，不信任 localStorage 里可被篡改的 role 字段
+      if (userStore.profileVerified && userStore.isAdmin) {
+        next()
+        return
+      }
+      userStore.loadProfile().then((loaded) => {
+        if (loaded && useUserStore().isAdmin) {
+          next()
+          return
+        }
+        ElMessage.error('无后台访问权限')
+        next(HOME_PATH)
+      })
       return
     }
     next()

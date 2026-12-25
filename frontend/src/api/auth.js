@@ -56,12 +56,15 @@ export function register(params) {
 }
 
 /**
- * 退出登录
+ * 退出登录，传入当前 accessToken 与 refreshToken 供后端一并加入黑名单
+ * @param {string} [refreshTokenValue] 当前刷新令牌
+ * @param {string} [accessTokenValue] 当前访问令牌
  * @returns {Promise<Object>} {code,message,data}
- * @example logout()
+ * @example logout(refreshTokenValue, accessTokenValue)
  */
-export function logout() {
-  return request.post('/web/auth/logout')
+export function logout(refreshTokenValue, accessTokenValue) {
+  const headers = accessTokenValue ? { Authorization: `Bearer ${accessTokenValue}` } : {}
+  return request.post('/web/auth/logout', refreshTokenValue ? { refreshToken: refreshTokenValue } : {}, { headers })
 }
 
 /**

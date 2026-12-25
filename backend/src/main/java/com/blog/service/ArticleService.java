@@ -65,13 +65,16 @@ public class ArticleService {
     }
 
     /**
-     * 按 ID 查询文章详情并累加阅读数
+     * 前台公开查询文章详情：仅允许已发布文章，阅读量由去重上报接口统一累加
      * @param id 文章 ID
-     * @return 文章详情
+     * @return 已发布文章详情
      */
-    public Article getDetail(Long id) {
-        articleMapper.increaseViewCount(id);
-        return findById(id);
+    public Article getPublicDetail(Long id) {
+        Article article = findById(id);
+        if (!Integer.valueOf(1).equals(article.getStatus())) {
+            throw new BusinessException(ResultCode.NOT_FOUND, "文章不存在或未发布");
+        }
+        return article;
     }
 
     /**

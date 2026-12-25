@@ -60,11 +60,22 @@ public class SecurityConfig {
                 .and()
                 .authorizeRequests()
                 .antMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                // 仅认证入口放行，其余所有接口（含新增接口）默认必须携带有效校验标识
+                // 认证入口与基础设施公开
                 .antMatchers("/api/web/auth/public-key", "/api/web/auth/login", "/api/web/auth/captcha",
                         "/api/web/auth/unlock-request", "/api/web/auth/register", "/api/web/auth/refresh", "/api/web/auth/logout",
-                        "/api/web/forgot-password", "/api/web/visit", "/api/web/rss",
-                        "/api/web/subscribe", "/api/web/unsubscribe").permitAll()
+                        "/api/web/forgot-password", "/api/web/visit",
+                        "/api/web/subscribe", "/api/web/unsubscribe",
+                        "/error", "/favicon.ico", "/sitemap.xml", "/robots.txt",
+                        "/api/web/sitemap.xml", "/api/web/robots.txt").permitAll()
+                // 门户浏览公开 GET：文章、搜索、归档、分类标签、页面、公告、友链、评论列表与图片
+                .antMatchers(HttpMethod.GET, "/api/web/articles", "/api/web/articles/*",
+                        "/api/web/articles/*/neighbors", "/api/web/articles/*/related", "/api/web/articles/*/liked",
+                        "/api/web/search", "/api/web/archive", "/api/web/categories", "/api/web/tags",
+                        "/api/web/rss", "/api/web/configs", "/api/web/pages/*", "/api/web/announcements",
+                        "/api/web/links", "/api/web/content", "/api/web/guestbook", "/api/web/comments",
+                        "/api/web/uploads/**").permitAll()
+                // 匿名访客阅读量上报公开，互动写入与后台接口仍需登录
+                .antMatchers(HttpMethod.POST, "/api/web/articles/*/view").permitAll()
                 .antMatchers("/api/admin/**").hasRole("ADMIN")
                 .anyRequest().authenticated()
                 .and()

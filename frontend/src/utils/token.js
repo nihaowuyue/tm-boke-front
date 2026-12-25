@@ -9,6 +9,7 @@ import CryptoJS from 'crypto-js'
 
 /** localStorage 存储键 */
 const TOKEN_KEY = 'blog_access_token'
+const REFRESH_TOKEN_KEY = 'blog_refresh_token'
 const USER_INFO_KEY = 'blog_user_info'
 /** AES 加密密钥（前端混淆用途，真正安全依赖 HTTPS 与后端校验） */
 const SECRET_KEY = 'blog-token-aes-key-2026-12'
@@ -91,11 +92,31 @@ export function setSavedUserInfo(userInfo) {
 }
 
 /**
- * 清除当前访问令牌与用户信息
+ * 读取刷新令牌
+ * @returns {string} 刷新令牌，不存在返回空串
+ * @example getRefreshToken()
+ */
+export function getRefreshToken() {
+  return readEncrypted(REFRESH_TOKEN_KEY)
+}
+
+/**
+ * 保存刷新令牌
+ * @param {string} token 后端签发的 refreshToken
+ * @returns {void}
+ * @example setRefreshToken('xxx')
+ */
+export function setRefreshToken(token) {
+  writeEncrypted(REFRESH_TOKEN_KEY, token)
+}
+
+/**
+ * 清除当前访问令牌、刷新令牌与用户信息
  * @returns {void}
  * @example clearAccessToken()
  */
 export function clearAccessToken() {
   localStorage.removeItem(TOKEN_KEY)
+  localStorage.removeItem(REFRESH_TOKEN_KEY)
   localStorage.removeItem(USER_INFO_KEY)
 }
