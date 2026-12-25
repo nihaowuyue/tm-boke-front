@@ -10,6 +10,7 @@
           <span>{{ formatDate(article.publishedAt || article.createTime) }}</span>
           <span>👁 {{ article.viewCount || 0 }} 阅读</span>
           <span>💬 {{ article.commentCount || 0 }} 评论</span>
+          <span>♥ {{ article.likeCount || 0 }} 赞</span>
         </div>
       </div>
 
@@ -27,14 +28,12 @@
 
           <!-- 互动操作栏：点赞、收藏、分享 -->
           <div class="article-action-bar">
-            <el-button :type="liked ? 'primary' : 'default'" round @click="toggleLike">
-              {{ liked ? '已点赞' : '点赞' }} {{ article.likeCount || 0 }}
+            <LikeButton :liked="liked" :count="article.likeCount || 0" @toggle="toggleLike" />
+            <el-button class="action-ghost" :class="{ 'action-ghost--active': favorited }" round @click="toggleFavorite">
+              {{ favorited ? '★ 已收藏' : '☆ 收藏文章' }}
             </el-button>
-            <el-button :type="favorited ? 'primary' : 'default'" round @click="toggleFavorite">
-              {{ favorited ? '已收藏' : '收藏文章' }}
-            </el-button>
-            <el-button round @click="copyLink">复制链接</el-button>
-            <el-button v-if="canSystemShare" round @click="systemShare">系统分享</el-button>
+            <el-button class="action-ghost" round @click="copyLink">复制链接</el-button>
+            <el-button v-if="canSystemShare" class="action-ghost" round @click="systemShare">系统分享</el-button>
           </div>
 
           <div class="article-neighbors">
@@ -112,6 +111,7 @@ import { formatDate } from '@/utils/format'
 import BaseSkeleton from '@/components/BaseSkeleton.vue'
 import BaseEmptyState from '@/components/BaseEmptyState.vue'
 import CommentHistoryDialog from '@/components/CommentHistoryDialog.vue'
+import LikeButton from '@/components/LikeButton.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -208,6 +208,7 @@ function toggleLike() {
     }
     liked.value = nextLiked
     if (article.value) article.value.likeCount = res.data
+    ElMessage.success(nextLiked ? '点赞成功，感谢支持 ❤' : '已取消点赞')
   }).catch(() => {
     ElMessage.error('操作失败，请稍后重试')
   })
@@ -501,8 +502,29 @@ function openHistory(item) {
 .article-action-bar {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 12px;
   margin-top: 20px;
+}
+
+.action-ghost {
+  border: 1px solid var(--blog-border-strong);
+  background: var(--blog-glass-bg);
+  color: var(--blog-text-secondary);
+  font-weight: 600;
+  transition: transform 0.25s var(--blog-ease), border-color 0.25s var(--blog-ease), color 0.25s var(--blog-ease);
+}
+
+.action-ghost:hover {
+  transform: translateY(-3px);
+  border-color: var(--blog-primary);
+  color: var(--blog-primary);
+}
+
+.action-ghost--active {
+  border-color: var(--blog-border-strong);
+  background: var(--blog-primary-soft);
+  color: var(--blog-primary);
 }
 
 .article-neighbors,

@@ -40,6 +40,10 @@
           <div class="article-tags">
             <el-tag v-for="tag in item.tagNames || []" :key="tag" effect="plain" round># {{ tag }}</el-tag>
           </div>
+          <div class="article-actions">
+            <LikeButton :liked="!!likedMap[item.id]" :count="item.likeCount || 0" compact @toggle="toggleLike(item)" />
+            <router-link class="article-read" :to="`/article/${item.id}`">阅读全文 →</router-link>
+          </div>
         </div>
       </article>
       <BasePagination :page="query.page" :page-size="query.pageSize" :total="total" @change="handlePageChange" />
@@ -65,9 +69,14 @@ import BaseSearch from '@/components/BaseSearch.vue'
 import BaseSkeleton from '@/components/BaseSkeleton.vue'
 import BaseEmptyState from '@/components/BaseEmptyState.vue'
 import BasePagination from '@/components/BasePagination.vue'
+import LikeButton from '@/components/LikeButton.vue'
+import { useUserStore } from '@/store/user'
+import { getLiked, likeArticle, unlikeArticle } from '@/api/portalApi'
 
 const route = useRoute()
 const router = useRouter()
+const userStore = useUserStore()
+const likedMap = ref({})
 
 const query = reactive({ page: 1, pageSize: 10, categoryId: null, tagId: null, keyword: null, sort: 'latest' })
 const keywordInput = ref('')
@@ -111,10 +120,48 @@ function fetchList() {
     }
     list.value = res.data?.list || []
     total.value = res.data?.total || 0
+    syncLikedState()
   }).catch(() => {
     ElMessage.error('获取文章列表失败')
   }).finally(() => {
     loading.value = false
+  })
+}
+
+/** 登录后并发同步当前页文章的点赞状态 */
+function syncLikedState() {
+  likedMap.value = {}
+  if (!userStore.isLogin) return
+  list.value.forEach((item) => {
+    getLiked(item.id).then((res) => {
+      if (res?.code == 1) likedMap.value[item.id] = !!res.data
+    }).catch(() => {})
+  })
+}
+
+/**
+ * 在列表页直接点赞或取消点赞
+ * @param {Object} item 文章对象
+ * @returns {void}
+ */
+function toggleLike(item) {
+  if (!userStore.isLogin) {
+    ElMessage.info('登录后即可点赞')
+    router.push({ path: '/login', query: { redirect: route.fullPath } })
+    return
+  }
+  const nextLiked = !likedMap.value[item.id]
+  const call = nextLiked ? likeArticle(item.id) : unlikeArticle(item.id)
+  call.then((res) => {
+    if (res?.code != 1) {
+      ElMessage.error(res?.message || res?.msg || '操作失败')
+      return
+    }
+    likedMap.value[item.id] = nextLiked
+    item.likeCount = res.data
+    ElMessage.success(nextLiked ? '点赞成功，感谢支持 ❤' : '已取消点赞')
+  }).catch(() => {
+    ElMessage.error('操作失败，请稍后重试')
   })
 }
 
@@ -296,6 +343,25 @@ function buildRouteQuery() {
 
 .article-tags {
   margin-top: 10px;
+}
+
+.article-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.article-read {
+  color: var(--blog-primary);
+  font-size: 12px;
+  font-weight: 600;
+  transition: transform 0.25s var(--blog-ease);
+}
+
+.article-read:hover {
+  transform: translateX(3px);
 }
 
 @media (max-width: 768px) {
