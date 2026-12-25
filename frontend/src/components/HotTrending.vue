@@ -3,15 +3,17 @@
     <div class="hot-glow hot-glow-left" />
     <div class="hot-glow hot-glow-right" />
 
-    <div class="hot-head">
+    <header class="hot-head">
       <div class="hot-heading">
-        <span class="hot-eyebrow">TRENDING NOW</span>
-        <h2 class="hot-title">全网热搜 <span class="hot-title-accent">实时榜</span></h2>
-        <div class="hot-meta">
-          <span class="live-dot" />
-          <span>每 3 小时自动更新</span>
-          <span v-if="updateText" class="hot-update">{{ updateText }}</span>
+        <div class="hot-title-row">
+          <span class="hot-flame">🔥</span>
+          <h2 class="hot-title">全网热搜榜</h2>
+          <span class="live-badge"><span class="live-dot" />LIVE</span>
         </div>
+        <p class="hot-subtitle">
+          汇聚公开榜单 · 每 3 小时自动更新
+          <span v-if="updateText" class="hot-update">· {{ updateText }}</span>
+        </p>
       </div>
       <div class="platform-tabs">
         <button
@@ -19,50 +21,54 @@
           :key="p.key"
           type="button"
           class="platform-tab"
-          :class="{ 'platform-tab--active': activeKey === p.key }"
+          :class="[`platform-tab--${p.key}`, { 'platform-tab--active': activeKey === p.key }]"
           @click="activeKey = p.key"
-        >{{ p.name }}</button>
+        ><span class="tab-dot" />{{ p.name }}</button>
       </div>
+    </header>
+
+    <div class="podium">
+      <a
+        v-for="item in topThree"
+        :key="item.rankNo"
+        :href="item.url"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="podium-card"
+        :class="`podium-card--rank${item.rankNo}`"
+      >
+        <div class="podium-top">
+          <span class="podium-num">{{ String(item.rankNo).padStart(2, '0') }}</span>
+          <span class="podium-tag">{{ Number(item.rankNo) === 1 ? '✦ TOP 1' : `TOP ${item.rankNo}` }}</span>
+        </div>
+        <h3 class="podium-title">{{ item.title }}</h3>
+        <div class="podium-foot">
+          <span class="hot-value">🔥 {{ item.hotValue || '热门' }}</span>
+          <span class="podium-arrow">↗</span>
+        </div>
+      </a>
     </div>
 
-    <div class="hot-body">
-      <div class="podium">
-        <a
-          v-for="item in topThree"
-          :key="item.rankNo"
-          :href="item.url"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="podium-card"
-          :class="`podium-card--rank${item.rankNo}`"
-        >
-          <span class="podium-rank">{{ item.rankNo }}</span>
-          <span v-if="Number(item.rankNo) === 1" class="podium-crown">✦</span>
-          <h3 class="podium-title">{{ item.title }}</h3>
-          <div class="podium-foot">
-            <span class="hot-pill">🔥 {{ item.hotValue || '热门' }}</span>
-            <span class="podium-arrow">↗</span>
-          </div>
-        </a>
-      </div>
+    <div class="rank-divider"><span>04 — 20</span></div>
 
-      <div class="rank-list">
-        <a
-          v-for="item in restItems"
-          :key="item.rankNo"
-          :href="item.url"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="rank-row"
-        >
-          <span class="rank-index">{{ String(item.rankNo).padStart(2, '0') }}</span>
-          <span class="rank-title">{{ item.title }}</span>
-          <span class="rank-heat">
-            <span class="heat-bar" :class="`heat-bar--${heatLevel(item.rankNo)}`"><i /></span>
-            <span class="heat-text">{{ item.hotValue || '热' }}</span>
-          </span>
-        </a>
-      </div>
+    <div class="rank-list">
+      <a
+        v-for="item in restItems"
+        :key="item.rankNo"
+        :href="item.url"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="rank-row"
+        :class="`rank-row--${heatLevel(item.rankNo)}`"
+      >
+        <span class="rank-index">{{ String(item.rankNo).padStart(2, '0') }}</span>
+        <span class="rank-title">{{ item.title }}</span>
+        <span class="rank-heat">
+          <span class="heat-bar"><i /></span>
+          <span class="heat-text">{{ item.hotValue || '热' }}</span>
+        </span>
+        <span class="rank-arrow">↗</span>
+      </a>
     </div>
   </section>
 </template>
@@ -70,10 +76,10 @@
 <script setup>
 /**
  * @file 全网热搜榜单组件
- * @desc 博客首页展示各平台公开热搜前20，Top3 领奖台 + 4~20 热度条 + 平台切换
+ * @desc 博客首页展示各平台公开热搜前20，全宽对齐榜单面板：Top3 奖牌卡 + 4~20 紧凑列表 + 平台切换
  * @author WorkBuddy
  * @create 2026-12-25
- * @version 1.0.0
+ * @version 2.0.0
  */
 import { computed, onMounted, ref } from 'vue'
 import { getHotSearch } from '@/api/portalApi'
@@ -98,7 +104,7 @@ const platforms = computed(() =>
 
 const currentItems = computed(() => allItems.value.filter((item) => item.platform === activeKey.value))
 
-/** 领奖台按 2、1、3 顺序排列，让第一名居中最高 */
+/** 领奖台按 2、1、3 顺序排列，让第一名居中 */
 const topThree = computed(() => [2, 1, 3]
   .map((rank) => currentItems.value.find((item) => Number(item.rankNo) === rank))
   .filter(Boolean))
@@ -110,7 +116,11 @@ const updateText = computed(() => {
   return raw ? String(raw).replace('T', ' ').slice(5, 16) + ' 更新' : ''
 })
 
-/** 按排名映射热度条档位 1~5 */
+/**
+ * 按排名映射热度条档位 1~5
+ * @param {number} rankNo 榜单名次
+ * @returns {number} 热度档位 2~5
+ */
 function heatLevel(rankNo) {
   const rank = Number(rankNo) || 20
   if (rank <= 6) return 5
@@ -134,11 +144,11 @@ onMounted(loadHotSearch)
 <style lang="scss" scoped>
 .hot-section {
   position: relative;
-  margin: 48px 0;
-  padding: 36px 32px 32px;
+  margin: 24px 0 0;
+  padding: 28px 28px 24px;
   border-radius: var(--blog-radius-lg);
-  background: linear-gradient(145deg, rgba(91, 91, 214, 0.09), rgba(236, 72, 153, 0.07) 55%, rgba(14, 165, 183, 0.08));
-  border: 1px solid var(--blog-border-strong);
+  background: linear-gradient(145deg, rgba(91, 91, 214, 0.06), rgba(236, 72, 153, 0.04) 55%, rgba(14, 165, 183, 0.05));
+  border: 1px solid var(--blog-border);
   box-shadow: var(--blog-shadow-md), var(--blog-inset-hl);
   overflow: hidden;
   isolation: isolate;
@@ -147,81 +157,88 @@ onMounted(loadHotSearch)
 .hot-glow {
   position: absolute;
   z-index: -1;
-  width: 420px;
-  height: 420px;
+  width: 380px;
+  height: 380px;
   border-radius: 50%;
   filter: blur(80px);
+  opacity: 0.55;
   pointer-events: none;
-  animation: hot-float 12s ease-in-out infinite;
+  animation: hot-float 14s ease-in-out infinite;
 }
 
 .hot-glow-left {
-  top: -180px;
-  left: -100px;
+  top: -200px;
+  left: -120px;
   background: var(--blog-aurora-1);
 }
 
 .hot-glow-right {
-  bottom: -220px;
-  right: -80px;
+  bottom: -240px;
+  right: -100px;
   background: var(--blog-aurora-2);
-  animation-delay: -6s;
+  animation-delay: -7s;
 }
 
+/* 头部工具栏：标题与平台切换左右对齐 */
 .hot-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 20px;
-  margin-bottom: 28px;
+  gap: 16px;
+  padding-bottom: 20px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--blog-border);
 }
 
-.hot-eyebrow {
-  display: inline-block;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 3px;
-  background: var(--blog-gradient-text);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+.hot-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hot-flame {
+  font-size: 22px;
 }
 
 .hot-title {
-  margin: 6px 0 8px;
-  font-size: 30px;
+  margin: 0;
+  font-size: 24px;
   font-weight: 800;
   letter-spacing: -0.5px;
   color: var(--blog-text);
 }
 
-.hot-title-accent {
-  background: var(--blog-gradient-text);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.hot-meta {
-  display: flex;
+.live-badge {
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  color: var(--blog-text-secondary);
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  background: rgba(16, 185, 129, 0.1);
+  color: #10b981;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
 }
 
 .live-dot {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: #10b981;
-  box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55);
   animation: live-pulse 2s infinite;
 }
 
+.hot-subtitle {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--blog-text-muted);
+}
+
 .hot-update {
-  opacity: 0.75;
+  margin-left: 6px;
 }
 
 .platform-tabs {
@@ -231,43 +248,52 @@ onMounted(loadHotSearch)
 }
 
 .platform-tab {
-  padding: 8px 16px;
+  --tab-color: var(--blog-primary);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 14px;
   border: 1px solid var(--blog-border);
-  border-radius: 999px;
+  border-radius: 12px;
   background: var(--blog-glass-bg);
   color: var(--blog-text-secondary);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.25s var(--blog-ease);
+  transition: transform 0.25s var(--blog-ease), border-color 0.25s var(--blog-ease), color 0.25s var(--blog-ease);
+}
+
+.platform-tab--baidu { --tab-color: #3b82f6; }
+.platform-tab--sohu { --tab-color: #f97316; }
+.platform-tab--toutiao { --tab-color: #ef4444; }
+.platform-tab--sina { --tab-color: #a855f7; }
+
+.tab-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tab-color);
 }
 
 .platform-tab:hover {
-  border-color: var(--blog-border-strong);
-  color: var(--blog-text);
   transform: translateY(-2px);
+  border-color: var(--tab-color);
+  color: var(--blog-text);
 }
 
 .platform-tab--active {
-  border-color: transparent;
-  background: var(--blog-gradient);
-  color: #fff;
-  box-shadow: var(--blog-shadow-glow);
+  border-color: var(--tab-color);
+  background: var(--blog-primary-soft);
+  color: var(--blog-text);
+  box-shadow: 0 4px 16px rgba(91, 91, 214, 0.12);
 }
 
-.hot-body {
-  display: grid;
-  grid-template-columns: 1.05fr 1fr;
-  gap: 22px;
-  align-items: start;
-}
-
-/* Top3 领奖台 */
+/* Top3 全宽三等分，避免窄卡片挤压标题 */
 .podium {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  align-items: end;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  align-items: stretch;
 }
 
 .podium-card {
@@ -275,10 +301,10 @@ onMounted(loadHotSearch)
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  min-height: 168px;
-  padding: 18px 14px 14px;
+  min-height: 156px;
+  padding: 18px 20px 16px;
   border-radius: 18px;
-  border: 1px solid var(--blog-glass-border);
+  border: 1px solid var(--blog-border);
   background: var(--blog-surface);
   box-shadow: var(--blog-shadow-sm);
   text-decoration: none;
@@ -291,70 +317,75 @@ onMounted(loadHotSearch)
   content: '';
   position: absolute;
   inset: 0 0 auto 0;
-  height: 4px;
+  height: 3px;
 }
 
 .podium-card:hover {
-  transform: translateY(-6px);
+  transform: translateY(-5px);
   box-shadow: var(--blog-shadow-lg);
 }
 
 .podium-card--rank1 {
-  min-height: 208px;
-  box-shadow: 0 18px 40px rgba(245, 158, 11, 0.22);
-  animation: champion-breathe 3.4s ease-in-out infinite;
+  border-color: rgba(245, 158, 11, 0.4);
+  box-shadow: 0 12px 32px rgba(245, 158, 11, 0.14);
 }
 
 .podium-card--rank1::before { background: linear-gradient(90deg, #f59e0b, #fbbf24, #f97316); }
 .podium-card--rank2::before { background: linear-gradient(90deg, #94a3b8, #e2e8f0, #cbd5e1); }
 .podium-card--rank3::before { background: linear-gradient(90deg, #d97706, #fb923c, #f59e0b); }
 
-.podium-rank {
-  font-size: 34px;
+.podium-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.podium-num {
+  font-size: 30px;
   font-weight: 900;
-  line-height: 1;
   font-style: italic;
-  opacity: 0.9;
+  line-height: 1;
+  letter-spacing: -1px;
 }
 
-.podium-card--rank1 .podium-rank { color: #f59e0b; }
-.podium-card--rank2 .podium-rank { color: #94a3b8; }
-.podium-card--rank3 .podium-rank { color: #d97706; }
+.podium-card--rank1 .podium-num { color: #f59e0b; }
+.podium-card--rank2 .podium-num { color: #94a3b8; }
+.podium-card--rank3 .podium-num { color: #d97706; }
 
-.podium-crown {
-  position: absolute;
-  top: 12px;
-  right: 14px;
-  font-size: 20px;
-  color: #fbbf24;
-  text-shadow: 0 0 14px rgba(251, 191, 36, 0.8);
+.podium-tag {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  color: #fff;
 }
+
+.podium-card--rank1 .podium-tag { background: #f59e0b; }
+.podium-card--rank2 .podium-tag { background: #94a3b8; }
+.podium-card--rank3 .podium-tag { background: #d97706; }
 
 .podium-title {
-  margin: 14px 0;
-  font-size: 14px;
+  margin: 12px 0;
+  font-size: 15px;
   font-weight: 700;
-  line-height: 1.5;
+  line-height: 1.55;
   color: var(--blog-text);
   display: -webkit-box;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-}
-
-.podium-card--rank1 .podium-title {
-  font-size: 15px;
-  -webkit-line-clamp: 4;
 }
 
 .podium-foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: 8px;
 }
 
-.hot-pill {
+.hot-value {
   font-size: 11px;
   color: var(--blog-text-secondary);
   white-space: nowrap;
@@ -363,7 +394,7 @@ onMounted(loadHotSearch)
 }
 
 .podium-arrow {
-  font-size: 14px;
+  font-size: 15px;
   color: var(--blog-primary);
   transition: transform 0.25s var(--blog-ease);
 }
@@ -372,61 +403,67 @@ onMounted(loadHotSearch)
   transform: translate(3px, -3px);
 }
 
-/* 4~20 名榜单 */
-.rank-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.rank-row {
-  position: relative;
+/* 分隔线 */
+.rank-divider {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 9px 12px;
-  border-radius: 10px;
-  background: var(--blog-glass-bg);
-  border: 1px solid transparent;
-  text-decoration: none;
-  color: var(--blog-text);
-  overflow: hidden;
-  transition: all 0.25s var(--blog-ease);
-}
-
-.rank-row::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 3px;
-  background: var(--blog-gradient);
-  transform: scaleY(0);
-  transition: transform 0.25s var(--blog-ease);
-}
-
-.rank-row:hover {
-  transform: translateX(4px);
-  border-color: var(--blog-border-strong);
-  box-shadow: var(--blog-shadow-sm);
-}
-
-.rank-row:hover::before {
-  transform: scaleY(1);
-}
-
-.rank-index {
-  flex: none;
-  width: 24px;
-  font-size: 13px;
-  font-weight: 800;
-  font-style: italic;
+  margin: 20px 0 12px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
   color: var(--blog-text-muted);
 }
 
-.rank-title {
+.rank-divider::before,
+.rank-divider::after {
+  content: '';
   flex: 1;
+  height: 1px;
+  background: var(--blog-border);
+}
+
+/* 4~20 名紧凑榜单 */
+.rank-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rank-row {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) 130px 16px;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: var(--blog-glass-bg);
+  text-decoration: none;
+  color: var(--blog-text);
+  transition: transform 0.25s var(--blog-ease), border-color 0.25s var(--blog-ease), background 0.25s var(--blog-ease);
+}
+
+.rank-row:hover {
+  transform: translateX(3px);
+  border-color: var(--blog-border-strong);
+  background: var(--blog-surface);
+}
+
+.rank-index {
+  font-size: 12px;
+  font-weight: 800;
+  font-style: italic;
+  font-variant-numeric: tabular-nums;
+  color: var(--blog-text-muted);
+}
+
+.rank-row--5 .rank-index,
+.rank-row--4 .rank-index {
+  color: var(--blog-primary);
+}
+
+.rank-title {
   font-size: 13px;
   overflow: hidden;
   white-space: nowrap;
@@ -438,15 +475,15 @@ onMounted(loadHotSearch)
 }
 
 .rank-heat {
-  flex: none;
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 8px;
 }
 
 .heat-bar {
   display: block;
-  width: 54px;
+  width: 44px;
   height: 4px;
   border-radius: 99px;
   background: var(--blog-surface-2);
@@ -461,42 +498,50 @@ onMounted(loadHotSearch)
   transition: width 0.3s var(--blog-ease);
 }
 
-.heat-bar--5 i { width: 100%; }
-.heat-bar--4 i { width: 78%; }
-.heat-bar--3 i { width: 56%; }
-.heat-bar--2 i { width: 36%; }
+.rank-row--5 .heat-bar i { width: 100%; }
+.rank-row--4 .heat-bar i { width: 78%; }
+.rank-row--3 .heat-bar i { width: 56%; }
+.rank-row--2 .heat-bar i { width: 36%; }
 
 .heat-text {
-  min-width: 54px;
+  min-width: 56px;
   text-align: right;
   font-size: 11px;
-  color: var(--blog-text-muted);
   font-variant-numeric: tabular-nums;
+  color: var(--blog-text-muted);
+}
+
+.rank-arrow {
+  font-size: 12px;
+  color: var(--blog-primary);
+  opacity: 0;
+  transition: opacity 0.25s var(--blog-ease);
+}
+
+.rank-row:hover .rank-arrow {
+  opacity: 1;
 }
 
 @keyframes live-pulse {
   0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
-  70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+  70% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
   100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
 }
 
 @keyframes hot-float {
   0%, 100% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(30px, 24px) scale(1.12); }
-}
-
-@keyframes champion-breathe {
-  0%, 100% { box-shadow: 0 14px 34px rgba(245, 158, 11, 0.18); }
-  50% { box-shadow: 0 20px 46px rgba(245, 158, 11, 0.34); }
+  50% { transform: translate(24px, 20px) scale(1.1); }
 }
 
 @media (max-width: 900px) {
-  .hot-section { padding: 26px 18px; }
-  .hot-body { grid-template-columns: 1fr; }
-  .podium-card { min-height: 140px; }
-  .podium-card--rank1 { min-height: 164px; }
-  .podium-rank { font-size: 26px; }
-  .podium-title { font-size: 12px; }
-  .heat-bar { display: none; }
+  .hot-section { padding: 22px 16px 18px; }
+  .hot-head { align-items: flex-start; }
+  .podium { grid-template-columns: 1fr; gap: 10px; }
+  .podium-card { min-height: 0; padding: 14px 16px; }
+  .podium-title { margin: 8px 0; -webkit-line-clamp: 3; }
+  .rank-row { grid-template-columns: 26px minmax(0, 1fr) auto; }
+  .heat-bar,
+  .rank-arrow { display: none; }
+  .heat-text { min-width: 0; }
 }
 </style>

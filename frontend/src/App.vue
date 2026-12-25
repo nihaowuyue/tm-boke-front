@@ -24,6 +24,8 @@
         <router-link v-if="showAdminEntry" to="/admin/dashboard">后台</router-link>
       </nav>
 
+      <HeaderClockWeather class="header-clock-weather" />
+
       <div class="header-actions">
         <el-button text class="icon-action" title="搜索" @click="goSearch">⌕</el-button>
         <el-button text class="icon-action theme-toggle" :title="appStore.darkMode ? '切换亮色' : '切换暗色'" @click="appStore.toggleDarkMode()">
@@ -67,10 +69,10 @@
 <script setup>
 /**
  * @file 全局布局
- * @desc 导航、移动端抽屉、明暗主题切换、阅读进度、页脚、回到顶部
+ * @desc 导航、头部时间天气、移动端抽屉、明暗主题切换、阅读进度、页脚、回到顶部
  * @author WorkBuddy
  * @create 2026-12-10
- * @version 1.0.0
+ * @version 1.1.0
  */
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -84,6 +86,7 @@ import { startPerfGovernor, detectTier } from '@/utils/perfGovernor'
 import { installRoutePrefetch } from '@/utils/routePrefetch'
 import AdminLayout from '@/components/AdminLayout.vue'
 import UserAvatarMenu from '@/components/UserAvatarMenu.vue'
+import HeaderClockWeather from '@/components/HeaderClockWeather.vue'
 
 const route = useRoute()
 const router = useRouter()
