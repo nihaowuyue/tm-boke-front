@@ -11,6 +11,8 @@ import com.blog.mapper.UserMapper;
 import com.blog.security.JwtTokenProvider;
 import com.blog.security.RsaPasswordCipher;
 import com.blog.security.TokenBlacklist;
+import com.blog.service.CaptchaService;
+import com.blog.service.EmailService;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -51,6 +53,12 @@ public class AuthController {
     private static final long TOKEN_EXPIRE_SECONDS = 7200L;
     /** 密码最小长度 */
     private static final int MIN_PASSWORD_LENGTH = 6;
+    /** 密码连续失败达到该次数即锁定账号 */
+    private static final int MAX_FAIL_COUNT = 5;
+    /** 账号锁定响应码，前端据此弹出联系管理员入口 */
+    private static final int CODE_LOCKED = 423;
+    /** 接收解锁申请的管理员邮箱 */
+    private static final String ADMIN_EMAIL = "1052102393@qq.com";
 
     private final AuthenticationManager authenticationManager;
     private final JwtTokenProvider jwtTokenProvider;
@@ -59,10 +67,13 @@ public class AuthController {
     private final PasswordEncoder passwordEncoder;
     private final UserMapper userMapper;
     private final Db db;
+    private final CaptchaService captchaService;
+    private final EmailService emailService;
 
     public AuthController(AuthenticationManager authenticationManager, JwtTokenProvider jwtTokenProvider,
                           TokenBlacklist tokenBlacklist, RsaPasswordCipher rsaPasswordCipher,
-                          PasswordEncoder passwordEncoder, UserMapper userMapper, Db db) {
+                          PasswordEncoder passwordEncoder, UserMapper userMapper, Db db,
+                          CaptchaService captchaService, EmailService emailService) {
         this.authenticationManager = authenticationManager;
         this.jwtTokenProvider = jwtTokenProvider;
         this.tokenBlacklist = tokenBlacklist;
@@ -70,6 +81,49 @@ public class AuthController {
         this.passwordEncoder = passwordEncoder;
         this.userMapper = userMapper;
         this.db = db;
+        this.captchaService = captchaService;
+        this.emailService = emailService;
+    }
+
+    /**
+     * 获取图形验证码
+     * @return 含 captchaId、image 的响应
+     * @example GET /api/web/auth/captcha
+     */
+    @GetMapping("/captcha")
+    public Result<Map<String, Object>> captcha() {
+        return Result.success(captchaService.generate());
+    }
+
+    /**
+     * 提交账号解锁申请，写入申请记录并发送邮件通知管理员
+     * @param body 含 username、可选 email
+     * @param httpRequest 请求，用于提取 IP 与设备摘要
+     * @return 统一响应
+     * @example POST /api/web/auth/unlock-request {"username":"wmh"}
+     */
+    @PostMapping("/unlock-request")
+    public Result<Void> unlockRequest(@RequestBody Map<String, Object> body, HttpServletRequest httpRequest) {
+        String username = body == null || body.get("username") == null
+                ? "" : String.valueOf(body.get("username")).trim();
+        String email = body == null || body.get("email") == null
+                ? "" : String.valueOf(body.get("email")).trim();
+        if (username.isEmpty()) {
+            throw new BusinessException(ResultCode.PARAM_ERROR, "请输入被锁定的用户名");
+        }
+        Map<String, Object> user = db.one("SELECT id, username, email, locked FROM user WHERE username = ?", username);
+        if (user == null) {
+            throw new BusinessException(ResultCode.NOT_FOUND, "账号不存在");
+        }
+        if (!Integer.valueOf(1).equals(user.get("locked"))) {
+            throw new BusinessException(ResultCode.PARAM_ERROR, "该账号未处于锁定状态");
+        }
+        String ip = clientIp(httpRequest);
+        String ua = uaSummary(httpRequest);
+        db.update("INSERT INTO unlock_request(username, email, ip, ua) VALUES (?, ?, ?, ?)",
+                username, email, ip, ua);
+        emailService.notifyAdminUnlock(username, email, ip, ua, ADMIN_EMAIL);
+        return Result.success(null);
     }
 
     /**
@@ -97,14 +151,25 @@ public class AuthController {
         int status = 0;
         String message = "";
         try {
+            // 先校验验证码，失败不计入密码失败次数
+            if (!captchaService.verify(request.getCaptchaId(), request.getCaptchaCode())) {
+                message = "验证码错误或已过期";
+                return Result.fail(ResultCode.PARAM_ERROR.getCode(), message);
+            }
+            // 已锁定账号直接拒绝登录，返回锁定码供前端弹出联系管理员入口
+            User account = findUserByAccount(username);
+            if (account != null && Integer.valueOf(1).equals(dbScalarInt("SELECT locked FROM user WHERE id = ?", account.getId()))) {
+                message = "账号已锁定，请联系管理员解封";
+                return Result.fail(CODE_LOCKED, message);
+            }
             String rawPassword = rsaPasswordCipher.decrypt(request.getPassword());
             Authentication authentication;
             try {
                 authentication = authenticationManager.authenticate(
                         new UsernamePasswordAuthenticationToken(username, rawPassword));
             } catch (org.springframework.security.core.AuthenticationException e) {
-                message = "用户名或密码错误";
-                throw new BusinessException(ResultCode.PARAM_ERROR, message);
+                message = recordFailure(username);
+                return Result.fail(ResultCode.PARAM_ERROR.getCode(), message);
             }
             List<String> roles = authentication.getAuthorities().stream()
                     .map(GrantedAuthority::getAuthority)
@@ -113,8 +178,9 @@ public class AuthController {
             User user = findUserByAccount(username);
             if (user == null) {
                 message = "用户不存在";
-                throw new BusinessException(ResultCode.PARAM_ERROR, message);
+                return Result.fail(ResultCode.PARAM_ERROR.getCode(), message);
             }
+            db.update("UPDATE user SET fail_count = 0 WHERE id = ?", user.getId());
             status = 1;
             return Result.success(buildAuthData(user, roles));
         } catch (BusinessException e) {
@@ -125,6 +191,42 @@ public class AuthController {
         } finally {
             recordLogin(username, ip, ua, status, message);
         }
+    }
+
+    /**
+     * 记录一次密码失败：累加失败次数，达上限则锁定账号
+     * @param username 登录账号
+     * @return 提示文案，含剩余次数或锁定通知
+     */
+    private String recordFailure(String username) {
+        if (username == null || username.isEmpty()) {
+            return "用户名或密码错误";
+        }
+        Map<String, Object> row = db.one("SELECT id, fail_count FROM user WHERE username = ?", username);
+        if (row == null && username.contains("@")) {
+            row = db.one("SELECT id, fail_count FROM user WHERE email = ?", username);
+        }
+        if (row == null) {
+            return "用户名或密码错误";
+        }
+        long id = ((Number) row.get("id")).longValue();
+        int fail = row.get("failCount") == null ? 0 : ((Number) row.get("failCount")).intValue() + 1;
+        if (fail >= MAX_FAIL_COUNT) {
+            db.update("UPDATE user SET fail_count = ?, locked = 1, lock_time = NOW() WHERE id = ?", fail, id);
+            return "密码连续错误 " + fail + " 次，账号已锁定，请联系管理员解封";
+        }
+        db.update("UPDATE user SET fail_count = ? WHERE id = ?", fail, id);
+        return "用户名或密码错误，还可尝试 " + (MAX_FAIL_COUNT - fail) + " 次";
+    }
+
+    /** 读取单个整数标量，避免依赖 User 实体字段 */
+    private Integer dbScalarInt(String sql, Object... args) {
+        Map<String, Object> row = db.one(sql, args);
+        if (row == null || row.isEmpty()) {
+            return null;
+        }
+        Object value = row.values().iterator().next();
+        return value == null ? null : ((Number) value).intValue();
     }
 
     /**

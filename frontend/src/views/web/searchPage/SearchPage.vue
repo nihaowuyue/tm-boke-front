@@ -13,9 +13,20 @@
       <el-button v-for="item in history" :key="item" text type="primary" @click="handleHistoryClick(item)">{{ item }}</el-button>
     </div>
 
+    <div v-if="instantResults.length" class="instant-box glass-card">
+      <div class="instant-head">
+        <span>即时匹配 <em>BM25 相关度排序</em></span>
+        <span v-if="tolerant" class="instant-tip">已启用模糊容错</span>
+      </div>
+      <router-link v-for="item in instantResults" :key="item.doc.id" :to="`/article/${item.doc.id}`" class="instant-item">
+        <BaseSearchHighlight :text="item.doc.title" :keyword="keywordInput" />
+        <span class="instant-score">{{ item.score.toFixed(2) }}</span>
+      </router-link>
+    </div>
+
     <BaseSkeleton v-if="loading" :rows="4" />
     <template v-else>
-      <BaseEmptyState v-if="list.length === 0 && searched" description="没有找到相关文章" />
+      <BaseEmptyState v-if="list.length === 0 && searched && !instantResults.length" description="没有找到相关文章" />
       <div v-for="item in list" :key="item.id" class="search-result">
         <router-link :to="`/article/${item.id}`" class="result-title">
           <BaseSearchHighlight :text="item.title" :keyword="keyword" />
@@ -37,10 +48,11 @@
  * @create 2026-12-10
  * @version 1.0.0
  */
-import { onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { searchArticles } from '@/api/articleApi'
+import { getArticleList, searchArticles } from '@/api/articleApi'
+import { createSearchEngine, tokenize } from '@/utils/bm25Search'
 import BaseSearch from '@/components/BaseSearch.vue'
 import BaseSkeleton from '@/components/BaseSkeleton.vue'
 import BaseEmptyState from '@/components/BaseEmptyState.vue'
@@ -66,6 +78,11 @@ const list = ref([])
 const history = ref([])
 const loading = ref(false)
 const searched = ref(false)
+/** 本地 BM25 搜索引擎与即时结果 */
+let engine = null
+const instantResults = ref([])
+const tolerant = ref(false)
+let debounceTimer = null
 
 onMounted(() => {
   keyword.value = route.query.keyword || ''
@@ -74,7 +91,42 @@ onMounted(() => {
   if (keyword.value) {
     fetchList()
   }
+  loadIndex()
+  watch(keywordInput, (value) => {
+    clearTimeout(debounceTimer)
+    debounceTimer = setTimeout(() => runInstant(value.trim()), 120)
+  })
 })
+
+onBeforeUnmount(() => clearTimeout(debounceTimer))
+
+/** 拉取已发布文章构建本地倒排索引，供输入时即时排序 */
+function loadIndex() {
+  return getArticleList({ page: 1, pageSize: 200 }).then((res) => {
+    if (res?.code != 1) return
+    const rows = res.data?.list || []
+    engine = createSearchEngine(rows)
+    if (keywordInput.value.trim()) runInstant(keywordInput.value.trim())
+  }).catch(() => {})
+}
+
+/**
+ * 执行本地 BM25 即时检索，仅在精确词项全部命中不足时提示容错
+ * @param {string} value 输入关键词
+ * @returns {void}
+ */
+function runInstant(value) {
+  if (!engine || !value) {
+    instantResults.value = []
+    tolerant.value = false
+    return
+  }
+  const hits = engine.search(value, 5)
+  const tokens = tokenize(value)
+  const exact = tokens.length > 0 && hits.some((hit) => tokens.some((t) => hit.matched.includes(t)))
+  tolerant.value = hits.length > 0 && !exact
+  instantResults.value = hits
+}
 
 /**
  * 读取搜索历史
@@ -200,5 +252,47 @@ function handlePageChange(nextPage, nextPageSize) {
 .search-result p {
   color: var(--blog-text-secondary);
   font-size: 13px;
+}
+
+.instant-box {
+  padding: 14px 18px;
+  margin-bottom: 18px;
+}
+
+.instant-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.instant-head em {
+  font-style: normal;
+  font-weight: 400;
+  font-size: 11px;
+  color: var(--blog-text-muted);
+  margin-left: 6px;
+}
+
+.instant-tip {
+  font-size: 11px;
+  color: var(--blog-accent);
+}
+
+.instant-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-top: 1px dashed var(--blog-border);
+  color: var(--blog-text);
+}
+
+.instant-score {
+  font-size: 11px;
+  color: var(--blog-text-muted);
+  font-variant-numeric: tabular-nums;
 }
 </style>

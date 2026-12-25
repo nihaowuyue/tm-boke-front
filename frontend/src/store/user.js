@@ -15,6 +15,8 @@ import { encryptPassword } from '@/utils/crypto'
 export const useUserStore = defineStore('user', () => {
   const userInfo = ref(getSavedUserInfo())
   const token = ref(getAccessToken())
+  /** 账号被锁定时保存的响应信息，供登录页弹出联系管理员入口 */
+  const lockedInfo = ref(null)
 
   const isLogin = computed(() => !!token.value)
   const isAdmin = computed(() => userInfo.value?.role === 'ADMIN')
@@ -39,9 +41,19 @@ export const useUserStore = defineStore('user', () => {
    * @example await userStore.login({ username: 'yourUsername', password: 'yourPassword' })
    */
   function login(params) {
+    lockedInfo.value = null
     return encryptPassword(params.password)
-      .then((cipher) => loginApi({ username: params.username, password: cipher }))
+      .then((cipher) => loginApi({
+        username: params.username,
+        password: cipher,
+        captchaId: params.captchaId,
+        captchaCode: params.captchaCode
+      }))
       .then((res) => {
+        if (res?.code == 423) {
+          lockedInfo.value = { username: params.username, message: res.message }
+          return false
+        }
         if (res?.code != 1) {
           ElMessage.error(res?.message || res?.msg || '登录失败')
           return false
@@ -124,5 +136,5 @@ export const useUserStore = defineStore('user', () => {
     }).catch(() => false)
   }
 
-  return { userInfo, token, isLogin, isAdmin, login, register, logout, loadProfile, clearAuth }
+  return { userInfo, token, isLogin, isAdmin, lockedInfo, login, register, logout, loadProfile, clearAuth }
 })

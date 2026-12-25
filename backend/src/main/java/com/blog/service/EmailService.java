@@ -18,7 +18,7 @@ import java.util.regex.Pattern;
 
 /**
  * @file 邮件订阅服务
- * @desc 订阅/退订邮箱，文章首次发布时按后台 SMTP 配置异步群发新文通知
+ * @desc 订阅/退订邮箱、文章发布群发通知、账号解锁申请通知管理员
  * @author WorkBuddy
  * @create 2026-12-24
  * @version 1.0.0
@@ -123,6 +123,66 @@ public class EmailService {
             sender.send(message);
         } catch (Exception ignored) {
             // 邮件发送失败不影响文章发布，后台邮件配置或 SMTP 恢复后可正常发送
+        }
+    }
+
+    /**
+     * 账号解锁申请通知管理员，异步发送；未配置 SMTP 时静默跳过（申请已落库，后台可见）
+     * @param username 被锁定账号
+     * @param contactEmail 申请人留的邮箱，可为空
+     * @param ip 申请 IP
+     * @param ua 设备摘要
+     * @param adminEmail 管理员收件邮箱
+     * @return void
+     */
+    public void notifyAdminUnlock(String username, String contactEmail, String ip, String ua, String adminEmail) {
+        executor.submit(() -> sendUnlockMail(username, contactEmail, ip, ua, adminEmail));
+    }
+
+    /** 组装解锁申请邮件并发送 */
+    private void sendUnlockMail(String username, String contactEmail, String ip, String ua, String adminEmail) {
+        try {
+            String host = config("smtpHost");
+            String port = config("smtpPort");
+            String user = config("smtpUser");
+            String password = config("smtpPassword");
+            if (host.isEmpty() || user.isEmpty() || password.isEmpty()) {
+                return;
+            }
+            JavaMailSenderImpl sender = new JavaMailSenderImpl();
+            sender.setHost(host);
+            sender.setPort(port.isEmpty() ? 465 : Integer.parseInt(port));
+            sender.setUsername(user);
+            sender.setPassword(password);
+            sender.setDefaultEncoding("UTF-8");
+            Properties props = sender.getJavaMailProperties();
+            props.put("mail.smtp.auth", "true");
+            props.put("mail.smtp.ssl.enable", "true");
+            props.put("mail.smtp.connectiontimeout", "5000");
+            props.put("mail.smtp.timeout", "5000");
+            props.put("mail.smtp.writetimeout", "5000");
+
+            String content = "<div style=\"font-family:sans-serif;line-height:1.9;color:#1b1d29\">"
+                    + "<h2>账号解锁申请</h2>"
+                    + "<p>有账号因密码连续错误被锁定，申请解封：</p>"
+                    + "<ul>"
+                    + "<li>账号：" + escape(username) + "</li>"
+                    + "<li>联系邮箱：" + escape(contactEmail.isEmpty() ? "未填写" : contactEmail) + "</li>"
+                    + "<li>申请 IP：" + escape(ip) + "</li>"
+                    + "<li>设备：" + escape(ua) + "</li>"
+                    + "</ul>"
+                    + "<p>请登录后台「账号解锁申请」页面审核并解封。</p>"
+                    + "</div>";
+
+            MimeMessage message = sender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+            helper.setFrom(user);
+            helper.setTo(adminEmail);
+            helper.setSubject("【博客】账号解锁申请：" + username);
+            helper.setText(content, true);
+            sender.send(message);
+        } catch (Exception ignored) {
+            // 邮件失败不影响申请落库，管理员仍可在后台处理
         }
     }
 

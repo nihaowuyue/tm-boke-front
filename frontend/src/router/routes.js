@@ -90,4 +90,6 @@ export const adminRoutes = [
   { path: "/admin/backup-health-check", name: "BackupHealthCheck", component: () => import('@/views/admin/backupHealthCheck/BackupHealthCheck.vue'), meta: { title: "备份、健康检查、限流配置（扩展 P2）", requiresAdmin: true } },
   { path: "/admin/monitor", name: "ServerMonitor", component: () => import('@/views/admin/serverMonitor/ServerMonitor.vue'), meta: { title: "服务器监控", requiresAdmin: true } },
   { path: "/admin/login-map", name: "LoginLocationMap", component: () => import('@/views/admin/loginLocationMap/LoginLocationMap.vue'), meta: { title: "登录地点分布", requiresAdmin: true } },
+  { path: "/admin/overload-guard", name: "OverloadGuard", component: () => import('@/views/admin/overloadGuard/OverloadGuard.vue'), meta: { title: "过载熔断保护", requiresAdmin: true } },
+  { path: "/admin/unlock-requests", name: "UnlockRequest", component: () => import('@/views/admin/unlockRequest/UnlockRequest.vue'), meta: { title: "账号解锁申请", requiresAdmin: true } },
 ]

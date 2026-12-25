@@ -2,6 +2,7 @@ package com.blog.controller.admin;
 
 import com.blog.common.Db;
 import com.blog.common.Result;
+import com.blog.security.OverloadGuard;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -31,6 +32,9 @@ public class AdminSystemController {
     @Autowired
     private Db db;
 
+    @Autowired
+    private OverloadGuard overloadGuard;
+
     /** 查询全部站点配置 */
     @GetMapping("/configs")
     public Result<Map<String, Object>> configs() {
@@ -52,6 +56,7 @@ public class AdminSystemController {
                         + "ON DUPLICATE KEY UPDATE config_value = ?", key, value, value);
             }
         }
+        overloadGuard.refresh();
         return Result.success(null);
     }
 

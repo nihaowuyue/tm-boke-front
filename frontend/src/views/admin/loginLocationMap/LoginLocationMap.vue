@@ -44,7 +44,7 @@
           <button type="button" :class="['switch-btn', { active: baseLayer === 'img' }]" @click="switchBase('img')">影像</button>
         </div>
       </div>
-      <div class="map-stage">
+      <div :class="['map-stage', { 'is-dark': appStore.darkMode, 'is-vector': baseLayer === 'vec' }]">
         <div ref="mapRef" class="map-canvas" />
         <span class="map-corner tl" /><span class="map-corner tr" />
         <span class="map-corner bl" /><span class="map-corner br" />
@@ -92,7 +92,10 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { getLoginLocations } from '@/api/manageApi'
+import { useAppStore } from '@/store/app'
 import BaseEmptyState from '@/components/BaseEmptyState.vue'
+
+const appStore = useAppStore()
 
 /** 默认地图中心（中国中部）与缩放级别 */
 const DEFAULT_CENTER = [105.0, 35.0]
@@ -386,6 +389,13 @@ function buildInfoHtml(item) {
 
 .map-stage { position: relative; height: 460px; border-radius: 10px; overflow: hidden; }
 .map-canvas { width: 100%; height: 100%; }
+/* 暗色主题仅对天地图瓦片施加滤镜，脉冲标记、光圈与连线不受影响 */
+.map-stage.is-dark.is-vector :deep(.tdt-tile) {
+  filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9);
+}
+.map-stage.is-dark:not(.is-vector) :deep(.tdt-tile) {
+  filter: brightness(0.62) contrast(1.05);
+}
 .map-corner { position: absolute; width: 16px; height: 16px; border-color: var(--blog-accent); opacity: 0.8; pointer-events: none; }
 .map-corner.tl { top: 8px; left: 8px; border-top: 2px solid; border-left: 2px solid; }
 .map-corner.tr { top: 8px; right: 8px; border-top: 2px solid; border-right: 2px solid; }

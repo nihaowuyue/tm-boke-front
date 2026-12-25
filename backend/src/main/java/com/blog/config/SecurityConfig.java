@@ -61,8 +61,8 @@ public class SecurityConfig {
                 .authorizeRequests()
                 .antMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 // 仅认证入口放行，其余所有接口（含新增接口）默认必须携带有效校验标识
-                .antMatchers("/api/web/auth/public-key", "/api/web/auth/login",
-                        "/api/web/auth/register", "/api/web/auth/refresh", "/api/web/auth/logout",
+                .antMatchers("/api/web/auth/public-key", "/api/web/auth/login", "/api/web/auth/captcha",
+                        "/api/web/auth/unlock-request", "/api/web/auth/register", "/api/web/auth/refresh", "/api/web/auth/logout",
                         "/api/web/forgot-password", "/api/web/visit", "/api/web/rss",
                         "/api/web/subscribe", "/api/web/unsubscribe").permitAll()
                 .antMatchers("/api/admin/**").hasRole("ADMIN")

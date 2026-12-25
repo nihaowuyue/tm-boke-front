@@ -72,6 +72,10 @@ export function createAnnouncement(data) { return request.post('/admin/announcem
 export function updateAnnouncement(id, data) { return request.put(`/admin/announcements/${id}`, data) }
 export function deleteAnnouncement(id) { return request.delete(`/admin/announcements/${id}`) }
 
+// 账号解锁申请
+export function getUnlockRequests() { return request.get('/admin/unlock-requests') }
+export function unlockUser(id) { return request.put(`/admin/users/${id}/unlock`) }
+
 // 友链
 export function getLinksAdmin() { return request.get('/admin/links') }
 export function createLink(data) { return request.post('/admin/links', data) }
@@ -85,3 +89,5 @@ export function getHealth() { return request.get('/admin/health') }
 export function getBackupInfo() { return request.get('/admin/backup-info') }
 export function getServerMonitor() { return request.get('/admin/monitor') }
 export function getLoginLocations() { return request.get('/admin/login-locations') }
+export function getOverloadStatus() { return request.get('/admin/overload/status') }
+export function resetOverload() { return request.post('/admin/overload/reset') }

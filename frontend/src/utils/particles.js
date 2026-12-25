@@ -16,15 +16,17 @@ const LINK_DISTANCE = 110
 const COLORS = ['rgba(91, 91, 214, 0.35)', 'rgba(14, 165, 183, 0.30)', 'rgba(236, 72, 153, 0.25)']
 
 /**
- * 在指定 canvas 上启动背景粒子动画
+ * 在指定 canvas 上启动背景粒子动画，粒子数随性能档位自适应
  * @param {HTMLCanvasElement} canvas 目标画布
- * @returns {{ stop: () => void }} 含停止方法的对象
- * @example const anim = startParticles(canvasEl); anim.stop()
+ * @param {number} tier 性能档位 0关闭 1精简 2全量，默认全量
+ * @returns {{ stop: () => void, setTier: (number) => void }} 含停止与动态调整档位的方法
+ * @example const anim = startParticles(canvasEl, 2); anim.setTier(1)
  */
-export function startParticles(canvas) {
-  if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    return { stop() {} }
+export function startParticles(canvas, tier = 2) {
+  if (!canvas || tier === 0 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    return { stop() {}, setTier() {} }
   }
+  let tierScale = tier === 1 ? 0.5 : 1
   const ctx = canvas.getContext('2d')
   if (!ctx) {
     return { stop() {} }
@@ -44,7 +46,7 @@ export function startParticles(canvas) {
     canvas.width = width * dpr
     canvas.height = height * dpr
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-    const count = Math.max(10, Math.min(MAX_PARTICLES, Math.floor((width * height) / AREA_PER_PARTICLE)))
+    const count = Math.max(6, Math.min(Math.round(MAX_PARTICLES * tierScale), Math.floor((width * height) / AREA_PER_PARTICLE)))
     particles = Array.from({ length: count }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
@@ -107,6 +109,20 @@ export function startParticles(canvas) {
   document.addEventListener('visibilitychange', onVisibility)
 
   return {
+    setTier(nextTier) {
+      if (nextTier === 0) {
+        stopped = true
+        cancelAnimationFrame(rafId)
+        ctx.clearRect(0, 0, width, height)
+        return
+      }
+      tierScale = nextTier === 1 ? 0.5 : 1
+      resize()
+      if (stopped) {
+        stopped = false
+        rafId = requestAnimationFrame(frame)
+      }
+    },
     stop() {
       stopped = true
       cancelAnimationFrame(rafId)

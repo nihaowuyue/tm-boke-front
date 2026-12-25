@@ -1,6 +1,6 @@
 /**
  * @file 账号认证相关接口
- * @desc 公钥、密文登录、注册、退出、令牌刷新、个人信息接口
+ * @desc 公钥、图形验证码、密文登录、解锁申请、注册、退出、令牌刷新、个人信息接口
  * @author WorkBuddy
  * @create 2026-12-10
  * @version 2.0.0
@@ -17,13 +17,32 @@ export function fetchPublicKey() {
 }
 
 /**
- * 用户登录，密码须为 RSA 密文
- * @param {Object} params 登录参数（用户名/邮箱、密文密码）
+ * 获取图形验证码
+ * @returns {Promise<Object>} {code,message,data:{captchaId,image}}
+ * @example fetchCaptcha()
+ */
+export function fetchCaptcha() {
+  return request.get('/web/auth/captcha')
+}
+
+/**
+ * 用户登录，密码须为 RSA 密文，需携带图形验证码
+ * @param {Object} params 登录参数（用户名/邮箱、密文密码、captchaId、captchaCode）
  * @returns {Promise<Object>} {code,message,data}
- * @example login({ username: 'yourUsername', password: 'RSA密文' })
+ * @example login({ username: 'yourUsername', password: 'RSA密文', captchaId, captchaCode })
  */
 export function login(params) {
   return request.post('/web/auth/login', params)
+}
+
+/**
+ * 提交账号解锁申请，后端发邮件通知管理员
+ * @param {Object} params 含 username、可选 email
+ * @returns {Promise<Object>} {code,message,data}
+ * @example requestUnlock({ username: 'wmh', email: 'a@b.com' })
+ */
+export function requestUnlock(params) {
+  return request.post('/web/auth/unlock-request', params)
 }
 
 /**

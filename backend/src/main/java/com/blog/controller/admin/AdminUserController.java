@@ -193,4 +193,23 @@ public class AdminUserController {
         db.update("UPDATE guestbook SET status = ? WHERE id = ?", status, id);
         return Result.success(null);
     }
+
+    /** 查询账号解锁申请列表 */
+    @GetMapping("/unlock-requests")
+    public Result<List<Map<String, Object>>> unlockRequests() {
+        return Result.success(db.list("SELECT r.*, u.locked FROM unlock_request r "
+                + "LEFT JOIN user u ON r.username = u.username ORDER BY r.create_time DESC LIMIT 200"));
+    }
+
+    /** 解封账号：清零失败次数、解除锁定，并标记相关申请已处理 */
+    @PutMapping("/users/{id}/unlock")
+    public Result<Void> unlockUser(@PathVariable Long id) {
+        Map<String, Object> user = db.one("SELECT username FROM user WHERE id = ?", id);
+        if (user == null) {
+            throw new BusinessException(ResultCode.NOT_FOUND, "账号不存在");
+        }
+        db.update("UPDATE user SET locked = 0, fail_count = 0, lock_time = NULL WHERE id = ?", id);
+        db.update("UPDATE unlock_request SET status = 1 WHERE username = ?", String.valueOf(user.get("username")));
+        return Result.success(null);
+    }
 }

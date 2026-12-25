@@ -81,7 +81,7 @@ import { useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { marked } from 'marked'
 import DOMPurify from 'dompurify'
-import hljs from 'highlight.js'
+import { highlightCode } from '@/utils/highlight'
 import { getArticleDetail, getArticleNeighbors, getRelatedArticles } from '@/api/articleApi'
 import { createComment, getComments, getMyComments } from '@/api/commentApi'
 import { deleteMyComment } from '@/api/accountApi'
@@ -159,7 +159,7 @@ function renderMarkdown(content) {
   contentHtml.value = DOMPurify.sanitize(rawHtml)
   toc.value = items
   nextTick(() => {
-    hljs.highlightAll()
+    highlightCode(document.querySelector('.article-content'))
   })
 }
 

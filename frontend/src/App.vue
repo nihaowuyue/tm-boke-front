@@ -82,6 +82,8 @@ import { useUserStore } from '@/store/user'
 import { startParticles } from '@/utils/particles'
 import { startScrollReveal } from '@/utils/scrollReveal'
 import { startClickParticles } from '@/utils/clickParticles'
+import { startPerfGovernor, detectTier } from '@/utils/perfGovernor'
+import { installRoutePrefetch } from '@/utils/routePrefetch'
 import AdminLayout from '@/components/AdminLayout.vue'
 
 const route = useRoute()
@@ -95,14 +97,17 @@ const particlesRef = ref(null)
 let particlesAnim = null
 let scrollReveal = null
 let clickParticles = null
+let perfGovernor = null
+let stopPrefetch = null
 
 const isAdminRoute = computed(() => route.path.startsWith('/admin'))
 
-/** 启动前台粒子背景、滚动渐显与点击特效 */
+/** 启动前台粒子背景、滚动渐显与点击特效，按设备档位自适应 */
 function startEffects() {
-  particlesAnim = startParticles(particlesRef.value)
-  scrollReveal = startScrollReveal(document.querySelector('.app-main'))
-  clickParticles = startClickParticles()
+  const tier = perfGovernor?.metrics.tier ?? detectTier()
+  particlesAnim = startParticles(particlesRef.value, tier)
+  scrollReveal = tier === 0 ? { stop() {} } : startScrollReveal(document.querySelector('.app-main'))
+  clickParticles = tier === 0 ? { stop() {} } : startClickParticles()
 }
 
 /** 停止前台动效并释放监听 */
@@ -116,10 +121,18 @@ function stopEffects() {
 }
 
 onMounted(() => {
+  perfGovernor = startPerfGovernor((tier) => {
+    particlesAnim?.setTier(tier)
+  })
+  stopPrefetch = installRoutePrefetch(router)
   if (!isAdminRoute.value) startEffects()
 })
 
-onUnmounted(stopEffects)
+onUnmounted(() => {
+  stopEffects()
+  perfGovernor?.stop()
+  stopPrefetch?.()
+})
 
 watch(isAdminRoute, (admin) => {
   if (admin) {

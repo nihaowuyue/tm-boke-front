@@ -69,7 +69,8 @@ const menuGroups = [
   { title: '概览', items: [
     { path: '/admin/dashboard', label: '数据看板' },
     { path: '/admin/monitor', label: '服务器监控' },
-    { path: '/admin/login-map', label: '登录地点分布' }
+    { path: '/admin/login-map', label: '登录地点分布' },
+    { path: '/admin/overload-guard', label: '过载熔断保护' }
   ] },
   { title: '内容管理', items: [
     { path: '/admin/articles', label: '文章列表' },
@@ -95,6 +96,7 @@ const menuGroups = [
   ] },
   { title: '用户与认证', items: [
     { path: '/admin/users', label: '用户列表' },
+    { path: '/admin/unlock-requests', label: '账号解锁申请' },
     { path: '/admin/user-manage', label: '启停与重置密码' },
     { path: '/admin/identity-audits', label: '实名审核列表' },
     { path: '/admin/identity-image-viewer', label: '实名图片查看' },
