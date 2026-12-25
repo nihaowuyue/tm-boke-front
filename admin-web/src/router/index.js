@@ -95,6 +95,20 @@ export const constantRoutes = [
 // 动态路由，基于用户权限动态去加载
 export const dynamicRoutes = [
   {
+    path: '/blog/article-edit',
+    component: Layout,
+    hidden: true,
+    permissions: ['blog:article:list'],
+    children: [
+      {
+        path: 'edit/:id(\\d+)?',
+        component: () => import('@/views/blog/article/edit'),
+        name: 'BlogArticleEdit',
+        meta: { title: '编辑文章', activeMenu: '/blog/article', icon: 'edit' }
+      }
+    ]
+  },
+  {
     path: '/system/user-auth',
     component: Layout,
     hidden: true,
