@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.blog.mapper.BlogSensitiveWordMapper">
+
+    <select id="selectList" parameterType="java.util.Map" resultType="java.util.HashMap">
+        SELECT id, word, CAST(level AS SIGNED) AS level, create_time AS createTime
+        FROM sensitive_word
+        <where>
+            <if test="keyword != null and keyword != ''"> AND word LIKE CONCAT('%', #{keyword}, '%') </if>
+        </where>
+        ORDER BY id DESC
+    </select>
+
+    <insert id="insert" parameterType="java.util.Map" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sensitive_word (word, level) VALUES (#{word}, #{level})
+    </insert>
+
+    <delete id="deleteById" parameterType="java.lang.Long">
+        DELETE FROM sensitive_word WHERE id = #{id}
+    </delete>
+</mapper>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.blog.mapper.BlogAnnouncementMapper">
+
+    <select id="selectList" parameterType="java.util.Map" resultType="java.util.HashMap">
+        SELECT id, title, content, start_time AS startTime, end_time AS endTime,
+        CAST(visible AS SIGNED) AS visible, create_time AS createTime
+        FROM announcement
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (title LIKE CONCAT('%', #{keyword}, '%') OR content LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+        ORDER BY create_time DESC, id DESC
+    </select>
+
+    <insert id="insert" parameterType="java.util.Map" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO announcement (title, content, start_time, end_time, visible)
+        VALUES (#{title}, #{content}, #{startTime,jdbcType=TIMESTAMP}, #{endTime,jdbcType=TIMESTAMP}, #{visible})
+    </insert>
+
+    <update id="update" parameterType="java.util.Map">
+        UPDATE announcement SET title = #{title}, content = #{content},
+            start_time = #{startTime,jdbcType=TIMESTAMP}, end_time = #{endTime,jdbcType=TIMESTAMP}, visible = #{visible}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="java.lang.Long">
+        DELETE FROM announcement WHERE id = #{id}
+    </delete>
+</mapper>

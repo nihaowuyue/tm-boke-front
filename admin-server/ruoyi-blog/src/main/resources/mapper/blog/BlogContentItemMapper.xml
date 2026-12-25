@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.blog.mapper.BlogContentItemMapper">
+
+    <select id="selectList" parameterType="java.util.Map" resultType="java.util.HashMap">
+        SELECT id, type, title, content, image_url AS imageUrl, link_url AS linkUrl,
+        extra_json AS extraJson, sort, CAST(status AS SIGNED) AS status, create_time AS createTime
+        FROM content_item
+        <where>
+            <if test="type != null and type != ''"> AND type = #{type} </if>
+            <if test="keyword != null and keyword != ''"> AND title LIKE CONCAT('%', #{keyword}, '%') </if>
+        </where>
+        ORDER BY sort ASC, id DESC
+    </select>
+
+    <insert id="insert" parameterType="java.util.Map" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO content_item (type, title, content, image_url, link_url, extra_json, sort, status)
+        VALUES (#{type}, #{title}, #{content}, #{imageUrl}, #{linkUrl}, #{extraJson}, #{sort}, #{status})
+    </insert>
+
+    <update id="update" parameterType="java.util.Map">
+        UPDATE content_item SET type = #{type}, title = #{title}, content = #{content},
+            image_url = #{imageUrl}, link_url = #{linkUrl}, extra_json = #{extraJson},
+            sort = #{sort}, status = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="java.lang.Long">
+        DELETE FROM content_item WHERE id = #{id}
+    </delete>
+</mapper>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.blog.mapper.BlogPageMapper">
+
+    <sql id="pageColumns">
+        id, slug, title, content, CAST(status AS SIGNED) AS status,
+        create_time AS createTime, update_time AS updateTime
+    </sql>
+
+    <select id="selectList" parameterType="java.util.Map" resultType="java.util.HashMap">
+        SELECT <include refid="pageColumns"/> FROM page
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (title LIKE CONCAT('%', #{keyword}, '%') OR slug LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+        ORDER BY id ASC
+    </select>
+
+    <select id="selectById" parameterType="java.lang.Long" resultType="java.util.HashMap">
+        SELECT <include refid="pageColumns"/> FROM page WHERE id = #{id}
+    </select>
+
+    <select id="countBySlug" resultType="int">
+        SELECT COUNT(*) FROM page WHERE slug = #{slug}
+        <if test="excludeId != null"> AND id != #{excludeId} </if>
+    </select>
+
+    <insert id="insert" parameterType="java.util.Map" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO page (slug, title, content, status) VALUES (#{slug}, #{title}, #{content}, #{status})
+    </insert>
+
+    <update id="update" parameterType="java.util.Map">
+        UPDATE page SET slug = #{slug}, title = #{title}, content = #{content}, status = #{status} WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="java.lang.Long">
+        DELETE FROM page WHERE id = #{id}
+    </delete>
+</mapper>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.blog.mapper.BlogLinkMapper">
+
+    <select id="selectList" parameterType="java.util.Map" resultType="java.util.HashMap">
+        SELECT id, name, url, logo, description, sort, CAST(status AS SIGNED) AS status, create_time AS createTime
+        FROM link
+        <where>
+            <if test="keyword != null and keyword != ''"> AND name LIKE CONCAT('%', #{keyword}, '%') </if>
+            <if test="status != null"> AND status = #{status} </if>
+        </where>
+        ORDER BY sort ASC, id ASC
+    </select>
+
+    <insert id="insert" parameterType="java.util.Map" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO link (name, url, logo, description, sort, status)
+        VALUES (#{name}, #{url}, #{logo}, #{description}, #{sort}, #{status})
+    </insert>
+
+    <update id="update" parameterType="java.util.Map">
+        UPDATE link SET name = #{name}, url = #{url}, logo = #{logo},
+            description = #{description}, sort = #{sort}, status = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="java.lang.Long">
+        DELETE FROM link WHERE id = #{id}
+    </delete>
+</mapper>

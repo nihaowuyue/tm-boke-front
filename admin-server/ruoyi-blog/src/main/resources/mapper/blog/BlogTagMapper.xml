@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.blog.mapper.BlogTagMapper">
+
+    <sql id="tagColumns">
+        t.id, t.name, t.slug, t.create_time AS createTime,
+        (SELECT COUNT(*) FROM article_tag at WHERE at.tag_id = t.id) AS articleCount
+    </sql>
+
+    <select id="selectList" parameterType="java.util.Map" resultType="java.util.HashMap">
+        SELECT <include refid="tagColumns"/>
+        FROM tag t
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND t.name LIKE CONCAT('%', #{keyword}, '%')
+            </if>
+        </where>
+        ORDER BY articleCount DESC, t.id DESC
+    </select>
+
+    <select id="selectAll" resultType="java.util.HashMap">
+        SELECT id, name FROM tag ORDER BY name ASC
+    </select>
+
+    <select id="selectById" parameterType="java.lang.Long" resultType="java.util.HashMap">
+        SELECT <include refid="tagColumns"/> FROM tag t WHERE t.id = #{id}
+    </select>
+
+    <select id="countByName" resultType="int">
+        SELECT COUNT(*) FROM tag WHERE name = #{name}
+        <if test="excludeId != null"> AND id != #{excludeId} </if>
+    </select>
+
+    <insert id="insert" parameterType="java.util.Map" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO tag (name, slug) VALUES (#{name}, #{slug})
+    </insert>
+
+    <update id="update" parameterType="java.util.Map">
+        UPDATE tag SET name = #{name}, slug = #{slug} WHERE id = #{id}
+    </update>
+
+    <delete id="deleteArticleRelations" parameterType="java.lang.Long">
+        DELETE FROM article_tag WHERE tag_id = #{tagId}
+    </delete>
+
+    <delete id="deleteById" parameterType="java.lang.Long">
+        DELETE FROM tag WHERE id = #{tagId}
+    </delete>
+
+    <insert id="mergeArticleTags">
+        INSERT IGNORE INTO article_tag (article_id, tag_id)
+        SELECT article_id, #{targetId} FROM article_tag WHERE tag_id = #{sourceId}
+    </insert>
+</mapper>

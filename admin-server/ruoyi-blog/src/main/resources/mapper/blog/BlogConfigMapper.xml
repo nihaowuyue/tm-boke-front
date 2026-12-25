@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.blog.mapper.BlogConfigMapper">
+
+    <select id="selectAll" resultType="java.util.HashMap">
+        SELECT config_key AS configKey, config_value AS configValue, description
+        FROM site_config ORDER BY config_key ASC
+    </select>
+
+    <insert id="upsert">
+        INSERT INTO site_config (config_key, config_value, description)
+        VALUES (#{key}, #{value}, #{description})
+        ON DUPLICATE KEY UPDATE config_value = #{value}
+    </insert>
+</mapper>

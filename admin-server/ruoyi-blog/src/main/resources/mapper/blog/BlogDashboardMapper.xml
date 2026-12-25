@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.blog.mapper.BlogDashboardMapper">
+
+    <select id="selectSummary" resultType="java.util.HashMap">
+        SELECT
+            (SELECT COUNT(*) FROM article) AS articleCount,
+            (SELECT COUNT(*) FROM article WHERE status = 1) AS publishedCount,
+            (SELECT COUNT(*) FROM article WHERE status = 0) AS draftCount,
+            (SELECT COUNT(*) FROM comment WHERE status IN (1, 2)) AS commentCount,
+            (SELECT COUNT(*) FROM user) AS userCount,
+            (SELECT COUNT(*) FROM user_identity WHERE status = 0) AS pendingIdentityCount,
+            (SELECT COUNT(*) FROM guestbook WHERE status = 0) AS pendingGuestbookCount,
+            (SELECT COUNT(*) FROM comment WHERE status = 2) AS takedownCommentCount,
+            (SELECT COALESCE(SUM(view_count), 0) FROM article) AS totalViews
+    </select>
+
+    <select id="selectVisitTrend" resultType="java.util.HashMap">
+        SELECT DATE_FORMAT(create_time, '%Y-%m-%d') AS day, COUNT(*) AS count
+        FROM visit_log
+        WHERE create_time &gt;= DATE_SUB(CURDATE(), INTERVAL 6 DAY)
+        GROUP BY DATE(create_time)
+        ORDER BY DATE(create_time) ASC
+    </select>
+</mapper>

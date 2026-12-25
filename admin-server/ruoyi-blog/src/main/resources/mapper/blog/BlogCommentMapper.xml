@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.blog.mapper.BlogCommentMapper">
+
+    <select id="selectList" parameterType="java.util.Map" resultType="java.util.HashMap">
+        SELECT c.id, c.article_id AS articleId, a.title AS articleTitle,
+        c.user_id AS userId, c.parent_id AS parentId, c.nickname, c.content,
+        CAST(c.status AS SIGNED) AS status, c.reject_reason AS rejectReason, c.create_time AS createTime
+        FROM comment c
+        LEFT JOIN article a ON a.id = c.article_id
+        <where>
+            <if test="status != null"> AND c.status = #{status} </if>
+            <if test="articleId != null"> AND c.article_id = #{articleId} </if>
+            <if test="keyword != null and keyword != ''">
+                AND (c.content LIKE CONCAT('%', #{keyword}, '%') OR c.nickname LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+        ORDER BY c.id DESC
+    </select>
+
+    <select id="selectById" parameterType="java.lang.Long" resultType="java.util.HashMap">
+        SELECT id, article_id AS articleId, user_id AS userId, parent_id AS parentId, nickname, content,
+        CAST(status AS SIGNED) AS status, reject_reason AS rejectReason, create_time AS createTime
+        FROM comment WHERE id = #{id}
+    </select>
+
+    <update id="takedown">
+        UPDATE comment SET status = 2, reject_reason = #{reason} WHERE id = #{id} AND status = 1
+    </update>
+
+    <update id="restore" parameterType="java.lang.Long">
+        UPDATE comment SET status = 1, reject_reason = '' WHERE id = #{id} AND status = 2
+    </update>
+
+    <update id="deleteByAdmin" parameterType="java.lang.Long">
+        UPDATE comment SET status = 4 WHERE id = #{id} AND status IN (1, 2)
+    </update>
+
+    <insert id="insertReply" parameterType="java.util.Map" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO comment (article_id, user_id, parent_id, nickname, content, status)
+        VALUES (#{articleId}, #{userId}, #{parentId}, #{nickname}, #{content}, 1)
+    </insert>
+
+    <insert id="insertHistory" parameterType="java.util.Map">
+        INSERT INTO comment_history (comment_id, action, action_text, operator, detail)
+        VALUES (#{commentId}, #{action}, #{actionText}, #{operator}, #{detail})
+    </insert>
+
+    <insert id="insertOperationLog" parameterType="java.util.Map">
+        INSERT INTO operation_log (operator, operation, module, detail)
+        VALUES (#{operator}, #{operation}, 'comment', #{detail})
+    </insert>
+
+    <select id="selectHistory" parameterType="java.lang.Long" resultType="java.util.HashMap">
+        SELECT action, action_text AS actionText, operator, detail, create_time AS createTime
+        FROM comment_history WHERE comment_id = #{commentId} ORDER BY id ASC
+    </select>
+</mapper>

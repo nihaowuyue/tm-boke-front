@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.blog.mapper.BlogArticleMapper">
+
+    <sql id="articleColumns">
+        a.id, a.title, a.summary, a.content, a.cover, a.category_id AS categoryId,
+        c.name AS categoryName, a.slug, CAST(a.status AS SIGNED) AS status,
+        CAST(a.is_top AS SIGNED) AS isTop, CAST(a.is_recommend AS SIGNED) AS isRecommend,
+        CAST(a.allow_comment AS SIGNED) AS allowComment,
+        a.view_count AS viewCount, a.like_count AS likeCount, a.comment_count AS commentCount,
+        a.published_at AS publishedAt, a.create_time AS createTime, a.update_time AS updateTime
+    </sql>
+
+    <select id="selectList" parameterType="java.util.Map" resultType="java.util.HashMap">
+        SELECT a.id, a.title, a.summary, a.cover, a.category_id AS categoryId,
+        c.name AS categoryName, a.slug, CAST(a.status AS SIGNED) AS status,
+        CAST(a.is_top AS SIGNED) AS isTop, CAST(a.is_recommend AS SIGNED) AS isRecommend,
+        CAST(a.allow_comment AS SIGNED) AS allowComment,
+        a.view_count AS viewCount, a.like_count AS likeCount, a.comment_count AS commentCount,
+        a.published_at AS publishedAt, a.create_time AS createTime, a.update_time AS updateTime
+        FROM article a
+        LEFT JOIN category c ON c.id = a.category_id
+        <where>
+            <if test="status != null">
+                AND a.status = #{status}
+            </if>
+            <if test="status == null">
+                AND a.status IN (0, 1)
+            </if>
+            <if test="categoryId != null">
+                AND a.category_id = #{categoryId}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (a.title LIKE CONCAT('%', #{keyword}, '%') OR a.summary LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+        ORDER BY a.is_top DESC, a.id DESC
+    </select>
+
+    <select id="selectById" parameterType="java.lang.Long" resultType="java.util.HashMap">
+        SELECT <include refid="articleColumns"/>
+        FROM article a
+        LEFT JOIN category c ON c.id = a.category_id
+        WHERE a.id = #{id}
+    </select>
+
+    <select id="selectTagNames" parameterType="java.lang.Long" resultType="java.lang.String">
+        SELECT t.name FROM tag t
+        INNER JOIN article_tag at ON at.tag_id = t.id
+        WHERE at.article_id = #{articleId}
+        ORDER BY t.id ASC
+    </select>
+
+    <insert id="insert" parameterType="java.util.Map" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO article (title, summary, content, cover, category_id, slug, status,
+                             is_top, is_recommend, allow_comment, published_at)
+        VALUES (#{title}, #{summary}, #{content}, #{cover}, #{categoryId}, #{slug}, #{status},
+                #{isTop}, #{isRecommend}, #{allowComment}, #{publishedAt,jdbcType=TIMESTAMP})
+    </insert>
+
+    <update id="update" parameterType="java.util.Map">
+        UPDATE article
+        SET title = #{title}, summary = #{summary}, content = #{content}, cover = #{cover},
+            category_id = #{categoryId}, slug = #{slug}, status = #{status},
+            is_top = #{isTop}, is_recommend = #{isRecommend}, allow_comment = #{allowComment},
+            published_at = #{publishedAt,jdbcType=TIMESTAMP}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE article
+        SET status = #{status},
+            published_at = CASE WHEN #{status} = 1 AND published_at IS NULL THEN NOW() ELSE published_at END
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateFlags" parameterType="java.util.Map">
+        UPDATE article
+        SET is_top = #{isTop}, is_recommend = #{isRecommend}, allow_comment = #{allowComment}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteArticleTags" parameterType="java.lang.Long">
+        DELETE FROM article_tag WHERE article_id = #{articleId}
+    </delete>
+
+    <insert id="insertTagIgnore">
+        INSERT IGNORE INTO tag (name, slug) VALUES (#{name}, #{slug})
+    </insert>
+
+    <select id="selectTagIdByName" parameterType="java.lang.String" resultType="java.lang.Long">
+        SELECT id FROM tag WHERE name = #{name} LIMIT 1
+    </select>
+
+    <insert id="insertArticleTag">
+        INSERT IGNORE INTO article_tag (article_id, tag_id) VALUES (#{articleId}, #{tagId})
+    </insert>
+
+    <delete id="deleteVersionsByArticleId" parameterType="java.lang.Long">
+        DELETE FROM article_version WHERE article_id = #{articleId}
+    </delete>
+
+    <delete id="deleteCommentsByArticleId" parameterType="java.lang.Long">
+        DELETE FROM comment WHERE article_id = #{articleId}
+    </delete>
+
+    <delete id="purge" parameterType="java.lang.Long">
+        DELETE FROM article WHERE id = #{id}
+    </delete>
+
+    <select id="selectExportList" resultType="java.util.HashMap">
+        SELECT title, summary, content, cover, slug, CAST(status AS SIGNED) AS status
+        FROM article ORDER BY id ASC
+    </select>
+
+    <select id="selectVersions" parameterType="java.lang.Long" resultType="java.util.HashMap">
+        SELECT id, article_id AS articleId, version, title, summary, content, create_time AS createTime
+        FROM article_version WHERE article_id = #{articleId} ORDER BY version DESC
+    </select>
+
+    <select id="selectMaxVersion" parameterType="java.lang.Long" resultType="int">
+        SELECT COALESCE(MAX(version), 0) FROM article_version WHERE article_id = #{articleId}
+    </select>
+
+    <insert id="insertVersion" parameterType="java.util.Map" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO article_version (article_id, version, title, summary, content)
+        VALUES (#{articleId}, #{version}, #{title}, #{summary}, #{content})
+    </insert>
+
+    <select id="selectVersionById" parameterType="java.lang.Long" resultType="java.util.HashMap">
+        SELECT id, article_id AS articleId, version, title, summary, content, create_time AS createTime
+        FROM article_version WHERE id = #{versionId}
+    </select>
+
+    <update id="rollbackArticle" parameterType="java.util.Map">
+        UPDATE article SET title = #{title}, summary = #{summary}, content = #{content}
+        WHERE id = #{articleId}
+    </update>
+</mapper>

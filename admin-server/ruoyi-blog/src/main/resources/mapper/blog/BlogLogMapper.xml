@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.blog.mapper.BlogLogMapper">
+
+    <select id="selectLoginLogs" parameterType="java.util.Map" resultType="java.util.HashMap">
+        SELECT id, username, ip, ua, CAST(status AS SIGNED) AS status, message, create_time AS createTime
+        FROM login_log
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (username LIKE CONCAT('%', #{keyword}, '%') OR message LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+        ORDER BY id DESC
+    </select>
+
+    <select id="selectOperationLogs" parameterType="java.util.Map" resultType="java.util.HashMap">
+        SELECT id, operator, operation, module, detail, ip, create_time AS createTime
+        FROM operation_log
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (operator LIKE CONCAT('%', #{keyword}, '%') OR operation LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+        ORDER BY id DESC
+    </select>
+
+    <select id="selectVisitLogs" parameterType="java.util.Map" resultType="java.util.HashMap">
+        SELECT v.id, v.article_id AS articleId, a.title AS articleTitle, v.referer,
+        v.ua, v.create_time AS createTime
+        FROM visit_log v
+        LEFT JOIN article a ON a.id = v.article_id
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (a.title LIKE CONCAT('%', #{keyword}, '%') OR v.referer LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+        ORDER BY v.id DESC
+    </select>
+
+    <select id="selectAccessLogs" parameterType="java.util.Map" resultType="java.util.HashMap">
+        SELECT id, path, ua, create_time AS createTime
+        FROM access_log
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND path LIKE CONCAT('%', #{keyword}, '%')
+            </if>
+        </where>
+        ORDER BY id DESC
+    </select>
+</mapper>
