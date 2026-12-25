@@ -17,12 +17,10 @@
       </router-link>
 
       <nav class="nav-desktop">
-        <router-link to="/">首页</router-link>
-        <router-link to="/articles">文章</router-link>
-        <router-link to="/categories">分类</router-link>
-        <router-link to="/archive">归档</router-link>
-        <router-link to="/search">搜索</router-link>
-        <router-link to="/about">关于</router-link>
+        <template v-for="item in navItems" :key="item.path">
+          <a v-if="item.path.startsWith('http')" :href="item.path" target="_blank" rel="noopener">{{ item.title }}</a>
+          <router-link v-else :to="item.path">{{ item.title }}</router-link>
+        </template>
         <router-link v-if="showAdminEntry" to="/admin/dashboard">后台</router-link>
       </nav>
 
@@ -43,12 +41,10 @@
     <!-- 移动端抽屉导航 -->
     <el-drawer v-model="drawerVisible" title="导航" direction="rtl" size="260px">
       <div class="drawer-links">
-        <router-link to="/" @click="drawerVisible = false">首页</router-link>
-        <router-link to="/articles" @click="drawerVisible = false">文章</router-link>
-        <router-link to="/categories" @click="drawerVisible = false">分类</router-link>
-        <router-link to="/archive" @click="drawerVisible = false">归档</router-link>
-        <router-link to="/search" @click="drawerVisible = false">搜索</router-link>
-        <router-link to="/about" @click="drawerVisible = false">关于</router-link>
+        <template v-for="item in navItems" :key="item.path">
+          <a v-if="item.path.startsWith('http')" :href="item.path" target="_blank" rel="noopener" @click="drawerVisible = false">{{ item.title }}</a>
+          <router-link v-else :to="item.path" @click="drawerVisible = false">{{ item.title }}</router-link>
+        </template>
         <router-link v-if="showAdminEntry" to="/admin/dashboard" @click="drawerVisible = false">后台</router-link>
       </div>
     </el-drawer>
@@ -83,6 +79,7 @@ import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAppStore } from '@/store/app'
 import { useUserStore } from '@/store/user'
+import { getSiteConfigs } from '@/api/portalApi'
 import { startParticles } from '@/utils/particles'
 import { startScrollReveal } from '@/utils/scrollReveal'
 import { startClickParticles } from '@/utils/clickParticles'
@@ -105,6 +102,37 @@ let perfGovernor = null
 let stopPrefetch = null
 
 const isAdminRoute = computed(() => route.path.startsWith('/admin'))
+
+/** 默认导航项，后台未配置或配置损坏时使用 */
+const DEFAULT_NAV = [
+  { title: '首页', path: '/', visible: true },
+  { title: '文章', path: '/articles', visible: true },
+  { title: '分类', path: '/categories', visible: true },
+  { title: '归档', path: '/archive', visible: true },
+  { title: '搜索', path: '/search', visible: true },
+  { title: '关于', path: '/about', visible: true }
+]
+
+/** 解析后台下发的导航配置，兼容旧版「标题=路径」文本格式 */
+function parseNavItems(raw) {
+  if (!raw) return DEFAULT_NAV
+  try {
+    const list = JSON.parse(raw)
+    if (Array.isArray(list) && list.length) {
+      return list.filter((item) => item?.title && item?.path && item.visible !== false)
+    }
+  } catch (e) {
+    const lines = String(raw).split(/\r?\n/)
+    const list = lines.map((line) => {
+      const idx = line.indexOf('=')
+      return idx > 0 ? { title: line.slice(0, idx).trim(), path: line.slice(idx + 1).trim(), visible: true } : null
+    }).filter((item) => item && item.title && item.path)
+    if (list.length) return list
+  }
+  return DEFAULT_NAV
+}
+
+const navItems = computed(() => parseNavItems(appStore.siteConfig.navigation))
 
 /** 启动前台粒子背景、滚动渐显与点击特效，按设备档位自适应 */
 function startEffects() {
@@ -130,6 +158,9 @@ onMounted(() => {
   })
   stopPrefetch = installRoutePrefetch(router)
   if (!isAdminRoute.value) startEffects()
+  getSiteConfigs().then((res) => {
+    if (res?.code == 1) appStore.setSiteConfig(res.data || {})
+  }).catch(() => {})
 })
 
 onUnmounted(() => {

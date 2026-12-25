@@ -41,7 +41,9 @@ INSERT INTO sys_menu (menu_id, menu_name, parent_id, order_num, path, component,
 (4200, '实名审核',     3000, 12, 'identity',     'blog/identity/index',       '', 'BlogIdentity',     1, 0, 'C', '0', '0', 'blog:identity:list',     'validCode',     'admin', NOW(), '实名认证审核与证件查看'),
 (4300, '敏感词管理',   3000, 13, 'sensitive',    'blog/sensitiveWord/index',  '', 'BlogSensitiveWord',1, 0, 'C', '0', '0', 'blog:sensitive:list',    'lock',          'admin', NOW(), '评论敏感词维护'),
 (4400, '博客站点设置', 3000, 14, 'siteConfig',   'blog/config/index',         '', 'BlogConfig',       1, 0, 'C', '0', '0', 'blog:config:list',       'system',        'admin', NOW(), '博客站点参数设置'),
-(4500, '博客日志',     3000, 15, 'blogLog',      'blog/log/index',            '', 'BlogLog',          1, 0, 'C', '0', '0', 'blog:log:list',          'log',           'admin', NOW(), '博客门户业务日志');
+(4500, '博客日志',     3000, 15, 'blogLog',      'blog/log/index',            '', 'BlogLog',          1, 0, 'C', '0', '0', 'blog:log:list',          'log',           'admin', NOW(), '博客门户业务日志'),
+(4550, '登录地点地图', 3000, 16, 'loginMap',     'blog/loginMap/index',       '', 'BlogLoginMap',     1, 0, 'C', '0', '0', 'blog:loginMap:list',     'international', 'admin', NOW(), '登录 IP 省市分布天地图'),
+(4560, '前台导航菜单', 3000, 17, 'navigation',   'blog/navigation/index',     '', 'BlogNavigation',   1, 0, 'C', '0', '0', 'blog:navigation:list',   'guide',         'admin', NOW(), '配置博客门户前台顶部导航');
 
 -- 按钮权限：文章管理 (3200)
 INSERT INTO sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, remark) VALUES
@@ -123,3 +125,7 @@ INSERT INTO sys_menu (menu_id, menu_name, parent_id, order_num, path, component,
 -- 按钮权限：博客站点设置 (4400)
 INSERT INTO sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, remark) VALUES
 (4401, '站点配置保存', 4400, 1, '', NULL, '', '', 1, 0, 'F', '0', '0', 'blog:config:edit', '#', 'admin', NOW(), '');
+
+-- 按钮权限：前台导航菜单 (4560)
+INSERT INTO sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, remark) VALUES
+(4561, '导航菜单保存', 4560, 1, '', NULL, '', '', 1, 0, 'F', '0', '0', 'blog:navigation:edit', '#', 'admin', NOW(), '');

@@ -40,3 +40,31 @@ export function saveSiteConfigs(data) {
 export function getBlogLogs(params) {
   return request.get('/blog/log/list', { params })
 }
+
+/**
+ * 查询登录地点分布（天地图 Key 与 IP 定位明细）
+ * @returns {Promise} data 含 configured、mapKey、items
+ * @example getLoginLocations().then((res) => console.log(res.data))
+ */
+export function getLoginLocations() {
+  return request.get('/blog/loginLocation/list')
+}
+
+/**
+ * 查询博客门户前台导航菜单
+ * @returns {Promise} data 为导航项数组
+ * @example getNavigation().then((res) => console.log(res.data))
+ */
+export function getNavigation() {
+  return request.get('/blog/config/navigation')
+}
+
+/**
+ * 保存博客门户前台导航菜单
+ * @param {Array} items 导航项数组（title、path、visible）
+ * @returns {Promise} 保存结果
+ * @example saveNavigation([{ title: '首页', path: '/', visible: true }])
+ */
+export function saveNavigation(items) {
+  return request.put('/blog/config/navigation', items)
+}

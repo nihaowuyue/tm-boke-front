@@ -29,7 +29,7 @@ public class PortalService {
 
     /** 允许未登录公开读取的站点配置键，防止 smtpPassword 等敏感配置外泄 */
     private static final List<String> PUBLIC_CONFIG_KEYS = Arrays.asList(
-            "name", "logo", "icp", "description", "keywords", "rss", "privacy",
+            "name", "logo", "icp", "description", "keywords", "rss", "privacy", "navigation",
             "commentEnabled", "registerEnabled", "maintenance");
 
     /** 展示型内容允许的类型，防止按 type 查询任意内容 */

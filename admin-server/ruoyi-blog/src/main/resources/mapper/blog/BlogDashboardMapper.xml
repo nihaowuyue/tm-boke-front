@@ -19,7 +19,7 @@
         SELECT DATE_FORMAT(create_time, '%Y-%m-%d') AS day, COUNT(*) AS count
         FROM visit_log
         WHERE create_time &gt;= DATE_SUB(CURDATE(), INTERVAL 6 DAY)
-        GROUP BY DATE(create_time)
-        ORDER BY DATE(create_time) ASC
+        GROUP BY DATE_FORMAT(create_time, '%Y-%m-%d')
+        ORDER BY day ASC
     </select>
 </mapper>

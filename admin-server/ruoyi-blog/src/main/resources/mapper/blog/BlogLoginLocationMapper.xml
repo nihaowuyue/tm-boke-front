@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.blog.mapper.BlogLoginLocationMapper">
+
+    <select id="selectLoginIpStats" resultType="java.util.HashMap">
+        SELECT ip,
+               MAX(username) AS username,
+               COUNT(*) AS loginCount,
+               DATE_FORMAT(MAX(create_time), '%Y-%m-%d %H:%i:%s') AS lastLoginTime,
+               MAX(ua) AS ua
+        FROM login_log
+        WHERE ip IS NOT NULL AND ip != ''
+        GROUP BY ip
+        ORDER BY lastLoginTime DESC
+        LIMIT 100
+    </select>
+
+</mapper>
