@@ -20,6 +20,7 @@ function splitVendor(id) {
   if (id.includes('highlight.js')) return 'vendor-highlight'
   if (id.includes('marked') || id.includes('dompurify')) return 'vendor-markdown'
   if (id.includes('jsencrypt') || id.includes('crypto-js')) return 'vendor-crypto'
+  if (id.includes('lunar-javascript')) return 'vendor-almanac'
   if (id.includes('@vue') || id.includes('vue-router') || id.includes('pinia')) return 'vendor-vue'
   return 'vendor-misc'
 }

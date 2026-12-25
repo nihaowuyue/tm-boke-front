@@ -27,6 +27,8 @@
       <HeaderClockWeather class="header-clock-weather" />
 
       <div class="header-actions">
+        <el-button text class="icon-action game-action" title="轻趣游戏厅" @click="router.push('/games')">🎮</el-button>
+        <el-button text class="icon-action calendar-action" title="天机历 · 黄历命理" @click="router.push('/calendar')">☷</el-button>
         <el-button text class="icon-action" title="搜索" @click="goSearch">⌕</el-button>
         <el-button text class="icon-action theme-toggle" :title="appStore.darkMode ? '切换亮色' : '切换暗色'" @click="appStore.toggleDarkMode()">
           <span class="theme-symbol">{{ appStore.darkMode ? '☀' : '☾' }}</span>
@@ -45,6 +47,8 @@
           <router-link v-else :to="item.path" @click="drawerVisible = false">{{ item.title }}</router-link>
         </template>
         <router-link v-if="showAdminEntry" to="/admin/dashboard" @click="drawerVisible = false">后台</router-link>
+        <router-link to="/calendar" @click="drawerVisible = false">☷ 天机历</router-link>
+        <router-link to="/games" @click="drawerVisible = false">🎮 小游戏</router-link>
       </div>
     </el-drawer>
 
@@ -69,10 +73,10 @@
 <script setup>
 /**
  * @file 全局布局
- * @desc 导航、头部时间天气、移动端抽屉、明暗主题切换、阅读进度、页脚、回到顶部
+ * @desc 导航、头部时间天气与天机历/游戏厅入口、移动端抽屉、明暗主题切换、阅读进度、页脚、回到顶部
  * @author WorkBuddy
  * @create 2026-12-10
- * @version 1.1.0
+ * @version 1.3.0
  */
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -369,6 +373,18 @@ function backToTop() {
   color: var(--blog-text-secondary);
 }
 
+.calendar-action {
+  font-size: 20px;
+  background: linear-gradient(120deg, #c99a4b, #ffe6ae 50%, #d8ab60);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.game-action {
+  font-size: 17px;
+}
+
 .theme-toggle {
   border: 1px solid var(--blog-border);
   border-radius: 50%;
@@ -490,6 +506,11 @@ function backToTop() {
 
   .menu-action {
     display: inline-flex;
+  }
+
+  .calendar-action,
+  .game-action {
+    display: none;
   }
 
   .back-top {
