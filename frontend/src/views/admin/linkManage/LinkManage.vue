@@ -25,7 +25,7 @@
       <el-form ref="formRef" :model="form" :rules="rules" label-position="top">
         <el-form-item label="站点名称" prop="name"><el-input v-model="form.name" /></el-form-item>
         <el-form-item label="站点地址" prop="url"><el-input v-model="form.url" placeholder="https://" /></el-form-item>
-        <el-form-item label="Logo"><el-input v-model="form.logo" /></el-form-item>
+        <el-form-item label="站点 Logo"><ImageUploadField v-model="form.logo" label="友链 Logo" shape="circle" /></el-form-item>
         <el-form-item label="描述"><el-input v-model="form.description" type="textarea" :rows="2" /></el-form-item>
         <el-form-item label="排序"><el-input-number v-model="form.sort" :min="0" /></el-form-item>
         <el-form-item label="审核通过"><el-switch v-model="form.approved" /></el-form-item>
@@ -52,6 +52,7 @@ import { ElMessage } from 'element-plus'
 import { createLink, deleteLink, getLinksAdmin, updateLink } from '@/api/manageApi'
 import BaseSearch from '@/components/BaseSearch.vue'
 import BaseConfirmDialog from '@/components/BaseConfirmDialog.vue'
+import ImageUploadField from '@/components/ImageUploadField.vue'
 
 const list = ref([])
 const loading = ref(false)

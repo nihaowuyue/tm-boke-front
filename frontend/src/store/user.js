@@ -162,6 +162,24 @@ export const useUserStore = defineStore('user', () => {
     }).catch(() => false)
   }
 
+  /**
+   * 静默向后端核实当前角色与资料，不弹错误提示，用于前台管理入口显隐
+   * @returns {Promise<boolean>} 是否核实成功
+   * @example userStore.verifyProfile().then((ok) => {})
+   */
+  function verifyProfile() {
+    return fetchProfile().then((res) => {
+      if (res?.code != 1) return false
+      userInfo.value = res.data || null
+      profileVerified.value = true
+      setSavedUserInfo(userInfo.value)
+      return true
+    }).catch(() => false)
+  }
+
+  /** 是否已经由后端核实为管理员，入口显隐与路由守卫统一使用此判断 */
+  const verifiedAdmin = computed(() => profileVerified.value && userInfo.value?.role === 'ADMIN')
+
   return {
     userInfo,
     token,
@@ -169,11 +187,13 @@ export const useUserStore = defineStore('user', () => {
     profileVerified,
     isLogin,
     isAdmin,
+    verifiedAdmin,
     lockedInfo,
     login,
     register,
     logout,
     loadProfile,
+    verifyProfile,
     clearAuth
   }
 })

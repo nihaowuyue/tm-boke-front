@@ -1,14 +1,14 @@
 <template>
   <div class="feature-page">
     <h1 class="page-title">身份证 OCR 提交</h1>
-    <p class="page-desc">填写正反面图片地址并执行识别，识别结果回填后由用户确认再提交审核。</p>
+    <p class="page-desc">上传身份证正反面照片并执行识别，识别结果回填后由用户确认再提交审核。</p>
     <div class="glass-card form-box">
       <el-form ref="formRef" :model="form" :rules="rules" label-position="top">
-        <el-form-item label="身份证正面图片地址" prop="frontImage">
-          <el-input v-model="form.frontImage" placeholder="https://..." />
+        <el-form-item label="身份证正面" prop="frontImage">
+          <ImageUploadField v-model="form.frontImage" label="身份证正面" shape="idcard" />
         </el-form-item>
-        <el-form-item label="身份证反面图片地址" prop="backImage">
-          <el-input v-model="form.backImage" placeholder="https://..." />
+        <el-form-item label="身份证反面" prop="backImage">
+          <ImageUploadField v-model="form.backImage" label="身份证反面" shape="idcard" />
         </el-form-item>
         <el-form-item>
           <el-button :loading="ocrLoading" @click="handleOcr">执行 OCR 识别</el-button>
@@ -38,6 +38,7 @@ import { computed, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { recognizeOcr, submitIdentity } from '@/api/accountApi'
+import ImageUploadField from '@/components/ImageUploadField.vue'
 
 const router = useRouter()
 const formRef = ref(null)
@@ -46,8 +47,8 @@ const submitting = ref(false)
 const confidence = ref(100)
 const form = reactive({ frontImage: '', backImage: '', realName: '', idCard: '' })
 const rules = {
-  frontImage: [{ required: true, message: '请填写正面图片地址', trigger: 'blur' }],
-  backImage: [{ required: true, message: '请填写反面图片地址', trigger: 'blur' }],
+  frontImage: [{ required: true, message: '请上传身份证正面照片', trigger: 'change' }],
+  backImage: [{ required: true, message: '请上传身份证反面照片', trigger: 'change' }],
   realName: [{ required: true, message: '请输入真实姓名', trigger: 'blur' }],
   idCard: [{ required: true, message: '请输入身份证号', trigger: 'blur' }]
 }
@@ -58,7 +59,7 @@ const lowConfidence = computed(() => confidence.value < 90)
 /** 调用 OCR 并回填结果 */
 function handleOcr() {
   if (!form.frontImage || !form.backImage) {
-    ElMessage.warning('请先填写正反面图片地址')
+    ElMessage.warning('请先上传身份证正反面照片')
     return
   }
   ocrLoading.value = true

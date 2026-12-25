@@ -37,14 +37,14 @@ export function setupRouterGuard(router) {
       next({ path: LOGIN_PATH, query: { redirect: to.fullPath } })
       return
     }
-    if (to.meta.requiresAdmin) {
+    if (to.meta.requiresAdmin || to.path.startsWith('/admin')) {
       // 后台角色必须向后端核实一次，不信任 localStorage 里可被篡改的 role 字段
-      if (userStore.profileVerified && userStore.isAdmin) {
+      if (userStore.verifiedAdmin) {
         next()
         return
       }
-      userStore.loadProfile().then((loaded) => {
-        if (loaded && useUserStore().isAdmin) {
+      userStore.verifyProfile().then((loaded) => {
+        if (loaded && useUserStore().verifiedAdmin) {
           next()
           return
         }

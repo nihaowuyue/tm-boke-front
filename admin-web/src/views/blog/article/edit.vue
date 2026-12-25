@@ -83,11 +83,7 @@
               <el-input v-model="form.slug" placeholder="英文或拼音标识（选填）" />
             </el-form-item>
             <el-form-item label="文章封面">
-              <el-input v-model="form.cover" placeholder="封面图片 URL" />
-              <el-upload :show-file-list="false" accept="image/jpeg,image/png,image/gif,image/webp" :http-request="handleCoverUpload" class="cover-upload">
-                <el-button icon="Upload" v-hasPermi="['blog:upload:image']">上传封面图</el-button>
-              </el-upload>
-              <el-image v-if="form.cover" :src="form.cover" fit="cover" class="cover-preview" :preview-src-list="[form.cover]" preview-teleported />
+              <BlogImageUpload v-model="form.cover" label="文章封面" :has-perm="checkPermi(['blog:upload:image'])" />
             </el-form-item>
             <el-form-item label="置顶">
               <el-switch v-model="form.isTop" :active-value="1" :inactive-value="0" />
@@ -153,6 +149,8 @@ import {
   validateBlogImage
 } from '@/api/blog/article'
 import { getAllCategories, getAllTags } from '@/api/blog/taxonomy'
+import BlogImageUpload from '@/components/BlogImageUpload'
+import { checkPermi } from '@/utils/permission'
 
 const { proxy } = getCurrentInstance()
 const route = useRoute()
@@ -310,18 +308,6 @@ function flushUploadBatch() {
       .join('')
     if (urls) insertAtCursor(urls)
   })
-}
-
-/**
- * 封面图上传
- * @param {object} options el-upload http-request 参数
- * @returns {void}
- */
-function handleCoverUpload(options) {
-  uploadSingleImage(options.file).then((url) => {
-    form.cover = url
-    proxy.$modal.msgSuccess('封面上传成功')
-  }).catch(() => {})
 }
 
 /**
@@ -596,15 +582,6 @@ onUnmounted(() => {
 }
 .full-width {
   width: 100%;
-}
-.cover-upload {
-  margin-top: 8px;
-}
-.cover-preview {
-  margin-top: 10px;
-  width: 100%;
-  height: 140px;
-  border-radius: 4px;
 }
 .version-tip {
   margin: 0 0 12px;

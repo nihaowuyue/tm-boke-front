@@ -5,7 +5,7 @@
     <div class="glass-card form-box">
       <el-form label-position="top">
         <el-form-item label="站点名称"><el-input v-model="form.name" /></el-form-item>
-        <el-form-item label="Logo 地址"><el-input v-model="form.logo" placeholder="https://..." /></el-form-item>
+        <el-form-item label="站点 Logo"><ImageUploadField v-model="form.logo" label="站点 Logo" shape="circle" /></el-form-item>
         <el-form-item label="备案号"><el-input v-model="form.icp" /></el-form-item>
         <el-form-item label="站点描述"><el-input v-model="form.description" type="textarea" :rows="3" /></el-form-item>
         <el-form-item label="关键词"><el-input v-model="form.keywords" /></el-form-item>
@@ -26,6 +26,7 @@
 import { onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { getConfigsAdmin, saveConfigs } from '@/api/manageApi'
+import ImageUploadField from '@/components/ImageUploadField.vue'
 import { useAppStore } from '@/store/app'
 
 const appStore = useAppStore()
@@ -46,7 +47,7 @@ function handleSave() {
   saving.value = true
   saveConfigs({ ...form }).then((res) => {
     if (res?.code != 1) { ElMessage.error(res?.message || res?.msg || '保存失败'); return }
-    appStore.setSiteConfig({ name: form.name, icp: form.icp })
+    appStore.setSiteConfig({ name: form.name, logo: form.logo, icp: form.icp })
     ElMessage.success('配置已保存')
   }).catch(() => { ElMessage.error('保存失败') }).finally(() => { saving.value = false })
 }

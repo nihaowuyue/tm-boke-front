@@ -62,12 +62,7 @@
           <el-input v-model="form.url" placeholder="https://..." />
         </el-form-item>
         <el-form-item label="Logo 图标">
-          <div class="logo-row">
-            <el-input v-model="form.logo" placeholder="图片 URL 或点击右侧上传" />
-            <el-upload :show-file-list="false" accept="image/jpeg,image/png,image/gif,image/webp" :http-request="handleUploadLogo">
-              <el-button icon="Upload" v-hasPermi="['blog:upload:image']">上传</el-button>
-            </el-upload>
-          </div>
+          <BlogImageUpload v-model="form.logo" label="友链 Logo" shape="circle" :has-perm="checkPermi(['blog:upload:image'])" />
         </el-form-item>
         <el-form-item label="站点描述">
           <el-input v-model="form.description" type="textarea" :rows="3" />
@@ -99,7 +94,8 @@
  * @version 1.0.0
  */
 import { getLinkList, addLink, updateLink, deleteLink } from '@/api/blog/operation'
-import { uploadBlogImage, validateBlogImage } from '@/api/blog/article'
+import BlogImageUpload from '@/components/BlogImageUpload'
+import { checkPermi } from '@/utils/permission'
 
 const { proxy } = getCurrentInstance()
 const loading = ref(false)
@@ -155,23 +151,6 @@ function handleEdit(row) {
   open.value = true
 }
 
-/**
- * 上传友链 Logo 图片
- * @param {object} options el-upload 参数
- * @returns {void}
- */
-function handleUploadLogo(options) {
-  const errorMsg = validateBlogImage(options.file)
-  if (errorMsg) {
-    proxy.$modal.msgError(errorMsg)
-    return
-  }
-  uploadBlogImage(options.file).then((res) => {
-    form.logo = res.data?.url || ''
-    proxy.$modal.msgSuccess('Logo 上传成功')
-  }).catch(() => {})
-}
-
 /** 保存友链 */
 function submitForm() {
   formRef.value.validate((valid) => {
@@ -215,10 +194,5 @@ onMounted(getList)
   width: 36px;
   height: 36px;
   border-radius: 4px;
-}
-.logo-row {
-  width: 100%;
-  display: flex;
-  gap: 8px;
 }
 </style>

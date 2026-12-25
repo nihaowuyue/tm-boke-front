@@ -59,20 +59,7 @@
       </el-form-item>
 
       <el-form-item label="封面">
-        <div class="cover-field">
-          <el-input v-model="form.cover" placeholder="图片地址，可直接上传封面" />
-          <el-upload
-            ref="coverUploadRef"
-            action="#"
-            accept="image/jpeg,image/png,image/gif,image/webp"
-            :auto-upload="false"
-            :show-file-list="false"
-            :on-change="handleCoverChange"
-          >
-            <el-button :loading="coverUploading">上传封面</el-button>
-          </el-upload>
-        </div>
-        <img v-if="form.cover" class="cover-preview" :src="form.cover" alt="封面预览" />
+        <ImageUploadField v-model="form.cover" label="文章封面" />
       </el-form-item>
 
       <el-form-item label="分类">
@@ -177,6 +164,7 @@ import { formatDate } from '@/utils/format'
 import BaseTagSelector from '@/components/BaseTagSelector.vue'
 import BaseConfirmDialog from '@/components/BaseConfirmDialog.vue'
 import BaseEmptyState from '@/components/BaseEmptyState.vue'
+import ImageUploadField from '@/components/ImageUploadField.vue'
 
 /** 本地草稿自动保存间隔（毫秒） */
 const DRAFT_SAVE_INTERVAL = 3000
@@ -207,9 +195,7 @@ const form = reactive({
 // 图片上传与编辑器预览
 const contentInputRef = ref(null)
 const contentImageUploadRef = ref(null)
-const coverUploadRef = ref(null)
 const imageUploading = ref(false)
-const coverUploading = ref(false)
 const previewEnabled = ref(false)
 
 // 本地草稿状态
@@ -380,19 +366,6 @@ function insertImageMarkdown(fileName, url) {
   const start = textarea.selectionStart
   const end = textarea.selectionEnd
   form.content = form.content.slice(0, start) + snippet + form.content.slice(end)
-}
-
-/** 上传封面图片 */
-function handleCoverChange(uploadFile) {
-  coverUploadRef.value?.clearFiles()
-  const file = uploadFile?.raw
-  if (!file) return
-  coverUploading.value = true
-  doUploadImage(file, '封面上传成功').then((url) => {
-    if (url) form.cover = url
-  }).finally(() => {
-    coverUploading.value = false
-  })
 }
 
 /** 读取本地草稿供用户确认恢复 */
@@ -627,22 +600,6 @@ function previewArticle() {
   word-break: break-word;
 }
 
-.cover-field {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.cover-preview {
-  display: block;
-  width: 220px;
-  max-height: 130px;
-  object-fit: cover;
-  margin-top: 10px;
-  border-radius: 6px;
-  border: 1px solid var(--blog-border);
-}
 
 .action-bar {
   width: 100%;

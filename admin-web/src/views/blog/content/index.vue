@@ -66,12 +66,7 @@
           <el-input v-model="form.content" type="textarea" :rows="4" placeholder="正文描述或摘要" />
         </el-form-item>
         <el-form-item label="展示图片">
-          <div class="image-row">
-            <el-input v-model="form.imageUrl" placeholder="图片 URL 或点击右侧上传" />
-            <el-upload :show-file-list="false" accept="image/jpeg,image/png,image/gif,image/webp" :http-request="handleUploadImage">
-              <el-button icon="Picture" v-hasPermi="['blog:upload:image']">上传</el-button>
-            </el-upload>
-          </div>
+          <BlogImageUpload v-model="form.imageUrl" label="展示图片" :has-perm="checkPermi(['blog:upload:image'])" />
         </el-form-item>
         <el-form-item label="跳转链接">
           <el-input v-model="form.linkUrl" placeholder="点击卡片跳转的外部或内部链接（可选）" />
@@ -100,7 +95,8 @@
  * @version 1.0.0
  */
 import { getContentList, addContent, updateContent, deleteContent } from '@/api/blog/operation'
-import { uploadBlogImage, validateBlogImage } from '@/api/blog/article'
+import BlogImageUpload from '@/components/BlogImageUpload'
+import { checkPermi } from '@/utils/permission'
 
 const { proxy } = getCurrentInstance()
 const activeType = ref('moment')
@@ -179,23 +175,6 @@ function handleEdit(row) {
   open.value = true
 }
 
-/**
- * 上传展示图片并回填 URL
- * @param {object} options el-upload 参数
- * @returns {void}
- */
-function handleUploadImage(options) {
-  const errorMsg = validateBlogImage(options.file)
-  if (errorMsg) {
-    proxy.$modal.msgError(errorMsg)
-    return
-  }
-  uploadBlogImage(options.file).then((res) => {
-    form.imageUrl = res.data?.url || ''
-    proxy.$modal.msgSuccess('图片上传成功')
-  }).catch(() => {})
-}
-
 /** 保存展示内容 */
 function submitForm() {
   formRef.value.validate((valid) => {
@@ -236,10 +215,5 @@ onMounted(getList)
   width: 56px;
   height: 36px;
   border-radius: 4px;
-}
-.image-row {
-  width: 100%;
-  display: flex;
-  gap: 8px;
 }
 </style>

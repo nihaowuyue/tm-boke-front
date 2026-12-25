@@ -20,7 +20,7 @@
             <strong>{{ userStore.userInfo?.nickname || userStore.userInfo?.username || '博客用户' }}</strong>
             <span>@{{ userStore.userInfo?.username || 'user' }}</span>
           </div>
-          <span class="role-badge" :class="{ 'role-badge--admin': userStore.isAdmin }">{{ userStore.isAdmin ? 'ADMIN' : 'MEMBER' }}</span>
+          <span class="role-badge" :class="{ 'role-badge--admin': userStore.verifiedAdmin }">{{ userStore.verifiedAdmin ? 'ADMIN' : 'MEMBER' }}</span>
         </div>
 
         <div class="menu-grid">
@@ -34,59 +34,28 @@
             <span class="menu-icon">{{ appStore.darkMode ? '☀' : '☾' }}</span>
             <span>{{ appStore.darkMode ? '亮色模式' : '暗色模式' }}</span>
           </button>
-          <button v-if="userStore.isAdmin" type="button" class="menu-item menu-item--admin" @click="go('/admin/dashboard')">
+          <button v-if="userStore.verifiedAdmin" type="button" class="menu-item menu-item--admin" @click="go('/admin/dashboard')">
             <span class="menu-icon">⚡</span><span>后台管理</span>
           </button>
         </div>
 
+        <button type="button" class="center-link" @click="go('/user/profile')">进入个人空间 <span>→</span></button>
         <button type="button" class="logout-btn" @click="handleLogout"><span>⇥</span><span>退出登录</span></button>
       </div>
     </transition>
 
-    <el-dialog v-model="profileOpen" title="个人资料" width="460px" append-to-body align-center>
-      <div class="dialog-avatar-row">
-        <div class="dialog-avatar">
-          <img v-if="profileForm.avatar" :src="profileForm.avatar" alt="" />
-          <span v-else>{{ avatarInitial }}</span>
-        </div>
-        <div class="dialog-upload">
-          <el-upload ref="avatarUploadRef" action="#" accept="image/jpeg,image/png,image/gif,image/webp"
-            :auto-upload="false" :show-file-list="false" :on-change="handleAvatarChange">
-            <el-button :loading="avatarUploading">上传新头像</el-button>
-          </el-upload>
-          <p class="dialog-tip">支持 jpg/png/gif/webp，最大 5MB</p>
-        </div>
-      </div>
-      <el-form :model="profileForm" label-position="top">
-        <el-form-item label="昵称">
-          <el-input v-model="profileForm.nickname" maxlength="32" placeholder="请输入昵称" />
-        </el-form-item>
-        <el-form-item label="头像地址">
-          <el-input v-model="profileForm.avatar" placeholder="或粘贴图片地址" />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="profileOpen = false">取消</el-button>
-        <el-button type="primary" :loading="saving" @click="saveProfile">保存资料</el-button>
+    <el-dialog v-model="profileOpen" width="540px" append-to-body align-center destroy-on-close class="account-dialog">
+      <template #header>
+        <div class="dialog-title"><span class="dialog-title-icon">✎</span><span>个人资料</span></div>
       </template>
+      <ProfileEditor v-if="profileOpen" compact @saved="profileOpen = false" @cancel="profileOpen = false" />
     </el-dialog>
 
-    <el-dialog v-model="passwordOpen" title="修改密码" width="440px" append-to-body align-center>
-      <el-form :model="pwdForm" label-position="top">
-        <el-form-item label="原密码">
-          <el-input v-model="pwdForm.oldPassword" type="password" show-password placeholder="请输入原密码" />
-        </el-form-item>
-        <el-form-item label="新密码">
-          <el-input v-model="pwdForm.newPassword" type="password" show-password placeholder="不少于 6 位" />
-        </el-form-item>
-        <el-form-item label="确认新密码">
-          <el-input v-model="pwdForm.confirmPassword" type="password" show-password placeholder="再次输入新密码" />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="passwordOpen = false">取消</el-button>
-        <el-button type="primary" :loading="saving" @click="savePassword">确认修改</el-button>
+    <el-dialog v-model="passwordOpen" width="540px" append-to-body align-center destroy-on-close class="account-dialog">
+      <template #header>
+        <div class="dialog-title"><span class="dialog-title-icon">⚿</span><span>修改密码</span></div>
       </template>
+      <PasswordEditor v-if="passwordOpen" compact @saved="passwordOpen = false" @cancel="passwordOpen = false" />
     </el-dialog>
   </div>
 </template>
@@ -94,34 +63,26 @@
 <script setup>
 /**
  * @file 炫酷头像下拉菜单与个人设置模块
- * @desc 渐变光环头像入口，下拉提供资料修改、改密、收藏、评论、会话、实名、主题切换与退出登录
+ * @desc 渐变光环头像入口，下拉提供资料修改、改密、收藏、评论、会话、实名、主题切换与退出登录，管理入口仅后端核实 ADMIN 可见
  * @author WorkBuddy
  * @create 2026-12-25
- * @version 1.0.0
+ * @version 1.1.0
  */
-import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
 import { useAppStore } from '@/store/app'
 import { useUserStore } from '@/store/user'
-import { changePassword, updateProfile } from '@/api/accountApi'
-import { uploadImage, validateImageFile } from '@/api/uploadApi'
-import { encryptPassword } from '@/utils/crypto'
+import ProfileEditor from '@/components/ProfileEditor.vue'
+import PasswordEditor from '@/components/PasswordEditor.vue'
 
 const router = useRouter()
 const appStore = useAppStore()
 const userStore = useUserStore()
 
 const avatarWrap = ref(null)
-const avatarUploadRef = ref(null)
 const menuOpen = ref(false)
 const profileOpen = ref(false)
 const passwordOpen = ref(false)
-const saving = ref(false)
-const avatarUploading = ref(false)
-
-const profileForm = reactive({ nickname: '', avatar: '' })
-const pwdForm = reactive({ oldPassword: '', newPassword: '', confirmPassword: '' })
 
 const avatarInitial = computed(() => {
   const name = userStore.userInfo?.nickname || userStore.userInfo?.username || '✦'
@@ -139,13 +100,8 @@ function handleOutsideClick(event) {
 function openPanel(type) {
   menuOpen.value = false
   if (type === 'profile') {
-    profileForm.nickname = userStore.userInfo?.nickname || ''
-    profileForm.avatar = userStore.userInfo?.avatar || ''
     profileOpen.value = true
   } else {
-    pwdForm.oldPassword = ''
-    pwdForm.newPassword = ''
-    pwdForm.confirmPassword = ''
     passwordOpen.value = true
   }
 }
@@ -154,90 +110,6 @@ function openPanel(type) {
 function go(path) {
   menuOpen.value = false
   router.push(path)
-}
-
-/** 上传头像并回填地址 */
-function handleAvatarChange(uploadFile) {
-  avatarUploadRef.value?.clearFiles()
-  const file = uploadFile?.raw
-  if (!file) return
-  const invalidReason = validateImageFile(file)
-  if (invalidReason) {
-    ElMessage.warning(invalidReason)
-    return
-  }
-  avatarUploading.value = true
-  uploadImage(file).then((res) => {
-    if (res?.code != 1) {
-      ElMessage.error(res?.message || res?.msg || '头像上传失败')
-      return
-    }
-    profileForm.avatar = res.data?.url || ''
-    ElMessage.success('头像已上传，点击保存资料后生效')
-  }).catch(() => {
-    ElMessage.error('头像上传失败，请稍后重试')
-  }).finally(() => {
-    avatarUploading.value = false
-  })
-}
-
-/** 保存个人资料 */
-function saveProfile() {
-  const nickname = profileForm.nickname.trim()
-  if (!nickname) {
-    ElMessage.warning('昵称不能为空')
-    return
-  }
-  saving.value = true
-  updateProfile({ nickname, avatar: profileForm.avatar.trim() }).then((res) => {
-    if (res?.code != 1) {
-      ElMessage.error(res?.message || res?.msg || '保存失败')
-      return
-    }
-    ElMessage.success('个人资料已更新')
-    profileOpen.value = false
-    userStore.loadProfile()
-  }).catch(() => {
-    ElMessage.error('保存失败')
-  }).finally(() => {
-    saving.value = false
-  })
-}
-
-/** 保存新密码（原密码与新密码均 RSA 加密传输） */
-function savePassword() {
-  if (!pwdForm.oldPassword || !pwdForm.newPassword || !pwdForm.confirmPassword) {
-    ElMessage.warning('请填写完整密码信息')
-    return
-  }
-  if (pwdForm.newPassword.length < 6) {
-    ElMessage.warning('新密码不少于 6 位')
-    return
-  }
-  if (pwdForm.newPassword !== pwdForm.confirmPassword) {
-    ElMessage.warning('两次输入的新密码不一致')
-    return
-  }
-  saving.value = true
-  encryptPassword(pwdForm.oldPassword).then((oldCipher) => {
-    return encryptPassword(pwdForm.newPassword).then((newCipher) => {
-      return changePassword({ oldPassword: oldCipher, newPassword: newCipher })
-    })
-  }).then((res) => {
-    if (res?.code != 1) {
-      ElMessage.error(res?.message || res?.msg || '修改密码失败')
-      return
-    }
-    ElMessage.success('密码已修改，下次登录请使用新密码')
-    passwordOpen.value = false
-    pwdForm.oldPassword = ''
-    pwdForm.newPassword = ''
-    pwdForm.confirmPassword = ''
-  }).catch(() => {
-    ElMessage.error('修改密码失败')
-  }).finally(() => {
-    saving.value = false
-  })
 }
 
 /** 退出登录 */
@@ -341,8 +213,7 @@ onUnmounted(() => document.removeEventListener('click', handleOutsideClick))
   background: linear-gradient(120deg, rgba(91, 91, 214, 0.14), rgba(236, 72, 153, 0.1));
 }
 
-.menu-avatar,
-.dialog-avatar {
+.menu-avatar {
   flex: none;
   display: flex;
   align-items: center;
@@ -356,8 +227,7 @@ onUnmounted(() => document.removeEventListener('click', handleOutsideClick))
   overflow: hidden;
 }
 
-.menu-avatar img,
-.dialog-avatar img {
+.menu-avatar img {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -438,13 +308,34 @@ onUnmounted(() => document.removeEventListener('click', handleOutsideClick))
   color: #f59e0b;
 }
 
+.center-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 10px;
+  background: var(--blog-primary-soft);
+  color: var(--blog-primary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s var(--blog-ease);
+}
+
+.center-link:hover {
+  border: 1px solid var(--blog-border-strong);
+}
+
 .logout-btn {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   width: 100%;
-  margin-top: 10px;
+  margin-top: 8px;
   padding: 10px;
   border: none;
   border-radius: 12px;
@@ -461,25 +352,6 @@ onUnmounted(() => document.removeEventListener('click', handleOutsideClick))
   color: #fff;
 }
 
-.dialog-avatar-row {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 18px;
-}
-
-.dialog-avatar {
-  width: 58px;
-  height: 58px;
-  font-size: 22px;
-}
-
-.dialog-tip {
-  margin: 6px 0 0;
-  font-size: 11px;
-  color: var(--blog-text-muted);
-}
-
 .menu-pop-enter-active,
 .menu-pop-leave-active {
   transition: opacity 0.18s var(--blog-ease), transform 0.18s var(--blog-ease);
@@ -493,5 +365,17 @@ onUnmounted(() => document.removeEventListener('click', handleOutsideClick))
 
 @keyframes ring-spin {
   to { transform: rotate(360deg); }
+}
+</style>
+
+<style lang="scss">
+.account-dialog {
+  .el-dialog__header {
+    padding: 18px 24px 8px;
+  }
+
+  .el-dialog__body {
+    padding: 8px 24px 24px;
+  }
 }
 </style>

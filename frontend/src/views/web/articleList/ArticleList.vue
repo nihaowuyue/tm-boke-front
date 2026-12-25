@@ -275,6 +275,8 @@ function buildRouteQuery() {
 
 .article-cover-link {
   flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 12px;
 }
 
 .article-cover,
@@ -283,6 +285,11 @@ function buildRouteQuery() {
   height: 104px;
   object-fit: cover;
   border-radius: 12px;
+  transition: transform 0.5s var(--blog-ease);
+}
+
+.article-card:hover .article-cover {
+  transform: scale(1.08);
 }
 
 .cover-fallback {

@@ -21,7 +21,7 @@ import java.util.Map;
  * @desc 站点公开配置、独立页面、公告友链、点赞收藏、阅读去重上报、留言与展示型内容
  * @author WorkBuddy
  * @create 2026-12-25
- * @version 1.0.0
+ * @version 1.1.0
  */
 @Service
 @Transactional(rollbackFor = Exception.class)
@@ -37,6 +37,9 @@ public class PortalService {
 
     @Autowired
     private Db db;
+
+    @Autowired
+    private SensitiveWordService sensitiveWordService;
 
     /**
      * 获取允许公开访问的站点配置键值表
@@ -222,30 +225,37 @@ public class PortalService {
     }
 
     /**
-     * 查询留言板已通过留言
+     * 查询留言板展示留言，回显时静默过滤敏感词，后台下架的留言不展示
      * @return 留言列表
      * @example portalService.getGuestbook()
      */
     public List<Map<String, Object>> getGuestbook() {
-        return db.list("SELECT * FROM guestbook WHERE status = 1 ORDER BY create_time DESC LIMIT 200");
+        List<Map<String, Object>> list = db.list("SELECT * FROM guestbook WHERE status IN (0, 1) ORDER BY create_time DESC LIMIT 200");
+        for (Map<String, Object> row : list) {
+            Object raw = row.get("content");
+            if (raw != null) {
+                row.put("content", sensitiveWordService.filter(String.valueOf(raw)));
+            }
+        }
+        return list;
     }
 
     /**
-     * 提交留言，默认待审
+     * 提交留言，敏感词静默打码后直接展示，无需人工审核
      * @param userId 登录用户 ID
      * @param body 留言内容（content/parentId）
      * @return 新留言 ID
      * @example portalService.addGuestbook(1L, body)
      */
     public Long addGuestbook(Long userId, Map<String, Object> body) {
-        String content = text(body, "content");
+        String content = sensitiveWordService.filter(text(body, "content"));
         if (content.isEmpty()) {
             throw new BusinessException(ResultCode.PARAM_ERROR, "留言内容不能为空");
         }
         Map<String, Object> user = db.one("SELECT nickname FROM user WHERE id = ?", userId);
         String nickname = user == null || user.get("nickname") == null ? "" : String.valueOf(user.get("nickname"));
         Long parentId = body.get("parentId") == null ? 0L : Long.valueOf(String.valueOf(body.get("parentId")));
-        return db.insert("INSERT INTO guestbook(user_id, nickname, content, parent_id, status) VALUES (?, ?, ?, ?, 0)",
+        return db.insert("INSERT INTO guestbook(user_id, nickname, content, parent_id, status) VALUES (?, ?, ?, ?, 1)",
                 userId, nickname, content, parentId);
     }
 

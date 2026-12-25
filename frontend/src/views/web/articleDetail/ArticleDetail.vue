@@ -2,77 +2,112 @@
   <div class="article-detail-page">
     <BaseSkeleton v-if="loading" :rows="6" />
     <template v-else-if="article">
-      <div class="detail-hero">
-        <div class="detail-aurora" />
-        <span class="detail-category">{{ article.categoryName || '未分类' }}</span>
-        <h1 class="article-title">{{ article.title }}</h1>
-        <div class="article-meta">
-          <span>{{ formatDate(article.publishedAt || article.createTime) }}</span>
-          <span>👁 {{ article.viewCount || 0 }} 阅读</span>
-          <span>💬 {{ article.commentCount || 0 }} 评论</span>
-          <span>♥ {{ article.likeCount || 0 }} 赞</span>
+      <!-- 沉浸式封面 Hero -->
+      <header class="article-hero" :class="{ 'article-hero--cover': article.cover }">
+        <img v-if="article.cover" class="hero-cover-img" :src="article.cover" alt="" />
+        <div class="hero-veil" />
+        <div class="hero-aurora" />
+        <div class="hero-inner">
+          <span class="detail-category">{{ article.categoryName || '未分类' }}</span>
+          <h1 class="article-title">{{ article.title }}</h1>
+          <p v-if="article.summary" class="article-summary">{{ article.summary }}</p>
+          <div class="article-meta">
+            <span>◷ {{ formatDate(article.publishedAt || article.createTime) }}</span>
+            <span>👁 {{ article.viewCount || 0 }} 阅读</span>
+            <span>💬 {{ article.commentCount || 0 }} 评论</span>
+            <span>♥ {{ article.likeCount || 0 }} 赞</span>
+            <span>✎ {{ readMinutes }} 分钟读完</span>
+          </div>
         </div>
-      </div>
+      </header>
 
-      <div class="article-layout">
-        <!-- 移动端折叠目录 -->
-        <details class="article-toc">
-          <summary>文章目录</summary>
-          <a v-for="item in toc" :key="item.id" :href="`#${item.id}`" :class="['toc-item', `level-${item.level}`]">{{ item.text }}</a>
-        </details>
+      <div class="detail-layout">
+        <!-- 主内容 -->
+        <div class="detail-main">
+          <!-- 移动端折叠目录 -->
+          <details class="article-toc">
+            <summary>文章目录</summary>
+            <a v-for="item in toc" :key="item.id" :href="`#${item.id}`" :class="['toc-item', `level-${item.level}`]">{{ item.text }}</a>
+          </details>
 
-        <div class="article-content-wrap glass-card">
-          <!-- v-html 内容已用 DOMPurify 白名单过滤 -->
-          <div class="article-content" v-html="contentHtml" />
-          <p class="copyright">✦ 本文为原创文章，转载请注明出处。</p>
+          <div class="article-content-wrap glass-card">
+            <div class="article-content" v-html="contentHtml" />
+            <p class="copyright">✦ 本文为原创文章，转载请注明出处。</p>
 
-          <!-- 互动操作栏：点赞、收藏、分享 -->
-          <div class="article-action-bar">
-            <LikeButton :liked="liked" :count="article.likeCount || 0" @toggle="toggleLike" />
-            <el-button class="action-ghost" :class="{ 'action-ghost--active': favorited }" round @click="toggleFavorite">
-              {{ favorited ? '★ 已收藏' : '☆ 收藏文章' }}
-            </el-button>
-            <el-button class="action-ghost" round @click="copyLink">复制链接</el-button>
-            <el-button v-if="canSystemShare" class="action-ghost" round @click="systemShare">系统分享</el-button>
-          </div>
-
-          <div class="article-neighbors">
-            <router-link v-if="neighbors.prev" :to="`/article/${neighbors.prev.id}`">上一篇：{{ neighbors.prev.title }}</router-link>
-            <router-link v-if="neighbors.next" :to="`/article/${neighbors.next.id}`">下一篇：{{ neighbors.next.title }}</router-link>
-          </div>
-
-          <section v-if="related.length" class="related-section">
-            <h3>相关推荐</h3>
-            <router-link v-for="item in related" :key="item.id" :to="`/article/${item.id}`">{{ item.title }}</router-link>
-          </section>
-
-          <section class="comment-section">
-            <h3>评论</h3>
-            <div v-if="userStore.isLogin" class="comment-form">
-              <el-input v-model="commentText" type="textarea" :rows="3" maxlength="500" placeholder="友善发言，敏感词将自动打码后展示" />
-              <el-button type="primary" @click="submitComment">提交评论</el-button>
+            <!-- 互动操作栏：点赞、收藏、分享 -->
+            <div class="article-action-bar">
+              <LikeButton :liked="liked" :count="article.likeCount || 0" @toggle="toggleLike" />
+              <el-button class="action-ghost" :class="{ 'action-ghost--active': favorited }" round @click="toggleFavorite">
+                {{ favorited ? '★ 已收藏' : '☆ 收藏文章' }}
+              </el-button>
+              <el-button class="action-ghost" round @click="copyLink">复制链接</el-button>
+              <el-button v-if="canSystemShare" class="action-ghost" round @click="systemShare">系统分享</el-button>
             </div>
-            <p v-else>请先 <router-link to="/login">登录</router-link> 后评论</p>
 
-            <div v-for="item in mergedComments" :key="'m' + item.id" class="comment-item">
-              <div class="comment-head">
-                <strong>{{ item.nickname }}</strong>
-                <span>{{ formatDate(item.createTime) }}</span>
-                <el-tag v-if="item.status === 2" :type="commentStatusTag(item.status)">{{ commentStatusText(item.status) }}</el-tag>
-                <el-button v-if="isMine(item)" text @click="openHistory(item)">详情</el-button>
-                <el-button
-                  v-if="isMine(item) && (item.status === 1 || item.status === 2)"
-                  text
-                  type="danger"
-                  @click="handleDelete(item)"
-                >删除</el-button>
+            <div class="article-neighbors">
+              <router-link v-if="neighbors.prev" :to="`/article/${neighbors.prev.id}`">← 上一篇：{{ neighbors.prev.title }}</router-link>
+              <router-link v-if="neighbors.next" :to="`/article/${neighbors.next.id}`">下一篇：{{ neighbors.next.title }} →</router-link>
+            </div>
+
+            <section v-if="related.length" class="related-section">
+              <h3>相关推荐</h3>
+              <router-link v-for="item in related" :key="item.id" :to="`/article/${item.id}`">{{ item.title }}</router-link>
+            </section>
+
+            <section class="comment-section">
+              <h3>评论 <span class="comment-count">{{ mergedComments.length }}</span></h3>
+              <div v-if="userStore.isLogin" class="comment-form">
+                <el-input v-model="commentText" type="textarea" :rows="3" maxlength="500" placeholder="友善发言，敏感词将自动打码后展示" />
+                <el-button type="primary" @click="submitComment">提交评论</el-button>
               </div>
-              <p>{{ item.content }}</p>
-              <p v-if="item.status === 2 && item.rejectReason" class="reject-reason">下架原因：{{ item.rejectReason }}</p>
-            </div>
-            <BaseEmptyState v-if="mergedComments.length === 0" description="暂无评论" />
-          </section>
+              <p v-else class="comment-login">请先 <router-link to="/login">登录</router-link> 后评论</p>
+
+              <div v-for="item in mergedComments" :key="'m' + item.id" class="comment-item">
+                <div class="comment-head">
+                  <strong>{{ item.nickname }}</strong>
+                  <span>{{ formatDate(item.createTime) }}</span>
+                  <el-tag v-if="item.status === 2" :type="commentStatusTag(item.status)">{{ commentStatusText(item.status) }}</el-tag>
+                  <el-button v-if="isMine(item)" text @click="openHistory(item)">详情</el-button>
+                  <el-button
+                    v-if="isMine(item) && (item.status === 1 || item.status === 2)"
+                    text
+                    type="danger"
+                    @click="handleDelete(item)"
+                  >删除</el-button>
+                </div>
+                <p>{{ item.content }}</p>
+                <p v-if="item.status === 2 && item.rejectReason" class="reject-reason">下架原因：{{ item.rejectReason }}</p>
+              </div>
+              <BaseEmptyState v-if="mergedComments.length === 0" description="暂无评论，来抢沙发吧" />
+            </section>
+          </div>
         </div>
+
+        <!-- 粘性阅读侧栏 -->
+        <aside class="detail-side">
+          <div v-if="toc.length" class="side-card toc-card glass-card">
+            <span class="side-eyebrow">CONTENTS</span>
+            <h3>文章目录</h3>
+            <a v-for="item in toc" :key="item.id" :href="`#${item.id}`" :class="['toc-link', `level-${item.level}`]">{{ item.text }}</a>
+          </div>
+
+          <div class="side-card author-card glass-card">
+            <div class="author-halo"><span class="author-glyph">✦</span></div>
+            <strong>{{ siteName }}</strong>
+            <p>{{ signature }}</p>
+            <button type="button" class="author-btn" @click="router.push('/guestbook')">✉ 给我留言</button>
+          </div>
+
+          <div class="side-card meta-card glass-card">
+            <span class="side-eyebrow">ARTICLE INFO</span>
+            <div class="meta-row"><span>分类</span><strong>{{ article.categoryName || '未分类' }}</strong></div>
+            <div class="meta-row"><span>字数</span><strong>{{ wordCount }} 字</strong></div>
+            <div class="meta-row"><span>预计阅读</span><strong>{{ readMinutes }} 分钟</strong></div>
+            <div v-if="article.tagNames && article.tagNames.length" class="meta-tags">
+              <span v-for="tag in article.tagNames" :key="tag"># {{ tag }}</span>
+            </div>
+          </div>
+        </aside>
       </div>
     </template>
     <CommentHistoryDialog v-model="historyVisible" :comment-id="historyId" />
@@ -82,10 +117,10 @@
 <script setup>
 /**
  * @file ArticleDetail 文章详情
- * @desc Markdown 渲染、XSS 过滤、代码高亮、目录、相关推荐、评论展示与提交
+ * @desc 沉浸式封面 Hero、主内容 + 粘性阅读侧栏、Markdown 渲染、XSS 过滤、代码高亮、点赞收藏与评论
  * @author WorkBuddy
  * @create 2026-12-10
- * @version 1.0.0
+ * @version 2.0.0
  */
 import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -106,6 +141,7 @@ import {
   unlikeArticle
 } from '@/api/portalApi'
 import { commentStatusText, commentStatusTag } from '@/utils/commentStatus'
+import { useAppStore } from '@/store/app'
 import { useUserStore } from '@/store/user'
 import { formatDate } from '@/utils/format'
 import BaseSkeleton from '@/components/BaseSkeleton.vue'
@@ -115,6 +151,7 @@ import LikeButton from '@/components/LikeButton.vue'
 
 const route = useRoute()
 const router = useRouter()
+const appStore = useAppStore()
 const userStore = useUserStore()
 
 /** 当前浏览器是否支持系统原生分享 */
@@ -133,6 +170,11 @@ const historyVisible = ref(false)
 const historyId = ref(null)
 const liked = ref(false)
 const favorited = ref(false)
+
+const siteName = computed(() => appStore.siteConfig.name || '个人博客')
+const signature = computed(() => appStore.siteConfig.description || '记录思考，沉淀热爱 · 让每一行文字都成为时间的注脚')
+const wordCount = computed(() => String(article.value?.content || '').replace(/<[^>]+>/g, '').length)
+const readMinutes = computed(() => Math.max(1, Math.ceil(wordCount.value / 400)))
 
 const mergedComments = computed(() => {
   const mine = myComments.value.filter((item) => item.status !== 3 && item.status !== 4)
@@ -378,115 +420,171 @@ function openHistory(item) {
 
 <style lang="scss" scoped>
 .article-detail-page {
-  max-width: 960px;
+  max-width: 1180px;
   margin: 0 auto;
   animation: fade-up 0.6s var(--blog-ease) both;
 }
 
-/* 详情页头图区：极光背景 + 渐变标题 */
-.detail-hero {
+/* 沉浸式封面 Hero */
+.article-hero {
   position: relative;
-  padding: 40px 0 32px;
-  margin-bottom: 28px;
+  padding: 52px 44px 44px;
+  margin-bottom: 24px;
+  border-radius: var(--blog-radius-lg);
+  border: 1px solid var(--blog-border-strong);
+  background:
+    radial-gradient(circle at 15% 0%, rgba(124, 108, 255, 0.22), transparent 55%),
+    radial-gradient(circle at 85% 100%, rgba(236, 72, 153, 0.14), transparent 50%),
+    var(--blog-glass-bg);
+  box-shadow: var(--blog-shadow-md), var(--blog-inset-hl);
   overflow: hidden;
+  isolation: isolate;
 }
 
-.detail-aurora {
+.hero-cover-img {
   position: absolute;
-  top: -60px;
-  left: -80px;
-  width: 340px;
-  height: 220px;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(1.1);
+}
+
+.hero-veil {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(11, 13, 26, 0.55), rgba(11, 13, 26, 0.88));
+}
+
+.article-hero--cover .article-title,
+.article-hero--cover .article-summary,
+.article-hero--cover .article-meta {
+  color: #fff7e8;
+}
+
+.hero-aurora {
+  position: absolute;
+  z-index: -1;
+  top: -80px;
+  right: -60px;
+  width: 320px;
+  height: 320px;
   border-radius: 50%;
   background: var(--blog-aurora-1);
-  filter: blur(60px);
-  z-index: -1;
+  filter: blur(70px);
+  pointer-events: none;
   animation: aurora-float 16s ease-in-out infinite;
+}
+
+.hero-inner {
+  position: relative;
+  max-width: 820px;
 }
 
 .detail-category {
   display: inline-block;
-  padding: 5px 14px;
+  padding: 5px 16px;
   border-radius: 999px;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--blog-primary);
   background: var(--blog-primary-soft);
+  border: 1px solid var(--blog-border-strong);
 }
 
 .article-title {
-  margin: 16px 0;
-  font-size: clamp(26px, 4vw, 38px);
-  line-height: 1.3;
-  font-weight: 800;
+  margin: 16px 0 12px;
+  font-size: clamp(28px, 4.2vw, 44px);
+  line-height: 1.28;
+  font-weight: 900;
+  letter-spacing: -0.5px;
+  color: var(--blog-text);
+}
+
+.article-summary {
+  margin: 0 0 20px;
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--blog-text-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .article-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 18px;
+  gap: 16px;
   color: var(--blog-text-secondary);
-  font-size: 13px;
+  font-size: 12px;
 }
 
-/* 悬浮目录 */
+/* 双栏布局 */
+.detail-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 270px;
+  gap: 22px;
+  align-items: start;
+}
+
+.detail-main {
+  min-width: 0;
+}
+
 .article-toc {
-  float: right;
-  width: 220px;
-  margin: 0 0 20px 24px;
-  padding: 18px;
-  border: 1px solid var(--blog-glass-border);
-  border-radius: var(--blog-radius);
-  background: var(--blog-glass-bg);
-  backdrop-filter: blur(18px);
-  box-shadow: var(--blog-shadow-md);
+  display: none;
 }
 
-.article-toc summary {
-  cursor: pointer;
-  font-weight: 700;
-  color: var(--blog-primary);
-  margin-bottom: 8px;
-}
-
-.toc-item {
-  display: block;
-  padding: 5px 0;
-  font-size: 13px;
-  color: var(--blog-text-secondary);
-  transition: color 0.3s var(--blog-ease);
-}
-
-.toc-item:hover {
-  color: var(--blog-primary);
-}
-
-.toc-item.level-3 {
-  padding-left: 16px;
-}
-
-/* 正文玻璃卡片 */
 .article-content-wrap {
-  padding: 32px;
+  padding: 36px 40px;
 }
 
 .article-content {
-  line-height: 1.9;
+  line-height: 1.95;
   font-size: 15px;
 }
 
 .article-content :deep(img) {
   max-width: 100%;
   border-radius: 12px;
+  box-shadow: var(--blog-shadow-sm);
 }
 
 .article-content :deep(h2),
 .article-content :deep(h3) {
-  margin-top: 1.6em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 1.7em;
+  color: var(--blog-text);
+}
+
+.article-content :deep(h2::before) {
+  content: '◆';
+  font-size: 11px;
+  color: var(--blog-primary);
+}
+
+.article-content :deep(h3::before) {
+  content: '◇';
+  font-size: 12px;
+  color: var(--blog-primary);
+}
+
+.article-content :deep(blockquote) {
+  margin: 20px 0;
+  padding: 12px 18px;
+  border-left: 3px solid var(--blog-primary);
+  border-radius: 0 12px 12px 0;
+  background: var(--blog-primary-soft);
 }
 
 .article-content :deep(pre) {
   overflow-x: auto;
+  border-radius: 12px;
 }
 
 .copyright {
@@ -530,7 +628,7 @@ function openHistory(item) {
 .article-neighbors,
 .related-section,
 .comment-section {
-  margin-top: 28px;
+  margin-top: 24px;
   padding: 24px;
   border: 1px solid var(--blog-glass-border);
   border-radius: var(--blog-radius);
@@ -539,12 +637,20 @@ function openHistory(item) {
   box-shadow: var(--blog-shadow-sm);
 }
 
+.article-neighbors {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 .article-neighbors h3,
 .related-section h3,
 .comment-section h3 {
   margin-top: 0;
   font-size: 18px;
   font-weight: 700;
+  color: var(--blog-text);
 }
 
 .article-neighbors h3::before,
@@ -562,15 +668,33 @@ function openHistory(item) {
 
 .article-neighbors a,
 .related-section a {
-  display: block;
-  padding: 8px 0;
   color: var(--blog-primary);
+  font-size: 13px;
   transition: transform 0.3s var(--blog-ease);
 }
 
 .article-neighbors a:hover,
 .related-section a:hover {
-  transform: translateX(5px);
+  transform: translateX(4px);
+}
+
+.comment-count {
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--blog-primary-soft);
+  color: var(--blog-primary);
+  font-size: 12px;
+}
+
+.comment-login {
+  font-size: 13px;
+  color: var(--blog-text-secondary);
+}
+
+.comment-login a {
+  color: var(--blog-primary);
+  font-weight: 700;
 }
 
 .comment-form {
@@ -598,15 +722,196 @@ function openHistory(item) {
   font-size: 12px;
 }
 
-@media (max-width: 768px) {
-  .article-toc {
-    float: none;
-    width: 100%;
-    margin: 0 0 20px;
+/* 粘性侧栏 */
+.detail-side {
+  position: sticky;
+  top: 86px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.side-card {
+  padding: 20px;
+  border-radius: var(--blog-radius);
+}
+
+.side-eyebrow {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--blog-primary);
+}
+
+.side-card h3 {
+  margin: 6px 0 12px;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--blog-text);
+}
+
+.toc-link {
+  display: block;
+  padding: 6px 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--blog-text-secondary);
+  transition: color 0.25s var(--blog-ease), transform 0.25s var(--blog-ease);
+}
+
+.toc-link:hover {
+  color: var(--blog-primary);
+  transform: translateX(3px);
+}
+
+.toc-link.level-3 {
+  padding-left: 14px;
+}
+
+.author-card {
+  text-align: center;
+  overflow: hidden;
+}
+
+.author-halo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, #5b5bd6, #8b5cf6, #ec4899, #0ea5b7, #5b5bd6);
+  animation: halo-spin 9s linear infinite;
+  margin-bottom: 10px;
+}
+
+.author-glyph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: var(--blog-gradient);
+  color: #fff;
+  font-size: 26px;
+}
+
+.author-card strong {
+  display: block;
+  font-size: 16px;
+  color: var(--blog-text);
+}
+
+.author-card p {
+  margin: 8px 0 14px;
+  font-size: 11px;
+  line-height: 1.7;
+  color: var(--blog-text-muted);
+}
+
+.author-btn {
+  width: 100%;
+  padding: 9px 14px;
+  border: 1px solid var(--blog-border-strong);
+  border-radius: 999px;
+  background: var(--blog-primary-soft);
+  color: var(--blog-primary);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.25s var(--blog-ease), box-shadow 0.25s var(--blog-ease);
+}
+
+.author-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--blog-shadow-glow);
+}
+
+.meta-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--blog-border);
+  font-size: 12px;
+}
+
+.meta-row span {
+  color: var(--blog-text-muted);
+}
+
+.meta-row strong {
+  color: var(--blog-text);
+}
+
+.meta-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.meta-tags span {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--blog-primary-soft);
+  color: var(--blog-primary);
+  font-size: 11px;
+}
+
+@keyframes aurora-float {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(24px, 18px) scale(1.1); }
+}
+
+@keyframes halo-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 980px) {
+  .detail-layout {
+    grid-template-columns: 1fr;
   }
 
-  .article-content-wrap {
-    padding: 20px;
+  .detail-side {
+    display: none;
   }
+
+  .article-toc {
+    display: block;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+    border: 1px solid var(--blog-glass-border);
+    border-radius: var(--blog-radius);
+    background: var(--blog-glass-bg);
+    box-shadow: var(--blog-shadow-sm);
+  }
+
+  .article-toc summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--blog-primary);
+    margin-bottom: 8px;
+  }
+
+  .toc-item {
+    display: block;
+    padding: 5px 0;
+    font-size: 13px;
+    color: var(--blog-text-secondary);
+  }
+
+  .toc-item.level-3 {
+    padding-left: 16px;
+  }
+}
+
+@media (max-width: 768px) {
+  .article-hero { padding: 32px 20px; }
+  .article-content-wrap { padding: 22px 18px; }
 }
 </style>

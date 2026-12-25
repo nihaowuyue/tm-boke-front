@@ -20,17 +20,9 @@
       <el-form label-width="180px" class="config-form">
         <el-divider content-position="left">基础信息</el-divider>
         <el-form-item v-for="item in baseFields" :key="item.key" :label="item.label">
-          <div class="field-row">
-            <el-input v-model="formMap[item.key]" :placeholder="item.placeholder" class="field-input" />
-            <el-upload
-              v-if="item.key === 'logo'"
-              :show-file-list="false"
-              accept="image/jpeg,image/png,image/gif,image/webp"
-              :http-request="handleUploadLogo"
-            >
-              <el-button icon="Picture" v-hasPermi="['blog:upload:image']">上传 Logo</el-button>
-            </el-upload>
-          </div>
+          <BlogImageUpload v-if="item.key === 'logo'" v-model="formMap[item.key]" label="站点 Logo" shape="circle"
+            :has-perm="checkPermi(['blog:upload:image'])" />
+          <el-input v-else v-model="formMap[item.key]" :placeholder="item.placeholder" class="field-input" />
           <div v-if="item.hint" class="field-hint">{{ item.hint }}</div>
         </el-form-item>
 
@@ -105,9 +97,8 @@
  * @version 1.0.0
  */
 import { getSiteConfigs, saveSiteConfigs } from '@/api/blog/system'
-import { uploadBlogImage, validateBlogImage } from '@/api/blog/article'
-
-const { proxy } = getCurrentInstance()
+import BlogImageUpload from '@/components/BlogImageUpload'
+import { checkPermi } from '@/utils/permission'
 const loading = ref(false)
 const formMap = reactive({})
 const newKey = ref('')
@@ -115,7 +106,7 @@ const newValue = ref('')
 
 const baseFields = [
   { key: 'name', label: '站点名称', placeholder: '个人博客名称' },
-  { key: 'logo', label: '站点 Logo', placeholder: 'Logo 图片地址', hint: '建议使用本站上传的 /api/web/uploads/ 地址或完整 URL' },
+  { key: 'logo', label: '站点 Logo', placeholder: '上传站点 Logo 图片', hint: '点击或拖拽本地图片上传，保存后门户即时生效' },
   { key: 'description', label: '站点描述', placeholder: '网站简介（SEO description）' },
   { key: 'keywords', label: 'SEO 关键词', placeholder: '英文逗号分隔' },
   { key: 'icp', label: 'ICP 备案号', placeholder: '如：京ICP备XXXXXXXX号' },
@@ -153,23 +144,6 @@ function loadConfigs() {
   }).catch(() => {
     loading.value = false
   })
-}
-
-/**
- * 上传站点 Logo 图片并回填地址
- * @param {object} options el-upload 参数
- * @returns {void}
- */
-function handleUploadLogo(options) {
-  const errorMsg = validateBlogImage(options.file)
-  if (errorMsg) {
-    proxy.$modal.msgError(errorMsg)
-    return
-  }
-  uploadBlogImage(options.file).then((res) => {
-    formMap.logo = res.data?.url || ''
-    proxy.$modal.msgSuccess('Logo 上传成功，点击右上角保存生效')
-  }).catch(() => {})
 }
 
 /** 添加新的自定义配置键值对 */

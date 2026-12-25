@@ -37,7 +37,7 @@
         :rows="4"
         maxlength="1000"
         show-word-limit
-        placeholder="写下你想说的话，提交后经审核展示…"
+        placeholder="写下你想说的话，提交后立即上墙…"
       />
 
       <div class="compose-footer">
@@ -176,9 +176,10 @@ function handleSubmit() {
       ElMessage.error(res?.message || res?.msg || '提交失败')
       return
     }
-    ElMessage.success('留言已寄出，审核通过后就会上墙')
+    ElMessage.success('留言已寄出，已上墙 ✦')
     form.content = ''
     cancelReply()
+    fetchList()
   }).catch(() => {
     ElMessage.error('提交失败，请稍后重试')
   }).finally(() => {

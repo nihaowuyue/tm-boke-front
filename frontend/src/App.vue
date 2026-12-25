@@ -137,7 +137,13 @@ function parseNavItems(raw) {
   return DEFAULT_NAV
 }
 
-const navItems = computed(() => parseNavItems(appStore.siteConfig.navigation))
+/** 后台入口只对后端核实过的管理员开放，普通用户连导航配置里的 /admin 项也一并过滤 */
+const showAdminEntry = computed(() => userStore.verifiedAdmin)
+
+const navItems = computed(() => {
+  const items = parseNavItems(appStore.siteConfig.navigation)
+  return showAdminEntry.value ? items : items.filter((item) => !String(item.path).startsWith('/admin'))
+})
 
 /** 启动前台粒子背景、滚动渐显与点击特效，按设备档位自适应 */
 function startEffects() {
@@ -163,6 +169,8 @@ onMounted(() => {
   })
   stopPrefetch = installRoutePrefetch(router)
   if (!isAdminRoute.value) startEffects()
+  // 已登录用户静默向后端核实角色，避免本地缓存角色被篡改后出现管理入口
+  if (userStore.isLogin && !userStore.verifiedAdmin) userStore.verifyProfile()
   getSiteConfigs().then((res) => {
     if (res?.code == 1) appStore.setSiteConfig(res.data || {})
   }).catch(() => {})
@@ -181,8 +189,6 @@ watch(isAdminRoute, (admin) => {
     nextTick(startEffects)
   }
 })
-
-const showAdminEntry = computed(() => userStore.isAdmin)
 
 watch(() => route.fullPath, () => {
   progress.value = 10

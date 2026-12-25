@@ -12,7 +12,7 @@
       <div class="nav-group">
         <span class="nav-label">管理员入口</span>
         <div class="nav-links">
-          <router-link v-if="userStore.isAdmin" to="/admin/dashboard">后台管理</router-link>
+          <router-link v-if="userStore.verifiedAdmin" to="/admin/dashboard">后台管理</router-link>
           <span v-else class="nav-hint">当前账号非管理员，入口隐藏</span>
         </div>
       </div>
