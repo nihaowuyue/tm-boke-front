@@ -1,0 +1,9 @@
+{
+  "navigationStyle": "custom",
+  "backgroundColor": "#070a16",
+  "usingComponents": {
+    "u-input": "../../node-modules/uview-plus/components/u-input/u-input",
+    "page-header": "../../components/PageHeader",
+    "article-card": "../../components/ArticleCard"
+  }
+}

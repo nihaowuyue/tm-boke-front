@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "我的收藏",
+  "navigationBarBackgroundColor": "#0b0f22",
+  "navigationBarTextStyle": "white",
+  "usingComponents": {
+    "article-card": "../../../components/ArticleCard"
+  }
+}

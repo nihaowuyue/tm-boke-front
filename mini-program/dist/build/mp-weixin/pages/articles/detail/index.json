@@ -1,0 +1,9 @@
+{
+  "navigationStyle": "custom",
+  "backgroundColor": "#070a16",
+  "usingComponents": {
+    "u-textarea": "../../../node-modules/uview-plus/components/u-textarea/u-textarea",
+    "u-button": "../../../node-modules/uview-plus/components/u-button/u-button",
+    "page-header": "../../../components/PageHeader"
+  }
+}

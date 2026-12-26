@@ -1,0 +1,1 @@
+"use strict";exports.formatDate=function(t){if(!t)return"";const e=t instanceof Date?t:new Date(String(t).replace(/-/g,"/"));if(Number.isNaN(e.getTime()))return String(t);const r=t=>String(t).padStart(2,"0");return`${e.getFullYear()}-${r(e.getMonth()+1)}-${r(e.getDate())} ${r(e.getHours())}:${r(e.getMinutes())}`};

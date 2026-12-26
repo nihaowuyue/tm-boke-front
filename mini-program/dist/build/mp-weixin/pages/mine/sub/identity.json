@@ -1,0 +1,10 @@
+{
+  "navigationBarTitleText": "实名认证",
+  "navigationBarBackgroundColor": "#0b0f22",
+  "navigationBarTextStyle": "white",
+  "usingComponents": {
+    "u-button": "../../../node-modules/uview-plus/components/u-button/u-button",
+    "u-input": "../../../node-modules/uview-plus/components/u-input/u-input",
+    "image-upload-field": "../../../components/ImageUploadField"
+  }
+}

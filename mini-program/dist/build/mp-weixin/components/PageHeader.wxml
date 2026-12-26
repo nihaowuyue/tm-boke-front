@@ -1,0 +1,1 @@
+<view class="page-header data-v-d7a19755" style="{{'padding-top:' + d}}"><view class="header-row data-v-d7a19755"><view wx:if="{{a}}" class="header-back data-v-d7a19755" bindtap="{{b}}">‹</view><view class="header-title data-v-d7a19755">{{c}}</view><view class="header-right data-v-d7a19755"><slot name="right"/></view></view></view>

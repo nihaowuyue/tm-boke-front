@@ -1,0 +1,84 @@
+{
+  "pages": [
+    "pages/home/index",
+    "pages/articles/index",
+    "pages/discover/index",
+    "pages/mine/index",
+    "pages/auth/login"
+  ],
+  "subPackages": [
+    {
+      "root": "pages/articles/detail",
+      "pages": [
+        "index"
+      ],
+      "name": "pkg-article"
+    },
+    {
+      "root": "pages/discover/sub",
+      "pages": [
+        "hot-search",
+        "guestbook",
+        "links",
+        "about",
+        "content"
+      ],
+      "name": "pkg-discover"
+    },
+    {
+      "root": "pages/discover/fun",
+      "pages": [
+        "calendar",
+        "games"
+      ],
+      "name": "pkg-fortune"
+    },
+    {
+      "root": "pages/mine/sub",
+      "pages": [
+        "profile",
+        "password",
+        "favorites",
+        "comments",
+        "sessions",
+        "identity",
+        "register",
+        "forgot"
+      ],
+      "name": "pkg-user"
+    }
+  ],
+  "window": {
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "博客 · 掌上空间",
+    "navigationBarBackgroundColor": "#0b0f22",
+    "backgroundColor": "#070a16",
+    "backgroundTextStyle": "light"
+  },
+  "tabBar": {
+    "custom": true,
+    "color": "#7b86b0",
+    "selectedColor": "#b0a4ff",
+    "backgroundColor": "#0b0f22",
+    "list": [
+      {
+        "pagePath": "pages/home/index",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/articles/index",
+        "text": "文章"
+      },
+      {
+        "pagePath": "pages/discover/index",
+        "text": "发现"
+      },
+      {
+        "pagePath": "pages/mine/index",
+        "text": "我的"
+      }
+    ]
+  },
+  "lazyCodeLoading": "requiredComponents",
+  "usingComponents": {}
+}

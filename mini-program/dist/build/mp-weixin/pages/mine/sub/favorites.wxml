@@ -1,0 +1,1 @@
+<view class="page-shell"><view class="page-head"><view><text class="page-title">我的收藏</text><text class="page-subtitle">{{a}} 篇文章</text></view></view><article-card wx:for="{{b}}" wx:for-item="item" wx:key="a" u-i="{{item.b}}" bind:__l="__l" u-p="{{item.c}}"/><view wx:if="{{c}}" class="glass-card ma-empty">还没有收藏文章</view></view>

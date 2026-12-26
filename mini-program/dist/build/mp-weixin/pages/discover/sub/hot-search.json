@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "全网热搜",
+  "navigationBarBackgroundColor": "#0b0f22",
+  "navigationBarTextStyle": "white",
+  "usingComponents": {
+    "hot-trending": "../../../components/HotTrending"
+  }
+}

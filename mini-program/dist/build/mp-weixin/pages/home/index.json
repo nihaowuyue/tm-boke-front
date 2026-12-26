@@ -1,0 +1,8 @@
+{
+  "navigationStyle": "custom",
+  "backgroundColor": "#070a16",
+  "usingComponents": {
+    "hot-trending": "../../components/HotTrending",
+    "article-card": "../../components/ArticleCard"
+  }
+}

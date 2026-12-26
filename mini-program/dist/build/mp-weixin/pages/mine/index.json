@@ -1,0 +1,10 @@
+{
+  "navigationStyle": "custom",
+  "backgroundColor": "#070a16",
+  "usingComponents": {
+    "u-button": "../../node-modules/uview-plus/components/u-button/u-button",
+    "u-cell": "../../node-modules/uview-plus/components/u-cell/u-cell",
+    "u-cell-group": "../../node-modules/uview-plus/components/u-cell-group/u-cell-group",
+    "page-header": "../../components/PageHeader"
+  }
+}

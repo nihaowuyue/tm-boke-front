@@ -1,0 +1,11 @@
+{
+  "navigationBarTitleText": "友情链接",
+  "navigationBarBackgroundColor": "#0b0f22",
+  "navigationBarTextStyle": "white",
+  "usingComponents": {
+    "u-input": "../../../node-modules/uview-plus/components/u-input/u-input",
+    "u-textarea": "../../../node-modules/uview-plus/components/u-textarea/u-textarea",
+    "u-button": "../../../node-modules/uview-plus/components/u-button/u-button",
+    "u-popup": "../../../node-modules/uview-plus/components/u-popup/u-popup"
+  }
+}
