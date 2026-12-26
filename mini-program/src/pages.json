@@ -1,0 +1,74 @@
+{
+  "easycom": {
+    "autoscan": true,
+    "custom": {
+      "^u-(.*)": "uview-plus/components/u-$1/u-$1.vue"
+    }
+  },
+  "pages": [
+    { "path": "pages/home/index", "style": { "navigationStyle": "custom", "backgroundColor": "#070a16" } },
+    { "path": "pages/articles/index", "style": { "navigationStyle": "custom", "backgroundColor": "#070a16" } },
+    { "path": "pages/discover/index", "style": { "navigationStyle": "custom", "backgroundColor": "#070a16" } },
+    { "path": "pages/mine/index", "style": { "navigationStyle": "custom", "backgroundColor": "#070a16" } },
+    { "path": "pages/auth/login", "style": { "navigationStyle": "custom", "backgroundColor": "#070a16" } }
+  ],
+  "subPackages": [
+    {
+      "root": "pages/articles/detail",
+      "name": "pkg-article",
+      "pages": [{ "path": "index", "style": { "navigationStyle": "custom", "backgroundColor": "#070a16" } }]
+    },
+    {
+      "root": "pages/discover/sub",
+      "name": "pkg-discover",
+      "pages": [
+        { "path": "hot-search", "style": { "navigationBarTitleText": "全网热搜", "navigationBarBackgroundColor": "#0b0f22", "navigationBarTextStyle": "white" } },
+        { "path": "guestbook", "style": { "navigationBarTitleText": "时光留言墙", "navigationBarBackgroundColor": "#0b0f22", "navigationBarTextStyle": "white" } },
+        { "path": "links", "style": { "navigationBarTitleText": "友情链接", "navigationBarBackgroundColor": "#0b0f22", "navigationBarTextStyle": "white" } },
+        { "path": "about", "style": { "navigationBarTitleText": "关于我", "navigationBarBackgroundColor": "#0b0f22", "navigationBarTextStyle": "white" } },
+        { "path": "content", "style": { "navigationBarTitleText": "精彩内容", "navigationBarBackgroundColor": "#0b0f22", "navigationBarTextStyle": "white" } }
+      ]
+    },
+    {
+      "root": "pages/discover/fun",
+      "name": "pkg-fortune",
+      "pages": [
+        { "path": "calendar", "style": { "navigationBarTitleText": "天机历", "navigationBarBackgroundColor": "#0b0f22", "navigationBarTextStyle": "white" } },
+        { "path": "games", "style": { "navigationBarTitleText": "轻趣游戏厅", "navigationBarBackgroundColor": "#0b0f22", "navigationBarTextStyle": "white" } }
+      ]
+    },
+    {
+      "root": "pages/mine/sub",
+      "name": "pkg-user",
+      "pages": [
+        { "path": "profile", "style": { "navigationBarTitleText": "个人资料", "navigationBarBackgroundColor": "#0b0f22", "navigationBarTextStyle": "white" } },
+        { "path": "password", "style": { "navigationBarTitleText": "修改密码", "navigationBarBackgroundColor": "#0b0f22", "navigationBarTextStyle": "white" } },
+        { "path": "favorites", "style": { "navigationBarTitleText": "我的收藏", "navigationBarBackgroundColor": "#0b0f22", "navigationBarTextStyle": "white" } },
+        { "path": "comments", "style": { "navigationBarTitleText": "我的评论", "navigationBarBackgroundColor": "#0b0f22", "navigationBarTextStyle": "white" } },
+        { "path": "sessions", "style": { "navigationBarTitleText": "登录会话", "navigationBarBackgroundColor": "#0b0f22", "navigationBarTextStyle": "white" } },
+        { "path": "identity", "style": { "navigationBarTitleText": "实名认证", "navigationBarBackgroundColor": "#0b0f22", "navigationBarTextStyle": "white" } },
+        { "path": "register", "style": { "navigationBarTitleText": "注册账号", "navigationBarBackgroundColor": "#0b0f22", "navigationBarTextStyle": "white" } },
+        { "path": "forgot", "style": { "navigationBarTitleText": "找回密码", "navigationBarBackgroundColor": "#0b0f22", "navigationBarTextStyle": "white" } }
+      ]
+    }
+  ],
+  "tabBar": {
+    "custom": true,
+    "color": "#7b86b0",
+    "selectedColor": "#b0a4ff",
+    "backgroundColor": "#0b0f22",
+    "list": [
+      { "pagePath": "pages/home/index", "text": "首页" },
+      { "pagePath": "pages/articles/index", "text": "文章" },
+      { "pagePath": "pages/discover/index", "text": "发现" },
+      { "pagePath": "pages/mine/index", "text": "我的" }
+    ]
+  },
+  "globalStyle": {
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "博客 · 掌上空间",
+    "navigationBarBackgroundColor": "#0b0f22",
+    "backgroundColor": "#070a16",
+    "backgroundTextStyle": "light"
+  }
+}
