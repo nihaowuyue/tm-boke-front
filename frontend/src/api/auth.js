@@ -46,10 +46,10 @@ export function requestUnlock(params) {
 }
 
 /**
- * 用户注册，密码须为 RSA 密文
- * @param {Object} params 注册参数（用户名、邮箱、密文密码、昵称）
+ * 用户注册，密码须为 RSA 密文，可选携带经前端识别核对的身份证实名信息
+ * @param {Object} params 注册参数（用户名、邮箱、密文密码、昵称、realName、idCard、frontImage、backImage、confidence）
  * @returns {Promise<Object>} {code,message,data}
- * @example register({ username: 'yourUsername', email: 'you@example.com', password: 'RSA密文', nickname: 'yourNickname' })
+ * @example register({ username: 'yourUsername', email: 'you@example.com', password: 'RSA密文', realName: '张三', idCard: '110...', frontImage: '/api/web/uploads/...', backImage: '/api/web/uploads/...', confidence: 85 })
  */
 export function register(params) {
   return request.post('/web/auth/register', params)

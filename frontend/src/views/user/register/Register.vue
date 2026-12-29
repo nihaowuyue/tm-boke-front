@@ -42,6 +42,65 @@
             @keyup.enter="handleSubmit"
           />
         </el-form-item>
+
+        <div class="identity-section">
+          <div class="identity-head">
+            <span class="identity-title">实名身份信息</span>
+            <span :class="['identity-badge', ocrDone ? 'identity-badge--done' : '']">
+              {{ ocrLoading ? '识别中' : ocrDone ? '已识别' : '上传即自动识别' }}
+            </span>
+          </div>
+          <p class="identity-desc">上传身份证正反面，正面上传后自动在本地识别并回填身份信息，核对无误后提交审核。</p>
+
+          <div class="idcard-grid">
+            <el-form-item label="身份证正面" prop="frontImage">
+              <ImageUploadField v-model="form.frontImage" label="身份证正面" shape="idcard" @uploaded="handleFrontUploaded" />
+            </el-form-item>
+            <el-form-item label="身份证反面" prop="backImage">
+              <ImageUploadField v-model="form.backImage" label="身份证反面" shape="idcard" />
+            </el-form-item>
+          </div>
+
+          <div v-if="ocrLoading" class="ocr-panel">
+            <div class="ocr-progress-head">
+              <span>{{ ocrProgress < 10 ? '首次识别需加载中文模型，请稍候...' : '正在识别证件信息...' }}</span>
+              <span>{{ ocrProgress }}%</span>
+            </div>
+            <div class="ocr-progress-track">
+              <div class="ocr-progress-fill" :style="{ width: `${Math.max(ocrProgress, 6)}%` }" />
+            </div>
+          </div>
+
+          <div v-if="ocrDone" :class="['ocr-result', { 'ocr-result--review': ocrNeedReview }]">
+            <div class="ocr-result-head">
+              <span>识别结果</span>
+              <span class="ocr-confidence">置信度 {{ ocrConfidence }}%</span>
+            </div>
+            <div class="ocr-result-grid">
+              <div><span>性别</span><strong>{{ genderText || '—' }}</strong></div>
+              <div><span>出生</span><strong>{{ birthdayText || '—' }}</strong></div>
+              <div class="ocr-result-addr"><span>住址</span><strong>{{ ocrAddress || '—' }}</strong></div>
+            </div>
+            <p class="ocr-tip">{{ ocrTip }}</p>
+          </div>
+
+          <el-alert
+            v-if="ocrDone && ocrNeedReview"
+            title="识别置信度较低或校验未通过，请仔细核对并手动修正"
+            type="warning"
+            :closable="false"
+            show-icon
+            class="identity-alert"
+          />
+
+          <el-form-item label="真实姓名" prop="realName">
+            <el-input v-model="form.realName" placeholder="识别后自动回填，也可手动填写" />
+          </el-form-item>
+          <el-form-item label="身份证号" prop="idCard">
+            <el-input v-model="form.idCard" placeholder="识别后自动回填，也可手动填写" maxlength="18" />
+          </el-form-item>
+        </div>
+
         <el-button class="auth-submit" type="primary" :loading="loading" @click="handleSubmit">
           注册
         </el-button>
@@ -49,7 +108,7 @@
 
       <div class="auth-tip">
         <span class="secure-dot" />
-        <span>密码经 RSA 公钥加密传输</span>
+        <span>密码经 RSA 公钥加密传输 · 证件识别在浏览器本地完成</span>
       </div>
       <div class="auth-links">
         <router-link to="/login">已有账号？立即登录</router-link>
@@ -61,14 +120,17 @@
 <script setup>
 /**
  * @file Register 注册页面
- * @desc 用户名、邮箱、密码强度校验、确认密码，密码经 RSA 加密后提交并自动登录
+ * @desc 账号密码校验与 RSA 加密注册；上传身份证后由浏览器本地 OCR 自动识别回填姓名、身份证号、性别与出生日期，提交后进入实名审核
  * @author WorkBuddy
  * @create 2026-12-10
- * @version 2.0.0
+ * @version 3.0.0
  */
 import { computed, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
 import { useUserStore } from '@/store/user'
+import ImageUploadField from '@/components/ImageUploadField.vue'
+import { birthdayFromIdCard, genderFromIdCard, isValidIdCard, recognizeIdCard } from '@/utils/idCardOcr'
 
 const router = useRouter()
 const route = useRoute()
@@ -76,7 +138,23 @@ const userStore = useUserStore()
 
 const formRef = ref(null)
 const loading = ref(false)
-const form = reactive({ username: '', email: '', password: '', confirmPassword: '' })
+const ocrLoading = ref(false)
+const ocrProgress = ref(0)
+const ocrDone = ref(false)
+const ocrNeedReview = ref(false)
+const ocrConfidence = ref(0)
+const ocrAddress = ref('')
+const ocrTip = ref('')
+const form = reactive({
+  username: '',
+  email: '',
+  password: '',
+  confirmPassword: '',
+  frontImage: '',
+  backImage: '',
+  realName: '',
+  idCard: ''
+})
 
 /** 密码强度等级：0 空、1 弱、2 中、3 强 */
 const strengthLevel = computed(() => {
@@ -89,6 +167,9 @@ const strengthLevel = computed(() => {
 })
 
 const strengthText = computed(() => ['', '弱', '中', '强'][strengthLevel.value])
+const normalizedIdCard = computed(() => form.idCard.trim().toUpperCase())
+const genderText = computed(() => genderFromIdCard(normalizedIdCard.value))
+const birthdayText = computed(() => birthdayFromIdCard(normalizedIdCard.value))
 
 const rules = {
   username: [
@@ -115,7 +196,54 @@ const rules = {
       },
       trigger: 'blur'
     }
+  ],
+  frontImage: [{ required: true, message: '请上传身份证正面照片', trigger: 'change' }],
+  backImage: [{ required: true, message: '请上传身份证反面照片', trigger: 'change' }],
+  realName: [{ required: true, message: '请输入真实姓名', trigger: 'blur' }],
+  idCard: [
+    { required: true, message: '请输入身份证号', trigger: 'blur' },
+    {
+      validator: (_rule, value, callback) => {
+        if (value && !isValidIdCard(value.trim().toUpperCase())) {
+          callback(new Error('身份证号格式或校验位不正确'))
+        } else {
+          callback()
+        }
+      },
+      trigger: 'blur'
+    }
   ]
+}
+
+/** 身份证正面上传成功后自动执行浏览器本地 OCR 并回填 */
+function handleFrontUploaded(url) {
+  form.frontImage = url
+  if (!url) return
+  ocrLoading.value = true
+  ocrProgress.value = 0
+  ocrDone.value = false
+  recognizeIdCard(url, (progress) => { ocrProgress.value = progress })
+    .then((result) => {
+      if (result.realName) form.realName = result.realName
+      if (result.idCard) form.idCard = result.idCard
+      ocrConfidence.value = result.confidence
+      ocrNeedReview.value = result.needReview
+      ocrAddress.value = result.address
+      ocrTip.value = result.message
+      ocrDone.value = true
+      if (result.needReview) {
+        ElMessage.warning('识别结果请仔细核对，可手动修改')
+      } else {
+        ElMessage.success('身份信息识别完成，已自动回填')
+      }
+    })
+    .catch(() => {
+      ocrTip.value = '本地识别失败，请手动填写身份信息'
+      ElMessage.warning('识别失败，请手动填写身份信息')
+    })
+    .finally(() => {
+      ocrLoading.value = false
+    })
 }
 
 /** 校验表单并提交注册，成功后跳转 redirect 或首页 */
@@ -126,7 +254,12 @@ function handleSubmit() {
     userStore.register({
       username: form.username.trim(),
       email: form.email.trim(),
-      password: form.password
+      password: form.password,
+      realName: form.realName.trim(),
+      idCard: normalizedIdCard.value,
+      frontImage: form.frontImage,
+      backImage: form.backImage,
+      confidence: ocrConfidence.value
     })
       .then((ok) => {
         if (ok) {
@@ -178,7 +311,7 @@ function handleSubmit() {
 .auth-card {
   position: relative;
   width: 100%;
-  max-width: 420px;
+  max-width: 620px;
   padding: 40px 36px;
   border-radius: var(--blog-radius-lg);
   background: var(--blog-surface);
@@ -247,6 +380,149 @@ function handleSubmit() {
   font-size: 12px;
   color: var(--blog-text-muted);
   text-align: right;
+}
+
+.identity-section {
+  margin: 24px 0 8px;
+  padding: 20px;
+  border-radius: var(--blog-radius-md);
+  border: 1px solid var(--blog-border);
+  background: var(--blog-surface-2);
+}
+
+.identity-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.identity-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--blog-text);
+}
+
+.identity-badge {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  color: var(--blog-text-secondary);
+  border: 1px solid var(--blog-border-strong);
+  background: var(--blog-surface);
+
+  &.identity-badge--done {
+    color: var(--blog-accent);
+    border-color: var(--blog-accent);
+    background: var(--blog-primary-soft);
+  }
+}
+
+.identity-desc {
+  margin: 8px 0 16px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--blog-text-muted);
+}
+
+.idcard-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.ocr-panel {
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  border: 1px solid var(--blog-border-strong);
+  background: var(--blog-surface);
+}
+
+.ocr-progress-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--blog-text-secondary);
+  margin-bottom: 8px;
+}
+
+.ocr-progress-track {
+  height: 5px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--blog-border);
+}
+
+.ocr-progress-fill {
+  height: 100%;
+  border-radius: 3px;
+  background: var(--blog-gradient);
+  transition: width 0.25s var(--blog-ease);
+}
+
+.ocr-result {
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  border: 1px solid var(--blog-accent);
+  background: var(--blog-primary-soft);
+
+  &.ocr-result--review {
+    border-color: var(--blog-warning, #e6a23c);
+  }
+}
+
+.ocr-result-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--blog-text);
+  margin-bottom: 10px;
+}
+
+.ocr-confidence {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--blog-accent);
+}
+
+.ocr-result-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 16px;
+  font-size: 12px;
+
+  div {
+    display: flex;
+    gap: 8px;
+  }
+
+  span {
+    color: var(--blog-text-muted);
+    flex-shrink: 0;
+  }
+
+  strong {
+    color: var(--blog-text);
+    font-weight: 600;
+  }
+}
+
+.ocr-result-addr {
+  grid-column: 1 / -1;
+}
+
+.ocr-tip {
+  margin: 10px 0 0;
+  font-size: 11px;
+  color: var(--blog-text-muted);
+}
+
+.identity-alert {
+  margin-bottom: 14px;
 }
 
 .auth-submit {

@@ -20,6 +20,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -288,6 +289,7 @@ public class AuthController {
      * @example POST /api/web/auth/register {"username":"tom","email":"tom@x.com","password":"RSA密文"}
      */
     @PostMapping("/register")
+    @Transactional(rollbackFor = Exception.class)
     public Result<Map<String, Object>> register(@Valid @RequestBody RegisterRequest request) {
         String username = request.getUsername().trim();
         String email = request.getEmail().trim().toLowerCase();
@@ -303,6 +305,20 @@ public class AuthController {
             throw new BusinessException(ResultCode.PARAM_ERROR, "密码长度不能少于 " + MIN_PASSWORD_LENGTH + " 位");
         }
 
+        String realName = request.getRealName() == null ? "" : request.getRealName().trim();
+        String idCard = request.getIdCard() == null ? "" : request.getIdCard().trim().toUpperCase();
+        String frontImage = request.getFrontImage() == null ? "" : request.getFrontImage().trim();
+        String backImage = request.getBackImage() == null ? "" : request.getBackImage().trim();
+        boolean hasIdentity = !realName.isEmpty() || !idCard.isEmpty() || !frontImage.isEmpty() || !backImage.isEmpty();
+        if (hasIdentity) {
+            if (realName.isEmpty() || idCard.isEmpty() || frontImage.isEmpty() || backImage.isEmpty()) {
+                throw new BusinessException(ResultCode.PARAM_ERROR, "请完整上传身份证正反面并填写姓名与身份证号");
+            }
+            if (!idCard.matches("\\d{17}[\\dX]")) {
+                throw new BusinessException(ResultCode.PARAM_ERROR, "身份证号格式不正确");
+            }
+        }
+
         User user = new User();
         user.setUsername(username);
         user.setEmail(email);
@@ -311,6 +327,13 @@ public class AuthController {
         user.setRole("USER");
         user.setStatus(1);
         userMapper.insert(user);
+
+        if (hasIdentity) {
+            double confidence = request.getConfidence() == null ? 0D : request.getConfidence();
+            db.insert("INSERT INTO user_identity(user_id, real_name, id_card, front_image, back_image, confidence, status) "
+                            + "VALUES (?, ?, ?, ?, ?, ?, 0)",
+                    user.getId(), realName, idCard, frontImage, backImage, confidence);
+        }
 
         List<String> roles = Collections.singletonList("ROLE_USER");
         return Result.success(buildAuthData(user, roles));

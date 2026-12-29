@@ -84,10 +84,10 @@ export const useUserStore = defineStore('user', () => {
   }
 
   /**
-   * 注册并在成功后自动登录，密码经 RSA 加密后传输
-   * @param {Object} params 注册参数（用户名、邮箱、明文密码、昵称）
+   * 注册并在成功后自动登录，密码经 RSA 加密后传输，可选携带身份证实名信息
+   * @param {Object} params 注册参数（用户名、邮箱、明文密码、昵称、realName、idCard、frontImage、backImage、confidence）
    * @returns {Promise<boolean>} 是否注册成功
-   * @example userStore.register({ username: 'yourUsername', email: 'you@example.com', password: 'yourPassword' }).then(...)
+   * @example userStore.register({ username: 'yourUsername', email: 'you@example.com', password: 'yourPassword', realName: '张三', idCard: '110...', frontImage: '/api/web/uploads/...', backImage: '/api/web/uploads/...' }).then(...)
    */
   function register(params) {
     return encryptPassword(params.password)
@@ -95,7 +95,12 @@ export const useUserStore = defineStore('user', () => {
         username: params.username,
         email: params.email,
         password: cipher,
-        nickname: params.nickname
+        nickname: params.nickname,
+        realName: params.realName,
+        idCard: params.idCard,
+        frontImage: params.frontImage,
+        backImage: params.backImage,
+        confidence: params.confidence
       }))
       .then((res) => {
         if (res?.code != 1) {
