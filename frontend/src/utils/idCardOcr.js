@@ -1,66 +1,53 @@
 /**
  * @file 身份证前端 OCR 识别工具
- * @desc 用 tesseract.js 在浏览器本地识别身份证正面，解析姓名、身份证号、性别、出生日期与住址，不占服务器资源、无需密钥
+ * @desc 基于 @luciaocr/vue 在浏览器本地离线识别身份证，直接返回结构化字段并做身份证号校验，不占服务器资源、无需密钥
  * @author WorkBuddy
  * @create 2026-12-29
- * @version 1.0.0
+ * @version 2.0.0
  */
 
-/** 证件标签词，用于排除被误识别为姓名的内容 */
-const ID_CARD_LABELS = ['姓名', '性别', '民族', '出生', '住址', '公民身份号码', '签发机关', '有效期限']
 /** 身份证校验位权重，GB11643-1999 */
 const ID_WEIGHTS = [7, 9, 10, 5, 8, 4, 2, 1, 6, 3, 7, 9, 10, 5, 8, 4, 2]
 /** 身份证校验位映射，GB11643-1999 */
 const ID_CHECK_CODES = ['1', '0', 'X', '9', '8', '7', '6', '5', '4', '3', '2']
 
+/** 复用的浏览器 OCR 实例，避免重复初始化加载模型 */
+let ocrInstance = null
+
 /**
  * 识别身份证图片并回显结构化字段
  * @param {string|File} image 图片地址或本地 File 对象
- * @param {Function} [onProgress] 识别进度回调，参数为 0-100 的整数
+ * @param {Function} [onProgress] 初始化进度回调，参数为引擎加载阶段文案
  * @returns {Promise<Object>} {realName,idCard,gender,birthday,address,confidence,needReview,message}
- * @example recognizeIdCard(file, (p) => { ocrProgress.value = p }).then((res) => { form.realName = res.realName })
+ * @example recognizeIdCard(url, (stage) => { ocrStage.value = stage }).then((res) => { form.realName = res.realName })
  */
 export function recognizeIdCard(image, onProgress) {
-  return import('tesseract.js').then(({ createWorker }) => createWorker('chi_sim', 1, {
-    logger: (msg) => {
-      if (msg.status === 'recognizing text' && onProgress) {
-        onProgress(Math.round(msg.progress * 100))
-      }
+  return import('@luciaocr/vue').then(({ createVueOCR }) => {
+    if (!ocrInstance) {
+      ocrInstance = createVueOCR({
+        initTimeout: 60000,
+        recognizeTimeout: 60000,
+        onProgress: (message) => {
+          if (onProgress) onProgress(String(message || ''))
+        }
+      })
     }
-  })).then((worker) => worker.recognize(image)
+    return ocrInstance.init()
+  }).then(() => ocrInstance.recognize(image, 'idCard-CN'))
     .then((result) => {
-      const parsed = parseIdCardText(result.data?.text || '')
-      parsed.confidence = Math.round(result.data?.confidence ?? 0)
-      parsed.needReview = !parsed.realName || !isValidIdCard(parsed.idCard) || parsed.confidence < 70
-      parsed.message = parsed.needReview ? '识别结果请仔细核对，可手动修改' : '识别完成，请核对回填信息'
-      return parsed
+      const idCard = String(result.idNumber || '').trim().toUpperCase()
+      const valid = !!result.valid && isValidIdCard(idCard)
+      return {
+        realName: String(result.name || '').trim(),
+        idCard,
+        gender: String(result.gender || genderFromIdCard(idCard)).trim(),
+        birthday: normalizeBirthday(result.birthDate) || birthdayFromIdCard(idCard),
+        address: String(result.address || '').trim(),
+        confidence: valid ? 100 : 0,
+        needReview: !valid || !result.name,
+        message: valid ? '识别完成，请核对回填信息' : '识别结果请仔细核对，可手动修改'
+      }
     })
-    .finally(() => worker.terminate()))
-}
-
-/**
- * 从 OCR 文本中解析身份证字段
- * @param {string} text OCR 原始文本
- * @returns {Object} {realName,idCard,gender,birthday,address}
- * @example parseIdCardText('姓名 张三 公民身份号码 110101199001011234')
- */
-export function parseIdCardText(text) {
-  const lines = text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean)
-  const joined = lines.join(' ')
-  const idMatch = joined.match(/[1-9]\d{5}(?:19|20)\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])\d{3}[\dXx]/)
-  const idCard = idMatch ? idMatch[0].toUpperCase() : ''
-  const genderMatch = joined.match(/性\s*别\s*[:：]?\s*([男女])/)
-  const birthMatch = joined.match(/出\s*生\s*[:：]?\s*(\d{4})\D+(\d{1,2})\D+(\d{1,2})/)
-  const addressMatch = joined.match(/住\s*址\s*[:：]?\s*(.+?)(?=\s*(?:公民身份号码|姓名|性别|民族|出生|$))/)
-  return {
-    realName: extractName(lines, joined),
-    idCard,
-    gender: genderMatch ? genderMatch[1] : genderFromIdCard(idCard),
-    birthday: birthMatch
-      ? `${birthMatch[1]}-${birthMatch[2].padStart(2, '0')}-${birthMatch[3].padStart(2, '0')}`
-      : birthdayFromIdCard(idCard),
-    address: addressMatch ? addressMatch[1].trim() : ''
-  }
 }
 
 /**
@@ -76,15 +63,6 @@ export function isValidIdCard(idCard) {
     sum += Number(idCard[i]) * ID_WEIGHTS[i]
   }
   return ID_CHECK_CODES[sum % 11] === idCard[17]
-}
-
-/** 从独立中文行或「姓名」标签后提取真实姓名 */
-function extractName(lines, joined) {
-  const labeled = joined.match(/姓\s*名\s*[:：]?\s*([\u4e00-\u9fa5·]{2,10})/)
-  if (labeled) return labeled[1]
-  const candidate = lines.find((line) => /^[\u4e00-\u9fa5·]{2,5}$/.test(line)
-    && !ID_CARD_LABELS.some((label) => line.includes(label)))
-  return candidate || ''
 }
 
 /**
@@ -107,4 +85,12 @@ export function genderFromIdCard(idCard) {
 export function birthdayFromIdCard(idCard) {
   if (!/^\d{17}[\dX]$/.test(idCard)) return ''
   return `${idCard.substring(6, 10)}-${idCard.substring(10, 12)}-${idCard.substring(12, 14)}`
+}
+
+/** 把「1949年12月31日」统一转为 yyyy-MM-dd */
+function normalizeBirthday(raw) {
+  const text = String(raw || '')
+  const match = text.match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/)
+  if (!match) return text
+  return `${match[1]}-${match[2].padStart(2, '0')}-${match[3].padStart(2, '0')}`
 }

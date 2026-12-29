@@ -63,7 +63,7 @@
 
           <div v-if="ocrLoading" class="ocr-panel">
             <div class="ocr-progress-head">
-              <span>{{ ocrProgress < 10 ? '首次识别需加载中文模型，请稍候...' : '正在识别证件信息...' }}</span>
+              <span>{{ ocrStage }}</span>
               <span>{{ ocrProgress }}%</span>
             </div>
             <div class="ocr-progress-track">
@@ -74,7 +74,7 @@
           <div v-if="ocrDone" :class="['ocr-result', { 'ocr-result--review': ocrNeedReview }]">
             <div class="ocr-result-head">
               <span>识别结果</span>
-              <span class="ocr-confidence">置信度 {{ ocrConfidence }}%</span>
+              <span class="ocr-confidence">{{ ocrNeedReview ? '需人工核对' : '校验通过' }}</span>
             </div>
             <div class="ocr-result-grid">
               <div><span>性别</span><strong>{{ genderText || '—' }}</strong></div>
@@ -108,7 +108,7 @@
 
       <div class="auth-tip">
         <span class="secure-dot" />
-        <span>密码经 RSA 公钥加密传输 · 证件识别在浏览器本地完成</span>
+        <span>密码经 RSA 公钥加密传输 · 证件识别在浏览器本地离线完成</span>
       </div>
       <div class="auth-links">
         <router-link to="/login">已有账号？立即登录</router-link>
@@ -120,10 +120,10 @@
 <script setup>
 /**
  * @file Register 注册页面
- * @desc 账号密码校验与 RSA 加密注册；上传身份证后由浏览器本地 OCR 自动识别回填姓名、身份证号、性别与出生日期，提交后进入实名审核
+ * @desc 账号密码校验与 RSA 加密注册；上传身份证后由 @luciaocr/vue 浏览器本地离线识别回填姓名、身份证号、性别与出生日期，提交后进入实名审核
  * @author WorkBuddy
  * @create 2026-12-10
- * @version 3.0.0
+ * @version 3.1.0
  */
 import { computed, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -140,6 +140,7 @@ const formRef = ref(null)
 const loading = ref(false)
 const ocrLoading = ref(false)
 const ocrProgress = ref(0)
+const ocrStage = ref('正在初始化本地识别引擎...')
 const ocrDone = ref(false)
 const ocrNeedReview = ref(false)
 const ocrConfidence = ref(0)
@@ -215,14 +216,36 @@ const rules = {
   ]
 }
 
+/** 把引擎加载阶段文案转成中文提示与进度 */
+function handleOcrProgress(message) {
+  const text = String(message || '')
+  if (text.includes('OpenCV')) {
+    ocrStage.value = '加载图像引擎...'
+    ocrProgress.value = 25
+  } else if (text.includes('PaddleOCR')) {
+    ocrStage.value = '加载离线识别引擎...'
+    ocrProgress.value = 50
+  } else if (text.includes('dictionary')) {
+    ocrStage.value = '加载中文字库...'
+    ocrProgress.value = 70
+  } else if (text.includes('detection')) {
+    ocrStage.value = '加载文字检测模型...'
+    ocrProgress.value = 85
+  } else if (text.includes('recognition')) {
+    ocrStage.value = '加载文字识别模型...'
+    ocrProgress.value = 95
+  }
+}
+
 /** 身份证正面上传成功后自动执行浏览器本地 OCR 并回填 */
 function handleFrontUploaded(url) {
   form.frontImage = url
   if (!url) return
   ocrLoading.value = true
   ocrProgress.value = 0
+  ocrStage.value = '正在初始化本地识别引擎...'
   ocrDone.value = false
-  recognizeIdCard(url, (progress) => { ocrProgress.value = progress })
+  recognizeIdCard(url, handleOcrProgress)
     .then((result) => {
       if (result.realName) form.realName = result.realName
       if (result.idCard) form.idCard = result.idCard
@@ -230,6 +253,7 @@ function handleFrontUploaded(url) {
       ocrNeedReview.value = result.needReview
       ocrAddress.value = result.address
       ocrTip.value = result.message
+      ocrProgress.value = 100
       ocrDone.value = true
       if (result.needReview) {
         ElMessage.warning('识别结果请仔细核对，可手动修改')
