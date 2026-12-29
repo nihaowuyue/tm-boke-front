@@ -62,6 +62,8 @@ const tools = [
 ]
 
 const moreLinks = [
+  { path: '/pages/discover/sub/galaxy', name: '文章星系', icon: '✧' },
+  { path: '/pages/discover/sub/reading-report', name: '阅读报告', icon: '▤' },
   { path: '/pages/discover/sub/content?type=moment', name: '说说动态', icon: '💭' },
   { path: '/pages/discover/sub/content?type=gallery', name: '光影相册', icon: '🖼' },
   { path: '/pages/discover/sub/content?type=collection', name: '专栏合集', icon: '📚' },

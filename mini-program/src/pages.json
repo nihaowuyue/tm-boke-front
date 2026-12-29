@@ -26,7 +26,10 @@
         { "path": "guestbook", "style": { "navigationBarTitleText": "时光留言墙", "navigationBarBackgroundColor": "#0b0f22", "navigationBarTextStyle": "white" } },
         { "path": "links", "style": { "navigationBarTitleText": "友情链接", "navigationBarBackgroundColor": "#0b0f22", "navigationBarTextStyle": "white" } },
         { "path": "about", "style": { "navigationBarTitleText": "关于我", "navigationBarBackgroundColor": "#0b0f22", "navigationBarTextStyle": "white" } },
-        { "path": "content", "style": { "navigationBarTitleText": "精彩内容", "navigationBarBackgroundColor": "#0b0f22", "navigationBarTextStyle": "white" } }
+        { "path": "content", "style": { "navigationBarTitleText": "精彩内容", "navigationBarBackgroundColor": "#0b0f22", "navigationBarTextStyle": "white" } },
+        { "path": "galaxy", "style": { "navigationStyle": "custom", "backgroundColor": "#070a16" } },
+        { "path": "reading-report", "style": { "navigationBarTitleText": "阅读报告", "navigationBarBackgroundColor": "#0b0f22", "navigationBarTextStyle": "white" } },
+        { "path": "page", "style": { "navigationStyle": "custom", "backgroundColor": "#070a16" } }
       ]
     },
     {

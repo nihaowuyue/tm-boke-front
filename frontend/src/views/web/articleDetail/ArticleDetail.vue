@@ -41,6 +41,7 @@
                 {{ favorited ? '★ 已收藏' : '☆ 收藏文章' }}
               </el-button>
               <el-button class="action-ghost" round @click="copyLink">复制链接</el-button>
+              <el-button class="action-ghost" round @click="generatePoster">生成海报</el-button>
               <el-button v-if="canSystemShare" class="action-ghost" round @click="systemShare">系统分享</el-button>
             </div>
 
@@ -56,7 +57,8 @@
 
             <section class="comment-section">
               <h3>评论 <span class="comment-count">{{ mergedComments.length }}</span></h3>
-              <div v-if="userStore.isLogin" class="comment-form">
+              <p v-if="!commentEnabled" class="comment-login">评论已暂时关闭</p>
+              <div v-else-if="userStore.isLogin" class="comment-form">
                 <el-input v-model="commentText" type="textarea" :rows="3" maxlength="500" placeholder="友善发言，敏感词将自动打码后展示" />
                 <el-button type="primary" @click="submitComment">提交评论</el-button>
               </div>
@@ -111,16 +113,23 @@
       </div>
     </template>
     <CommentHistoryDialog v-model="historyVisible" :comment-id="historyId" />
+    <el-dialog v-model="posterVisible" title="文章分享海报" width="380px" align-center>
+      <img v-if="posterUrl" class="poster-img" :src="posterUrl" alt="文章分享海报" />
+      <template #footer>
+        <el-button @click="posterVisible = false">关闭</el-button>
+        <el-button type="primary" @click="downloadPoster">下载海报</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script setup>
 /**
  * @file ArticleDetail 文章详情
- * @desc 沉浸式封面 Hero、主内容 + 粘性阅读侧栏、Markdown 渲染、XSS 过滤、代码高亮、点赞收藏与评论
+ * @desc 沉浸式封面 Hero、主内容 + 粘性阅读侧栏、Markdown 渲染、XSS 过滤、代码高亮、点赞收藏、分享海报、阅读足迹与评论
  * @author WorkBuddy
  * @create 2026-12-10
- * @version 2.0.0
+ * @version 2.1.0
  */
 import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -144,6 +153,7 @@ import { commentStatusText, commentStatusTag } from '@/utils/commentStatus'
 import { useAppStore } from '@/store/app'
 import { useUserStore } from '@/store/user'
 import { formatDate } from '@/utils/format'
+import { createArticlePoster } from '@/utils/sharePoster'
 import BaseSkeleton from '@/components/BaseSkeleton.vue'
 import BaseEmptyState from '@/components/BaseEmptyState.vue'
 import CommentHistoryDialog from '@/components/CommentHistoryDialog.vue'
@@ -156,6 +166,10 @@ const userStore = useUserStore()
 
 /** 当前浏览器是否支持系统原生分享 */
 const canSystemShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function'
+/** 评论总开关是否开启 */
+const commentEnabled = computed(() => appStore.isFeatureOn('commentEnabled'))
+const posterVisible = ref(false)
+const posterUrl = ref('')
 
 const article = ref(null)
 const contentHtml = ref('')
@@ -209,6 +223,7 @@ function loadDetail() {
     article.value = res.data || {}
     document.title = `${article.value.title || '文章详情'} - 个人博客`
     renderMarkdown(article.value.content)
+    recordFootprint(article.value)
     reportView(route.params.id).catch(() => {})
   }).catch(() => {
     ElMessage.error('获取文章详情失败')
@@ -291,6 +306,45 @@ function systemShare() {
   }).catch(() => {})
 }
 
+/** 生成本地分享海报并弹窗预览 */
+function generatePoster() {
+  createArticlePoster(article.value).then((blob) => {
+    if (posterUrl.value) URL.revokeObjectURL(posterUrl.value)
+    posterUrl.value = URL.createObjectURL(blob)
+    posterVisible.value = true
+  }).catch(() => {
+    ElMessage.warning('海报生成失败，请稍后重试')
+  })
+}
+
+/** 下载当前预览的分享海报 */
+function downloadPoster() {
+  const link = document.createElement('a')
+  link.href = posterUrl.value
+  link.download = `分享海报-${article.value?.id || 'article'}.png`
+  link.click()
+}
+
+/** 把当前文章记入本地阅读足迹，供阅读报告页统计 */
+function recordFootprint(item) {
+  if (!item?.id) return
+  try {
+    const data = JSON.parse(localStorage.getItem('blogReadingFootprint') || '{}')
+    const key = String(item.id)
+    const prev = data[key] || { count: 0 }
+    data[key] = {
+      id: item.id,
+      title: item.title || '',
+      categoryName: item.categoryName || '',
+      lastRead: new Date().toISOString().slice(0, 10),
+      count: Number(prev.count) + 1
+    }
+    localStorage.setItem('blogReadingFootprint', JSON.stringify(data))
+  } catch (e) {
+    // 隐私模式禁用本地存储时忽略
+  }
+}
+
 /**
  * 渲染 Markdown 并生成目录
  * @param {string} content Markdown 正文
@@ -360,6 +414,7 @@ function loadComments() {
  * @returns {void}
  */
 function submitComment() {
+  if (!commentEnabled.value) return
   const content = commentText.value.trim()
   if (!content) {
     ElMessage.warning('请输入评论内容')
@@ -908,6 +963,12 @@ function openHistory(item) {
   .toc-item.level-3 {
     padding-left: 16px;
   }
+}
+
+.poster-img {
+  display: block;
+  width: 100%;
+  border-radius: 12px;
 }
 
 @media (max-width: 768px) {

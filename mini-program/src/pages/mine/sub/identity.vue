@@ -18,7 +18,7 @@
         <text class="field-label">身份证反面</text>
         <ImageUploadField v-model="form.backImage" shape="idcard" uploadText="上传身份证反面" />
       </view>
-      <u-button text="✦ OCR 自动识别" :customStyle="ghostBtn" @click="onRecognize" />
+      <u-button v-if="ocrEnabled" text="✦ OCR 自动识别" :customStyle="ghostBtn" @click="onRecognize" />
       <view class="field-block">
         <text class="field-label">真实姓名</text>
         <u-input v-model="form.realName" placeholder="识别后回填或手动填写" border="none" :customStyle="inputStyle" />
@@ -44,7 +44,9 @@ import { computed, reactive, ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import ImageUploadField from '@/components/ImageUploadField.vue'
 import { getIdentity, recognizeOcr, submitIdentity } from '@/api'
+import { appStore } from '@/store/app'
 
+const ocrEnabled = computed(() => appStore.isFeatureOn('ocrEnabled'))
 const identity = ref(null)
 const form = reactive({ frontImage: '', backImage: '', realName: '', idCard: '', confidence: 0 })
 const STATUS_TEXT = { 0: '审核中', 1: '已认证', 2: '已驳回' }
@@ -68,6 +70,7 @@ function loadStatus() {
  * @returns {void}
  */
 function onRecognize() {
+  if (!ocrEnabled.value) return
   if (!form.frontImage || !form.backImage) {
     uni.showToast({ title: '请先上传身份证正反面', icon: 'none' })
     return

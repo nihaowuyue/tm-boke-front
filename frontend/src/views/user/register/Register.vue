@@ -9,6 +9,7 @@
       </div>
       <h1 class="auth-title">创建账号</h1>
       <p class="auth-subtitle">加入博客，开启你的阅读与创作</p>
+      <el-alert v-if="!registerEnabled" class="auth-alert" type="warning" :closable="false" show-icon title="新用户注册已暂时关闭" />
 
       <el-form ref="formRef" :model="form" :rules="rules" label-position="top" @submit.prevent="handleSubmit">
         <el-form-item label="用户名" prop="username">
@@ -101,7 +102,7 @@
           </el-form-item>
         </div>
 
-        <el-button class="auth-submit" type="primary" :loading="loading" @click="handleSubmit">
+        <el-button class="auth-submit" type="primary" :loading="loading" :disabled="!registerEnabled" @click="handleSubmit">
           注册
         </el-button>
       </el-form>
@@ -120,21 +121,24 @@
 <script setup>
 /**
  * @file Register 注册页面
- * @desc 账号密码校验与 RSA 加密注册；上传身份证后由 @luciaocr/vue 浏览器本地离线识别回填姓名、身份证号、性别与出生日期，提交后进入实名审核
+ * @desc 账号密码校验与 RSA 加密注册；上传身份证后由 @luciaocr/vue 浏览器本地离线识别回填姓名、身份证号、性别与出生日期，提交后进入实名审核；受注册与 OCR 开关控制
  * @author WorkBuddy
  * @create 2026-12-10
- * @version 3.1.0
+ * @version 3.2.0
  */
 import { computed, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
+import { useAppStore } from '@/store/app'
 import { useUserStore } from '@/store/user'
 import ImageUploadField from '@/components/ImageUploadField.vue'
 import { birthdayFromIdCard, genderFromIdCard, isValidIdCard, recognizeIdCard } from '@/utils/idCardOcr'
 
 const router = useRouter()
 const route = useRoute()
+const appStore = useAppStore()
 const userStore = useUserStore()
+const registerEnabled = computed(() => appStore.isFeatureOn('registerEnabled'))
 
 const formRef = ref(null)
 const loading = ref(false)
@@ -241,6 +245,10 @@ function handleOcrProgress(message) {
 function handleFrontUploaded(url) {
   form.frontImage = url
   if (!url) return
+  if (!appStore.isFeatureOn('ocrEnabled')) {
+    ocrTip.value = '自动识别已关闭，请手动填写身份信息'
+    return
+  }
   ocrLoading.value = true
   ocrProgress.value = 0
   ocrStage.value = '正在初始化本地识别引擎...'
@@ -272,6 +280,7 @@ function handleFrontUploaded(url) {
 
 /** 校验表单并提交注册，成功后跳转 redirect 或首页 */
 function handleSubmit() {
+  if (!registerEnabled.value) return
   formRef.value.validate((valid) => {
     if (!valid) return
     loading.value = true
@@ -379,6 +388,10 @@ function handleSubmit() {
   margin: 0 0 28px;
   font-size: 14px;
   color: var(--blog-text-secondary);
+}
+
+.auth-alert {
+  margin: -12px 0 20px;
 }
 
 .strength-bar {

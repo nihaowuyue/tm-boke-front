@@ -53,7 +53,8 @@
     </template>
 
     <view class="section-head"><text class="section-title">💬 评论 ({{ comments.length }})</text></view>
-    <view class="comment-box glass-card">
+    <view v-if="!commentEnabled" class="glass-card ma-empty">评论已暂时关闭</view>
+    <view v-else class="comment-box glass-card">
       <view v-if="userStore.isLogin">
         <view v-if="replyTarget" class="reply-tip">
           <text>正在回复 {{ replyTarget.nickname || '网友' }}</text>
@@ -93,7 +94,7 @@
  * @create 2026-12-26
  * @version 1.0.0
  */
-import { reactive, ref } from 'vue'
+import { computed, reactive, ref } from 'vue'
 import { onLoad, onShareAppMessage } from '@dcloudio/uni-app'
 import { marked } from 'marked'
 import PageHeader from '@/components/PageHeader.vue'
@@ -114,7 +115,9 @@ import {
   unfavoriteArticle
 } from '@/api'
 import { userStore } from '@/store/user'
+import { appStore } from '@/store/app'
 
+const commentEnabled = computed(() => appStore.isFeatureOn('commentEnabled'))
 const articleId = ref('')
 const article = ref({})
 const contentHtml = ref('')
@@ -238,6 +241,7 @@ function toggleFavorite() {
  * @returns {void}
  */
 function submitComment() {
+  if (!commentEnabled.value) return
   if (!commentText.value.trim()) {
     uni.showToast({ title: '请输入评论内容', icon: 'none' })
     return

@@ -27,9 +27,10 @@
       <HeaderClockWeather class="header-clock-weather" />
 
       <div class="header-actions">
+        <el-button text class="icon-action galaxy-action" title="文章星系" @click="router.push('/galaxy')">✧</el-button>
         <el-button text class="icon-action game-action" title="轻趣游戏厅" @click="router.push('/games')">🎮</el-button>
         <el-button text class="icon-action calendar-action" title="天机历 · 黄历命理" @click="router.push('/calendar')">☷</el-button>
-        <el-button text class="icon-action" title="搜索" @click="goSearch">⌕</el-button>
+        <el-button text class="icon-action" title="快捷搜索 (Ctrl+K)" @click="paletteRef?.open()">⌕</el-button>
         <el-button text class="icon-action theme-toggle" :title="appStore.darkMode ? '切换亮色' : '切换暗色'" @click="appStore.toggleDarkMode()">
           <span class="theme-symbol">{{ appStore.darkMode ? '☀' : '☾' }}</span>
         </el-button>
@@ -38,6 +39,9 @@
         <el-button v-else class="login-btn" round @click="router.push('/login')">登录</el-button>
       </div>
     </header>
+
+    <!-- 生效公告轮播 -->
+    <AnnouncementBar v-if="!maintenanceActive" />
 
     <!-- 移动端抽屉导航 -->
     <el-drawer v-model="drawerVisible" title="导航" direction="rtl" size="260px">
@@ -49,11 +53,18 @@
         <router-link v-if="showAdminEntry" to="/admin/dashboard" @click="drawerVisible = false">后台</router-link>
         <router-link to="/calendar" @click="drawerVisible = false">☷ 天机历</router-link>
         <router-link to="/games" @click="drawerVisible = false">🎮 小游戏</router-link>
+        <router-link to="/galaxy" @click="drawerVisible = false">✧ 文章星系</router-link>
       </div>
     </el-drawer>
 
     <main class="app-main">
-      <router-view />
+      <div v-if="maintenanceActive" class="maintenance-card glass-card">
+        <span class="maintenance-icon">✦</span>
+        <h2>站点维护中</h2>
+        <p>系统正在升级维护，请稍后再来。</p>
+        <el-button round @click="refreshConfig">刷新状态</el-button>
+      </div>
+      <router-view v-else />
     </main>
 
     <footer class="app-footer">
@@ -67,16 +78,20 @@
 
     <!-- 回到顶部，移动端悬浮展示 -->
     <el-button class="back-top" circle @click="backToTop">↑</el-button>
+
+    <!-- 全局命令面板与 PWA 安装提示 -->
+    <CommandPalette ref="paletteRef" />
+    <PwaInstallPrompt />
   </div>
 </template>
 
 <script setup>
 /**
  * @file 全局布局
- * @desc 导航、头部时间天气与天机历/游戏厅入口、移动端抽屉、明暗主题切换、阅读进度、页脚、回到顶部
+ * @desc 导航、公告栏、头部时间天气与星系/天机历/游戏厅入口、命令面板、维护模式、明暗主题切换、真实阅读进度、页脚、回到顶部
  * @author WorkBuddy
  * @create 2026-12-10
- * @version 1.3.0
+ * @version 1.5.0
  */
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -91,6 +106,9 @@ import { installRoutePrefetch } from '@/utils/routePrefetch'
 import AdminLayout from '@/components/AdminLayout.vue'
 import UserAvatarMenu from '@/components/UserAvatarMenu.vue'
 import HeaderClockWeather from '@/components/HeaderClockWeather.vue'
+import CommandPalette from '@/components/CommandPalette.vue'
+import AnnouncementBar from '@/components/AnnouncementBar.vue'
+import PwaInstallPrompt from '@/components/PwaInstallPrompt.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -98,6 +116,7 @@ const appStore = useAppStore()
 const userStore = useUserStore()
 
 const drawerVisible = ref(false)
+const paletteRef = ref(null)
 const progress = ref(0)
 const particlesRef = ref(null)
 let particlesAnim = null
@@ -140,6 +159,21 @@ function parseNavItems(raw) {
 /** 后台入口只对后端核实过的管理员开放，普通用户连导航配置里的 /admin 项也一并过滤 */
 const showAdminEntry = computed(() => userStore.verifiedAdmin)
 
+/** 维护模式开启时，普通访客看到维护提示，核实过的管理员不受影响 */
+const maintenanceActive = computed(() => appStore.isMaintenanceOn() && !userStore.verifiedAdmin)
+
+/** 拉取站点公开配置，决定功能开关与维护模式状态 */
+function loadSiteConfig() {
+  return getSiteConfigs().then((res) => {
+    if (res?.code == 1) appStore.setSiteConfig(res.data || {})
+  }).catch(() => {})
+}
+
+/** 维护页手动刷新配置 */
+function refreshConfig() {
+  loadSiteConfig()
+}
+
 const navItems = computed(() => {
   const items = parseNavItems(appStore.siteConfig.navigation)
   return showAdminEntry.value ? items : items.filter((item) => !String(item.path).startsWith('/admin'))
@@ -163,6 +197,13 @@ function stopEffects() {
   clickParticles = null
 }
 
+/** 按真实滚动位置更新阅读进度，量化为 5% 档位以避免动态行内样式 */
+function updateProgress() {
+  const maxScroll = document.documentElement.scrollHeight - window.innerHeight
+  const ratio = maxScroll > 0 ? Math.min(Math.max(window.scrollY / maxScroll, 0), 1) : 0
+  progress.value = Math.round(ratio * 20) * 5
+}
+
 onMounted(() => {
   perfGovernor = startPerfGovernor((tier) => {
     particlesAnim?.setTier(tier)
@@ -171,15 +212,18 @@ onMounted(() => {
   if (!isAdminRoute.value) startEffects()
   // 已登录用户静默向后端核实角色，避免本地缓存角色被篡改后出现管理入口
   if (userStore.isLogin && !userStore.verifiedAdmin) userStore.verifyProfile()
-  getSiteConfigs().then((res) => {
-    if (res?.code == 1) appStore.setSiteConfig(res.data || {})
-  }).catch(() => {})
+  loadSiteConfig()
+  window.addEventListener('scroll', updateProgress, { passive: true })
+  window.addEventListener('resize', updateProgress)
+  updateProgress()
 })
 
 onUnmounted(() => {
   stopEffects()
   perfGovernor?.stop()
   stopPrefetch?.()
+  window.removeEventListener('scroll', updateProgress)
+  window.removeEventListener('resize', updateProgress)
 })
 
 watch(isAdminRoute, (admin) => {
@@ -191,14 +235,7 @@ watch(isAdminRoute, (admin) => {
 })
 
 watch(() => route.fullPath, () => {
-  progress.value = 10
-  const timer = setInterval(() => {
-    progress.value += 20
-    if (progress.value >= 100) {
-      clearInterval(timer)
-      progress.value = 0
-    }
-  }, 60)
+  nextTick(updateProgress)
 })
 
 watch(() => appStore.darkMode, (dark) => {
@@ -208,10 +245,6 @@ watch(() => appStore.darkMode, (dark) => {
 // 首次访问无持久化记录时，跟随系统偏好初始化主题
 if (!localStorage.getItem('app')) {
   appStore.darkMode = window.matchMedia('(prefers-color-scheme: dark)').matches
-}
-
-function goSearch() {
-  router.push('/search')
 }
 
 function backToTop() {
@@ -266,22 +299,21 @@ function backToTop() {
 }
 
 .read-progress {
+  --progress: 0;
   position: fixed;
   top: 0;
   left: 0;
   height: 3px;
-  width: var(--progress, 0);
+  width: var(--progress);
   background: var(--blog-gradient);
   box-shadow: 0 0 14px 2px var(--blog-primary);
   z-index: 2000;
-  transition: width 0.1s linear;
+  transition: width 0.12s linear;
 
-  /* 阅读进度离散档位，对应 progress 取值 10/30/50/70/90/0 */
-  &--10 { --progress: 10%; }
-  &--30 { --progress: 30%; }
-  &--50 { --progress: 50%; }
-  &--70 { --progress: 70%; }
-  &--90 { --progress: 90%; }
+  /* 真实滚动进度按 5% 一档映射，共 21 档 */
+  @for $step from 0 through 20 {
+    &--#{$step * 5} { --progress: #{$step * 5}%; }
+  }
 }
 
 /* 玻璃态导航 */
@@ -391,6 +423,14 @@ function backToTop() {
   font-size: 17px;
 }
 
+.galaxy-action {
+  font-size: 19px;
+  background: var(--blog-gradient-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
 .theme-toggle {
   border: 1px solid var(--blog-border);
   border-radius: 50%;
@@ -431,6 +471,30 @@ function backToTop() {
   max-width: 1200px;
   margin: 0 auto;
   padding: 24px 16px;
+}
+
+.maintenance-card {
+  max-width: 520px;
+  margin: 80px auto;
+  padding: 48px 32px;
+  text-align: center;
+}
+
+.maintenance-icon {
+  font-size: 48px;
+  background: var(--blog-gradient-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.maintenance-card h2 {
+  margin: 16px 0 8px;
+}
+
+.maintenance-card p {
+  margin: 0 0 24px;
+  color: var(--blog-text-secondary);
 }
 
 .app-footer {
@@ -515,7 +579,8 @@ function backToTop() {
   }
 
   .calendar-action,
-  .game-action {
+  .game-action,
+  .galaxy-action {
     display: none;
   }
 

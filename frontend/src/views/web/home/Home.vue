@@ -56,6 +56,8 @@
       <router-link to="/categories" class="quick-item"><span class="quick-icon">◇</span><span>分类浏览</span></router-link>
       <router-link to="/archive" class="quick-item"><span class="quick-icon">◷</span><span>时间归档</span></router-link>
       <router-link to="/guestbook" class="quick-item"><span class="quick-icon">✉</span><span>留言板</span></router-link>
+      <router-link to="/galaxy" class="quick-item"><span class="quick-icon">✧</span><span>文章星系</span></router-link>
+      <router-link to="/reading-report" class="quick-item"><span class="quick-icon">▤</span><span>阅读报告</span></router-link>
       <a href="#hot-trending" class="quick-item"><span class="quick-icon">🔥</span><span>全网热搜</span></a>
     </nav>
 

@@ -42,5 +42,27 @@ export const useAppStore = defineStore('app', () => {
     globalLoading.value = loading
   }
 
-  return { darkMode, siteConfig, globalLoading, toggleDarkMode, setSiteConfig, setGlobalLoading }
+  /**
+   * 判断站点功能开关是否开启，未配置时默认开启
+   * @param {string} key 配置键，如 commentEnabled / registerEnabled / ocrEnabled
+   * @returns {boolean} 是否开启
+   * @example appStore.isFeatureOn('commentEnabled')
+   */
+  function isFeatureOn(key) {
+    const value = siteConfig.value[key]
+    if (value === undefined || value === null || value === '') return true
+    return !(value === false || value === 'false' || value === 0 || value === '0')
+  }
+
+  /**
+   * 判断维护模式是否开启，仅明确配置为 true / 1 时生效
+   * @returns {boolean} 是否处于维护模式
+   * @example appStore.isMaintenanceOn()
+   */
+  function isMaintenanceOn() {
+    const value = siteConfig.value.maintenance
+    return value === true || value === 'true' || value === 1 || value === '1'
+  }
+
+  return { darkMode, siteConfig, globalLoading, toggleDarkMode, setSiteConfig, setGlobalLoading, isFeatureOn, isMaintenanceOn }
 }, { persist: { pick: ['darkMode', 'siteConfig'] } })

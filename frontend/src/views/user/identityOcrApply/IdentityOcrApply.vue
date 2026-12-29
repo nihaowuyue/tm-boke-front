@@ -10,9 +10,11 @@
         <el-form-item label="身份证反面" prop="backImage">
           <ImageUploadField v-model="form.backImage" label="身份证反面" shape="idcard" />
         </el-form-item>
-        <el-form-item>
+        <el-form-item v-if="ocrEnabled">
           <el-button :loading="ocrLoading" @click="handleOcr">执行 OCR 识别</el-button>
+          <span v-if="ocrStage" class="ocr-stage">{{ ocrStage }}</span>
         </el-form-item>
+        <el-alert v-if="!ocrEnabled" title="自动识别已关闭，请手动填写姓名与身份证号" type="info" :closable="false" show-icon class="mb" />
         <el-alert v-if="lowConfidence" title="识别置信度较低，请仔细核对识别结果" type="warning" :closable="false" show-icon class="mb" />
         <el-form-item label="姓名" prop="realName">
           <el-input v-model="form.realName" placeholder="识别后回填或手动填写" />
@@ -37,12 +39,17 @@
 import { computed, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { recognizeOcr, submitIdentity } from '@/api/accountApi'
+import { useAppStore } from '@/store/app'
+import { submitIdentity } from '@/api/accountApi'
+import { recognizeIdCard } from '@/utils/idCardOcr'
 import ImageUploadField from '@/components/ImageUploadField.vue'
 
 const router = useRouter()
+const appStore = useAppStore()
 const formRef = ref(null)
 const ocrLoading = ref(false)
+const ocrStage = ref('')
+const ocrEnabled = computed(() => appStore.isFeatureOn('ocrEnabled'))
 const submitting = ref(false)
 const confidence = ref(100)
 const form = reactive({ frontImage: '', backImage: '', realName: '', idCard: '' })
@@ -56,27 +63,26 @@ const rules = {
 /** 置信度低于阈值时提示人工核对 */
 const lowConfidence = computed(() => confidence.value < 90)
 
-/** 调用 OCR 并回填结果 */
+/** 调用浏览器本地 OCR 并回填结果 */
 function handleOcr() {
-  if (!form.frontImage || !form.backImage) {
-    ElMessage.warning('请先上传身份证正反面照片')
+  if (!form.frontImage) {
+    ElMessage.warning('请先上传身份证正面照片')
     return
   }
   ocrLoading.value = true
-  recognizeOcr({ frontImage: form.frontImage, backImage: form.backImage, realName: form.realName, idCard: form.idCard })
+  ocrStage.value = '正在初始化本地识别引擎...'
+  recognizeIdCard(form.frontImage, (stage) => { ocrStage.value = stage })
     .then((res) => {
-      if (res?.code != 1) {
-        ElMessage.error(res?.message || res?.msg || '识别失败')
-        return
-      }
-      form.realName = res.data?.realName || ''
-      form.idCard = res.data?.idCard || ''
-      confidence.value = res.data?.confidence ?? 100
-      ElMessage.success('识别完成，请核对回填信息')
+      if (res.realName) form.realName = res.realName
+      if (res.idCard) form.idCard = res.idCard
+      confidence.value = res.confidence
+      if (res.needReview) ElMessage.warning('识别结果请仔细核对，可手动修改')
+      else ElMessage.success('识别完成，请核对回填信息')
     }).catch(() => {
-      ElMessage.error('识别失败')
+      ElMessage.error('识别失败，请手动填写')
     }).finally(() => {
       ocrLoading.value = false
+      ocrStage.value = ''
     })
 }
 
@@ -107,4 +113,5 @@ function handleSubmit() {
 .page-desc { color: var(--blog-text-secondary); margin: 0 0 24px; font-size: 14px; }
 .form-box { padding: 24px; }
 .mb { margin-bottom: 16px; }
+.ocr-stage { margin-left: 12px; font-size: 12px; color: var(--blog-text-muted); }
 </style>
